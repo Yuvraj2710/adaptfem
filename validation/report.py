@@ -45,6 +45,19 @@ def origin(record):
     )
 
 
+def order_lines(results, errors):
+    """The errors of P1 and P2 on a sequence of meshes with the orders between them."""
+    heads, columns = ["h"], [[f"{row['h']:.4f}" for row in results["P1"]]]
+    for element in ("P1", "P2"):
+        for error, name in errors.items():
+            rows = results[element]
+            heads += [f"{element}, {name}", "order"]
+            columns.append([f"{row[error]:.3e}" for row in rows])
+            columns.append(["", *(f"{order:.3f}" for order in orders(rows, error))])
+    lines = ["| " + " | ".join(heads) + " |", "|" + "---:|" * len(columns)]
+    return lines + ["| " + " | ".join(cells) + " |" for cells in zip(*columns, strict=True)]
+
+
 def poisson_tables():
     record = records.read("poisson_convergence")
     titles = {
@@ -53,18 +66,26 @@ def poisson_tables():
     }
     lines = []
     for mesh, title in titles.items():
-        results = record["data"][mesh]
-        columns = [[f"{row['h']:.4f}" for row in results["P1"]]]
-        for element in ("P1", "P2"):
-            for error in ("l2_error", "h1_error"):
-                rows = results[element]
-                columns.append([f"{row[error]:.3e}" for row in rows])
-                columns.append(["", *(f"{order:.3f}" for order in orders(rows, error))])
-        lines += [title, ""]
-        lines += ["| h | P1, L2 | order | P1, H1 | order | P2, L2 | order | P2, H1 | order |"]
-        lines += ["|" + "---:|" * len(columns)]
-        lines += ["| " + " | ".join(cells) + " |" for cells in zip(*columns, strict=True)] + [""]
+        errors = {"l2_error": "L2", "h1_error": "H1"}
+        lines += [title, "", *order_lines(record["data"][mesh], errors), ""]
     return "\n".join([*lines, origin(record)])
+
+
+def elasticity_tables():
+    """All errors for one of the cases, and only the last orders for the others."""
+    record = records.read("elasticity_convergence")
+    errors = {"l2_error": "L2", "energy_error": "energy"}
+    lines = ["Plane strain, mesh with randomly moved interior points:", ""]
+    lines += [*order_lines(record["data"]["plane strain"]["perturbed"], errors), ""]
+    lines += ["The orders between the last two meshes, for all four combinations:", ""]
+    heads = [f"{element}, {name}" for element in ("P1", "P2") for name in errors.values()]
+    lines += ["| | " + " | ".join(heads) + " |", "|---|" + "---:|" * len(heads)]
+    for case, meshes in record["data"].items():
+        for mesh, results in meshes.items():
+            last = [orders(results[k], error)[-1] for k in ("P1", "P2") for error in errors]
+            cells = [f"{case.capitalize()}, {mesh} mesh", *(f"{order:.3f}" for order in last)]
+            lines.append("| " + " | ".join(cells) + " |")
+    return "\n".join([*lines, "", origin(record)])
 
 
 def index_table():
@@ -232,6 +253,7 @@ def fill_in(text):
         "boundary_values": boundary_table,
         "corner_singularity": corner_table,
         "estimator_limits": limits_tables,
+        "elasticity_convergence": elasticity_tables,
     }
     for name, tables in tables_of.items():
         begin, end = f"<!-- begin {name} -->", f"<!-- end {name} -->"

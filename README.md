@@ -150,6 +150,37 @@ No random numbers, Python 3.15.2, NumPy 2.6.0, SciPy 1.18.1, Apple M3.
 
 The displacement $u$ of an elastic body solves $-\nabla \cdot \sigma = f$ with the stress $\sigma = \lambda (\nabla \cdot u) I + \mu (\nabla u + \nabla u^T)$. In plane strain, $\lambda$ and $\mu$ are the Lamé parameters of the material. In plane stress, $\lambda$ is replaced by $2 \lambda \mu / (\lambda + 2 \mu)$. On every boundary edge either the displacement or the traction is given, separately for the directions x and y. A line of symmetry along one of the axes therefore needs no special treatment.
 
+### Convergence for a smooth displacement
+
+The test problem is the unit square with the exact displacement $u = e^y (\sin(\pi x), \cos(\pi x))$ and the material $E = 1$, $\nu = 0.3$. The traction is prescribed on the side $y = 1$, and the displacement on the other three. The errors are measured in the $L^2$ norm of the displacement and in the energy norm, whose square is the integral of stress times strain.
+
+Elements of degree $k$ should again converge with the orders $k + 1$ and $k$. For the $L^2$ norm, the usual proof does not cover this problem. It needs smooth solutions of a second elastic problem with the same kinds of boundary conditions, and these are in general singular where a side with a given traction meets one with a given displacement at a right angle (equation (S59) of [this paper](https://arxiv.org/abs/2611.38257) gives the exponent). The measured orders show no loss.
+
+<!-- begin elasticity_convergence -->
+
+Plane strain, mesh with randomly moved interior points:
+
+| h | P1, L2 | order | P1, energy | order | P2, L2 | order | P2, energy | order |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0.4266 | 1.219e-01 |  | 1.409e+00 |  | 6.136e-03 |  | 1.474e-01 |  |
+| 0.2133 | 3.444e-02 | 1.823 | 7.209e-01 | 0.967 | 7.770e-04 | 2.981 | 3.795e-02 | 1.958 |
+| 0.1066 | 9.114e-03 | 1.918 | 3.633e-01 | 0.988 | 9.681e-05 | 3.005 | 9.658e-03 | 1.974 |
+| 0.0533 | 2.326e-03 | 1.970 | 1.821e-01 | 0.996 | 1.203e-05 | 3.008 | 2.440e-03 | 1.985 |
+| 0.0267 | 5.851e-04 | 1.991 | 9.112e-02 | 0.999 | 1.499e-06 | 3.005 | 6.132e-04 | 1.992 |
+
+The orders between the last two meshes, for all four combinations:
+
+| | P1, L2 | P1, energy | P2, L2 | P2, energy |
+|---|---:|---:|---:|---:|
+| Plane strain, structured mesh | 1.995 | 0.999 | 2.997 | 1.996 |
+| Plane strain, perturbed mesh | 1.991 | 0.999 | 3.005 | 1.992 |
+| Plane stress, structured mesh | 1.995 | 0.999 | 2.997 | 1.996 |
+| Plane stress, perturbed mesh | 1.993 | 0.999 | 3.003 | 1.993 |
+
+Seed 0, Python 3.15.2, NumPy 2.6.0, SciPy 1.18.1, Apple M3.
+
+<!-- end elasticity_convergence -->
+
 ### Other checks
 
 - Material: in both cases, the stress agrees with Hooke's law in three dimensions ([tests/test_elasticity.py](tests/test_elasticity.py)).
@@ -176,11 +207,12 @@ python -m pip install -e ".[test,plot,validation]"
 python validation/poisson_convergence.py
 python validation/corner_singularity.py
 python validation/estimator_limits.py
+python validation/elasticity_convergence.py
 python validation/report.py
 python -m pytest validation
 ```
 
-The first three scripts repeat the studies and store their numbers in [results/](results/). The fourth writes the tables and the figures from these files. The tests repeat the studies and compare them with the stored files, check the measured orders and rates, and check that the tables and the figures belong to the stored files. They also run in CI.
+All scripts but the last one repeat a study and store its numbers in [results/](results/). The last one writes the tables and the figures from these files. The tests repeat the studies and compare them with the stored files, check the measured orders and rates, and check that the tables and the figures belong to the stored files. They also run in CI.
 
 ## Layout
 
