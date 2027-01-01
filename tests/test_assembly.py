@@ -1,0 +1,31 @@
+import pytest
+
+from adaptfem.assembly import mass, stiffness
+from adaptfem.lagrange import Space
+from adaptfem.mesh import unit_square
+
+
+@pytest.fixture(params=[1, 2])
+def space(request):
+    return Space(unit_square(3, jitter=0.25, seed=1), request.param)
+
+
+def polynomial(space, linear, quadratic):
+    """Nodal values of a polynomial that the space contains."""
+    return (linear if space.degree == 1 else quadratic)(*space.nodes.T)
+
+
+def test_stiffness_gives_the_energy_of_a_polynomial(space):
+    u = polynomial(space, lambda x, y: 2 * x - 3 * y, lambda x, y: x**2 + x * y)
+    v = polynomial(space, lambda x, y: x + y, lambda x, y: y**2)
+    # The gradients of the two quadratics are (2x + y, x) and (0, 2y).
+    energy, mixed = (13, -1) if space.degree == 1 else (3, 1 / 2)
+    assert u @ (stiffness(space) @ u) == pytest.approx(energy, rel=1e-12)
+    assert u @ (stiffness(space) @ v) == pytest.approx(mixed, rel=1e-12)
+
+
+def test_mass_gives_the_integral_of_a_product(space):
+    u = polynomial(space, lambda x, y: x, lambda x, y: x**2)
+    v = polynomial(space, lambda x, y: y, lambda x, y: y**2)
+    integral = 1 / 4 if space.degree == 1 else 1 / 9
+    assert u @ (mass(space) @ v) == pytest.approx(integral, rel=1e-12)
