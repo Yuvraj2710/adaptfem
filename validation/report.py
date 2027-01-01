@@ -114,6 +114,24 @@ def refined_beam_table():
     return "\n".join(lines)
 
 
+def incompressible_table():
+    """Errors on the finest mesh for each value of Poisson's ratio, in plane strain."""
+    record = records.read("incompressible")
+    elements = record["data"]["plane strain"]
+    ratios = list(elements["P1"])
+    lines = ["| Poisson's ratio | " + " | ".join(ratios) + " |", "|---|" + "---:|" * len(ratios)]
+    for element, studies in elements.items():
+        last = [rows[-1] for rows in studies.values()]
+        measured = [orders(rows, "relative_energy_error")[-1] for rows in studies.values()]
+        rows = {
+            "energy norm": [f"{row['relative_energy_error']:.3g}" for row in last],
+            "energy norm, order": [f"{order:.2f}" for order in measured],
+            "stress": [f"{row['relative_stress_error']:.3g}" for row in last],
+        }
+        lines += [f"| {element}, {name} | " + " | ".join(rows[name]) + " |" for name in rows]
+    return "\n".join([*lines, "", origin(record)])
+
+
 def index_table():
     """The estimated error divided by the true one, on the first and the last mesh of a study."""
     smooth = records.read("poisson_convergence")["data"]
@@ -282,6 +300,7 @@ def fill_in(text):
         "elasticity_convergence": elasticity_tables,
         "cantilever": cantilever_tables,
         "refined_beam": refined_beam_table,
+        "incompressible": incompressible_table,
     }
     for name, tables in tables_of.items():
         begin, end = f"<!-- begin {name} -->", f"<!-- end {name} -->"

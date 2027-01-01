@@ -1,0 +1,73 @@
+"""Materials that are nearly incompressible, because Poisson's ratio is close to 1/2.
+
+The displacement is zero on the boundary of the unit square, and its divergence is zero everywhere.
+Its stress therefore does not depend on lambda, which grows without bound in plane strain.
+"""
+
+import numpy as np
+import records
+from poisson_convergence import JITTER, SEED
+
+from adaptfem.elasticity import plane_strain, plane_stress, solve
+from adaptfem.errors import energy_error, stress_error
+from adaptfem.lagrange import Space
+from adaptfem.mesh import refine_uniformly, unit_square
+
+RATIOS = 0.3, 0.49, 0.499, 0.4999, 0.49999
+CASES = {"plane strain": plane_strain, "plane stress": plane_stress}
+
+
+def displacement(x, y):
+    x, y = np.pi * x, np.pi * y
+    return np.sin(x) ** 2 * np.sin(2 * y), -np.sin(2 * x) * np.sin(y) ** 2
+
+
+def exact_solution(material):
+    """The stress with the components xx, yy and xy, and the force that belongs to it."""
+    _, mu = material
+
+    def stress(x, y):
+        # Without a divergence, this is 2 mu times the strain.
+        x, y = np.pi * x, np.pi * y
+        normal = np.sin(2 * x) * np.sin(2 * y)
+        shear = np.sin(x) ** 2 * np.cos(2 * y) - np.cos(2 * x) * np.sin(y) ** 2
+        return 2 * np.pi * mu * normal, -2 * np.pi * mu * normal, 2 * np.pi * mu * shear
+
+    def force(x, y):
+        # For the same reason, this is -mu times the Laplacian of the displacement.
+        x, y = 2 * np.pi * x, 2 * np.pi * y
+        along_x, along_y = np.sin(y) * (1 - 2 * np.cos(x)), -np.sin(x) * (1 - 2 * np.cos(y))
+        return 2 * np.pi**2 * mu * along_x, 2 * np.pi**2 * mu * along_y
+
+    return stress, force
+
+
+def measure(mesh, degree, material):
+    """The errors, divided by the same norms of the exact solution."""
+    space = Space(mesh, degree)
+    stress, force = exact_solution(material)
+    u = solve(space, material, force, displacement)
+    norms = {"energy_error": energy_error, "stress_error": stress_error}
+    ratios = {
+        f"relative_{name}": norm(space, u, material, stress) / norm(space, 0 * u, material, stress)
+        for name, norm in norms.items()
+    }
+    return {"h": mesh.edge_lengths.max()} | ratios
+
+
+def study(refinements=3):
+    """Errors for every ratio, on a sequence of meshes that ends with 32 squares per side."""
+    meshes = [unit_square(4, JITTER["perturbed"], SEED)]
+    for _ in range(refinements):
+        meshes.append(refine_uniformly(meshes[-1]))
+    return {
+        case: {
+            f"P{k}": {str(nu): [measure(mesh, k, law(1, nu)) for mesh in meshes] for nu in RATIOS}
+            for k in (1, 2)
+        }
+        for case, law in CASES.items()
+    }
+
+
+if __name__ == "__main__":
+    records.write("incompressible", SEED, study())

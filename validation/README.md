@@ -13,6 +13,7 @@ python -m pytest validation
 - `estimator_limits.py`: cases in which the estimated error is too small or far too large
 - `elasticity_convergence.py`: errors of P1 and P2 for a smooth displacement in plane strain and plane stress on a sequence of meshes
 - `cantilever.py`: the deflection of a cantilever beam against beam theory and the exact solution, for slender beams and under refinement
+- `incompressible.py`: errors of the displacement and the stress as Poisson's ratio approaches 1/2
 - `differences.py`: derivatives by differences, with which the tests check exact solutions
 - `records.py`: reads and writes results files, and rejects a file without its seed, library versions or hardware
 - `report.py`: writes the tables and figures of the main README from the files in `results/`

@@ -223,6 +223,33 @@ If the mesh is refined, both elements converge. This table is for $L / D = 8$ an
 
 <!-- end refined_beam -->
 
+### Nearly incompressible materials
+
+In plane strain, $\lambda$ grows without bound as Poisson's ratio $\nu$ approaches 1/2, and elements that compute only the displacement are known to break down (section II.3.4 of the lecture notes cited [above](#error-estimator)). The test problem is the unit square with the displacement $u = (\sin^2(\pi x) \sin(2 \pi y), -\sin(2 \pi x) \sin^2(\pi y))$, which is zero on the boundary. Its divergence is zero, so the exact stress does not depend on $\lambda$ and stays bounded.
+
+The table lists the energy norm of the error and the $L^2$ norm of the error of the stress, both divided by the same norm of the exact solution. The mesh has 32 squares per side with randomly moved points, and the orders are measured against the mesh before it.
+
+<!-- begin incompressible -->
+
+| Poisson's ratio | 0.3 | 0.49 | 0.499 | 0.4999 | 0.49999 |
+|---|---:|---:|---:|---:|---:|
+| P1, energy norm | 0.118 | 0.332 | 0.678 | 0.933 | 0.992 |
+| P1, energy norm, order | 0.96 | 0.71 | 0.35 | 0.07 | 0.01 |
+| P1, stress | 0.153 | 2.05 | 10.2 | 23.2 | 27.6 |
+| P2, energy norm | 0.00477 | 0.0143 | 0.0322 | 0.0502 | 0.0581 |
+| P2, energy norm, order | 1.96 | 1.80 | 1.49 | 1.20 | 1.08 |
+| P2, stress | 0.00635 | 0.0912 | 0.538 | 1.69 | 3.09 |
+
+Seed 0, Python 3.15.2, NumPy 2.6.0, SciPy 1.18.1, Apple M3.
+
+<!-- end incompressible -->
+
+P1 locks. A large $\lambda$ forces the divergence of the computed displacement towards zero on every triangle. A mesh of $n$ by $n$ squares has $2 n^2$ triangles, but only $2 (n - 1)^2$ unknowns for P1 if the displacement is zero on the boundary. There are fewer unknowns than conditions, and hardly any displacement but zero is left. P2 has enough unknowns to converge, but the measured order falls from 2 to about 1.
+
+The stress is worse than the energy norm suggests. For a large $\lambda$ the energy norm gives little weight to an error in the mean of the two normal stresses, which is $\lambda$ times a small error in the divergence. Close to $\nu = 1/2$ the error of the stress is therefore larger than the exact stress itself, for both elements.
+
+Elements made for this case, with the pressure or the stress as additional unknowns, are not implemented. In plane stress, the parameter that takes the place of $\lambda$ stays bounded, and the same problem shows none of these effects ([validation/test_incompressible.py](validation/test_incompressible.py)).
+
 ### Other checks
 
 - Material: in both cases, the stress agrees with Hooke's law in three dimensions ([tests/test_elasticity.py](tests/test_elasticity.py)).
@@ -251,6 +278,7 @@ python validation/corner_singularity.py
 python validation/estimator_limits.py
 python validation/elasticity_convergence.py
 python validation/cantilever.py
+python validation/incompressible.py
 python validation/report.py
 python -m pytest validation
 ```
