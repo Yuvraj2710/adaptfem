@@ -24,6 +24,13 @@ def test_record_says_how_it_was_produced(folder):
     assert all(record["versions"].values()) and all(record["hardware"].values())
 
 
+def test_numbers_of_a_list_stay_on_one_line(folder):
+    data = {"points": [0.5, -1e-20, 3], "name": "a"}
+    records.write("example", None, data)
+    assert records.read("example")["data"] == data
+    assert '"points": [0.5, -1e-20, 3],\n' in (folder / "example.json").read_text()
+
+
 @pytest.mark.parametrize("key", ["seed", "versions", "hardware"])
 def test_file_without_its_origin_is_rejected(folder, key):
     records.write("example", 0, {})

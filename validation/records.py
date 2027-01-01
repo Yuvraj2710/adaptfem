@@ -3,6 +3,7 @@
 import json
 import os
 import platform
+import re
 import subprocess
 from importlib.metadata import version
 from pathlib import Path
@@ -12,10 +13,16 @@ ORIGIN = "seed", "versions", "hardware"
 
 
 def write(name, seed, data, packages=("numpy", "scipy")):
-    """Write data to results/name.json with the seed, the library versions and the hardware."""
+    """Write data to results/name.json with the seed, the library versions and the hardware.
+
+    The seed is None for results without random numbers.
+    """
     versions = {"python": platform.python_version()} | {p: version(p) for p in packages}
     record = {"seed": seed, "versions": versions, "hardware": hardware(), "data": data}
-    (FOLDER / f"{name}.json").write_text(json.dumps(record, indent=2) + "\n")
+    # A list of numbers stays on one line, because a mesh has thousands of them.
+    lists = re.compile(r"\[([^][{}]*)\]")
+    text = lists.sub(lambda m: f"[{' '.join(m[1].split())}]", json.dumps(record, indent=2))
+    (FOLDER / f"{name}.json").write_text(text + "\n")
 
 
 def read(name):
