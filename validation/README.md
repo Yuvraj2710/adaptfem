@@ -16,6 +16,7 @@ python -m pytest validation
 - `plate_with_hole.py`: the stress around a circular hole against the exact solution, with true and estimated errors on uniform and adaptive meshes
 - `incompressible.py`: true and estimated errors of the displacement, and errors of the stress, as Poisson's ratio approaches 1/2
 - `elastic_corner.py`: true and estimated errors on uniform and adaptive meshes of the L-shaped domain, where the stress is unbounded at the corner, for three marking fractions
+- `thermoelastic_convergence.py`: errors of P1 and P2 for a smooth displacement at a smooth temperature, which is computed first, in plane strain and plane stress on a sequence of meshes
 - `refinement.py`: runs with uniform or adaptive refinement, and the rate at which their errors fall
 - `differences.py`: derivatives by differences, with which the tests check exact solutions
 - `records.py`: reads and writes results files, and rejects a file without its seed, library versions or hardware
