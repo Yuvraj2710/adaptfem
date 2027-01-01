@@ -147,6 +147,174 @@
           "stress_at_side": -1.1689035280035647
         }
       ]
+    },
+    "adaptive": {
+      "P1": [
+        {
+          "h": 2.892826834757407,
+          "edges_at_hole": 4,
+          "unknowns": 40,
+          "relative_energy_error": 0.1598332044677588,
+          "relative_estimate": 0.5051872108403104,
+          "stress_at_top": 2.483512102153977,
+          "stress_at_side": -0.280095020802633
+        },
+        {
+          "h": 2.317883302073355,
+          "edges_at_hole": 7,
+          "unknowns": 89,
+          "relative_energy_error": 0.10373705891147222,
+          "relative_estimate": 0.29740101876263614,
+          "stress_at_top": 2.3806343842036184,
+          "stress_at_side": -0.3026208113793928
+        },
+        {
+          "h": 2.0,
+          "edges_at_hole": 11,
+          "unknowns": 182,
+          "relative_energy_error": 0.07434835067095445,
+          "relative_estimate": 0.2205735864008912,
+          "stress_at_top": 2.575438992640354,
+          "stress_at_side": -0.5303618963854356
+        },
+        {
+          "h": 2.0,
+          "edges_at_hole": 15,
+          "unknowns": 341,
+          "relative_energy_error": 0.054312741224711907,
+          "relative_estimate": 0.16024718208430405,
+          "stress_at_top": 2.6211794957060137,
+          "stress_at_side": -0.7153200647790454
+        },
+        {
+          "h": 1.0,
+          "edges_at_hole": 19,
+          "unknowns": 642,
+          "relative_energy_error": 0.03964393840488019,
+          "relative_estimate": 0.11852113346912684,
+          "stress_at_top": 2.8063706679877756,
+          "stress_at_side": -0.7422666293807396
+        },
+        {
+          "h": 1.0,
+          "edges_at_hole": 30,
+          "unknowns": 1255,
+          "relative_energy_error": 0.027990711777375454,
+          "relative_estimate": 0.08560820205714595,
+          "stress_at_top": 2.822360154830659,
+          "stress_at_side": -0.8579898887030009
+        },
+        {
+          "h": 0.5,
+          "edges_at_hole": 44,
+          "unknowns": 2409,
+          "relative_energy_error": 0.020195718560101567,
+          "relative_estimate": 0.0618961641041978,
+          "stress_at_top": 2.912472360346531,
+          "stress_at_side": -0.8776666375889446
+        },
+        {
+          "h": 0.5,
+          "edges_at_hole": 59,
+          "unknowns": 4629,
+          "relative_energy_error": 0.0146011102658772,
+          "relative_estimate": 0.04506686815316008,
+          "stress_at_top": 2.9159981945288336,
+          "stress_at_side": -0.9286150011536314
+        },
+        {
+          "h": 0.44107784571850894,
+          "edges_at_hole": 78,
+          "unknowns": 8509,
+          "relative_energy_error": 0.010765195021923841,
+          "relative_estimate": 0.033280651112406995,
+          "stress_at_top": 2.9587709525902635,
+          "stress_at_side": -0.9812570359614294
+        }
+      ],
+      "P2": [
+        {
+          "h": 2.892826834757407,
+          "edges_at_hole": 4,
+          "unknowns": 144,
+          "relative_energy_error": 0.04711260480098861,
+          "relative_estimate": 0.40259577556478526,
+          "stress_at_top": 3.063375378918019,
+          "stress_at_side": -0.734772644645923
+        },
+        {
+          "h": 2.892826834757407,
+          "edges_at_hole": 8,
+          "unknowns": 292,
+          "relative_energy_error": 0.02236548558888131,
+          "relative_estimate": 0.1845430161259722,
+          "stress_at_top": 2.9123760461855444,
+          "stress_at_side": -0.8956242823902498
+        },
+        {
+          "h": 2.0,
+          "edges_at_hole": 8,
+          "unknowns": 448,
+          "relative_energy_error": 0.015033389116609935,
+          "relative_estimate": 0.11280618574256696,
+          "stress_at_top": 2.9274843415255494,
+          "stress_at_side": -0.8981659190593675
+        },
+        {
+          "h": 2.0,
+          "edges_at_hole": 13,
+          "unknowns": 804,
+          "relative_energy_error": 0.009136271388411232,
+          "relative_estimate": 0.0671810495657421,
+          "stress_at_top": 2.9448824827330276,
+          "stress_at_side": -0.9739893633535808
+        },
+        {
+          "h": 1.4464134173787035,
+          "edges_at_hole": 14,
+          "unknowns": 1278,
+          "relative_energy_error": 0.0056737102443432195,
+          "relative_estimate": 0.04294322461113011,
+          "stress_at_top": 2.987302910727417,
+          "stress_at_side": -0.9768508482895472
+        },
+        {
+          "h": 1.4464134173787035,
+          "edges_at_hole": 19,
+          "unknowns": 2004,
+          "relative_energy_error": 0.00329489793856754,
+          "relative_estimate": 0.02577940709939513,
+          "stress_at_top": 2.991823007014337,
+          "stress_at_side": -0.9932320566223191
+        },
+        {
+          "h": 1.0,
+          "edges_at_hole": 28,
+          "unknowns": 3692,
+          "relative_energy_error": 0.001968170497220769,
+          "relative_estimate": 0.015238630323327788,
+          "stress_at_top": 2.995388992035476,
+          "stress_at_side": -0.9937087613032309
+        },
+        {
+          "h": 0.8821556914370179,
+          "edges_at_hole": 31,
+          "unknowns": 6044,
+          "relative_energy_error": 0.0011526651371581416,
+          "relative_estimate": 0.00906825744346155,
+          "stress_at_top": 2.997724839090031,
+          "stress_at_side": -0.9983506730289996
+        },
+        {
+          "h": 0.7232067086893518,
+          "edges_at_hole": 55,
+          "unknowns": 9634,
+          "relative_energy_error": 0.0007085335630134793,
+          "relative_estimate": 0.00563292741193006,
+          "stress_at_top": 2.9984800629074098,
+          "stress_at_side": -0.9982525236149129
+        }
+      ]
     }
   }
 }

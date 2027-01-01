@@ -5,7 +5,9 @@ from differences import force_of
 from plate_with_hole import (
     MATERIAL,
     WIDTH,
+    adapted,
     exact_stress,
+    meshes,
     onto_the_circle,
     quarter_plate,
     refined,
@@ -13,6 +15,7 @@ from plate_with_hole import (
     study,
 )
 from poisson_convergence import orders
+from refinement import rate
 from scipy.optimize import brentq
 
 from adaptfem.lagrange import Space
@@ -54,6 +57,23 @@ def test_mesh():
         n *= 2
 
 
+@pytest.mark.parametrize("k", [1, 2])
+def test_adapted_meshes(k):
+    """Every edge of the hole is a chord of the circle, and nothing else reaches into it."""
+    for space, _ in adapted(k, 1000):
+        mesh = space.mesh
+        edges = mesh.edges[mesh.boundary_edges]
+        x, y = mesh.points[edges].mean(axis=1).T
+        at_hole = np.hypot(x, y) < 1
+        assert np.all(at_hole | (x == 0) | (y == 0) | (x == WIDTH) | (y == WIDTH))
+        ends = mesh.points[edges[at_hole]]
+        assert np.allclose(np.hypot(*np.moveaxis(ends, 2, 0)), 1, rtol=0, atol=1e-15)
+        assert np.hypot(*mesh.points.T).min() > 1 - 1e-15
+        angles = np.diff(np.sort(np.arctan2(*ends[:, :, ::-1].transpose(2, 0, 1)), axis=1))
+        assert angles.sum() == pytest.approx(np.pi / 2)
+        assert WIDTH**2 - mesh.areas.sum() == pytest.approx(np.sin(angles).sum() / 2)
+
+
 def test_stress_at_a_vertex():
     """P2 contains this displacement, so its stress is the same in all triangles at a point."""
     space, (lam, mu) = Space(quarter_plate(4), 2), MATERIAL
@@ -80,6 +100,20 @@ def test_effectivity_index_on_the_circle(results, element):
     measured = index(results["circle"][element])
     # It still rises slowly, but less and less.
     assert np.all(np.diff(measured) > 0) and measured[-1] < 1.03 * measured[-2]
+
+
+@pytest.mark.parametrize("k", [1, 2])
+def test_adaptive_refinement(results, k):
+    """The rate is the same as that of uniform refinement, and the energy error is smaller."""
+    uniform, adaptive = (results[name][f"P{k}"] for name in ("circle", "adaptive"))
+    assert rate(adaptive, "relative_energy_error") == pytest.approx(k / 2, abs=0.02)
+    error_times_rate = [
+        rows[-1]["relative_energy_error"] * rows[-1]["unknowns"] ** (k / 2)
+        for rows in (uniform, adaptive)
+    ]
+    assert error_times_rate[1] < 0.85 * error_times_rate[0]
+    measured = index(adaptive)
+    assert max(measured) < 1.2 * min(measured)
 
 
 def test_estimator_does_not_see_the_polygon(results):
@@ -115,3 +149,10 @@ def test_stored_results_are_reproduced(results):
         for element, rows in elements.items():
             for new, old in zip(rows, stored[case][element], strict=True):
                 assert new == pytest.approx(old, rel=1e-6)
+
+
+def test_stored_meshes_are_reproduced():
+    stored = records.read("hole_meshes")["data"]
+    for element, mesh in meshes().items():
+        for name, numbers in mesh.items():
+            assert np.allclose(numbers, stored[element][name], rtol=0, atol=1e-12)
