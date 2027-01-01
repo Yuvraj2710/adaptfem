@@ -25,9 +25,7 @@ def h1_seminorm_error(space, u, exact_gradient, singular_point=None):
     """The L2 norm of grad(u) - exact_gradient(x, y), which returns the two components."""
     total = 0.0
     for triangles, points, weights in error_rules(space, singular_point):
-        _, slopes = basis(space.degree, points)
-        local = np.tensordot(u[space.triangle_nodes[triangles]], slopes, axes=1)
-        u_x, u_y = np.moveaxis(local @ np.linalg.inv(space.mesh.jacobians[triangles]), 2, 0)
+        u_x, u_y = np.moveaxis(space.gradient(u, points, triangles), 2, 0)
         exact_x, exact_y = exact_gradient(*np.moveaxis(space.mesh.map(points, triangles), 2, 0))
         squares = (u_x - exact_x) ** 2 + (u_y - exact_y) ** 2
         total += np.sum(2 * space.mesh.areas[triangles] * (squares @ weights))

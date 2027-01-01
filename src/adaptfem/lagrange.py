@@ -47,3 +47,9 @@ class Space:
             self.nodes = np.vstack([mesh.points, mesh.points[mesh.edges].mean(axis=1)])
             self.triangle_nodes = np.hstack([mesh.triangles, first + mesh.triangle_edges])
             self.edge_nodes = np.column_stack([mesh.edges, first + np.arange(len(mesh.edges))])
+
+    def gradient(self, u, points, triangles=slice(None)):
+        """Gradients (n_triangles, n_points, 2) at reference points in all or some triangles."""
+        _, slopes = basis(self.degree, points)
+        local = np.tensordot(u[self.triangle_nodes[triangles]], slopes, axes=1)
+        return local @ np.linalg.inv(self.mesh.jacobians[triangles])
