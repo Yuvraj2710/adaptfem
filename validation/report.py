@@ -187,14 +187,15 @@ def index_table():
 
 def elastic_index_table():
     smooth = records.read("elasticity_convergence")["data"]
-    hole = records.read("plate_with_hole")["data"]["circle"]
+    hole = records.read("plate_with_hole")["data"]
     singular = with_usual_marking(records.read("elastic_corner")["data"])
     studies = {
         f"Smooth displacement, {name}": (study["perturbed"], "energy_error")
         for name, study in smooth.items()
     }
     for name, study in {
-        "Plate with a hole": hole,
+        "Plate with a hole, uniform refinement": hole["circle"],
+        "Plate with a hole, adaptive refinement": hole["adaptive"],
         "Singular stress, uniform refinement": singular["uniform"],
         "Singular stress, adaptive refinement": singular["adaptive"],
     }.items():
@@ -283,6 +284,25 @@ def marking_table():
         rates = [f"{rate(rows, 'relative_energy_error', least):.3f}" for rows in runs]
         lines.append(f"| {element}, more than {least} unknowns | " + " | ".join(rates) + " |")
     return "\n".join(lines)
+
+
+def adaptive_hole_table():
+    """Uniform and adaptive refinement on the first meshes with more than 8000 unknowns."""
+    data = records.read("plate_with_hole")["data"]
+    runs = {
+        f"{element}, {name}": data[study][element]
+        for element in ("P1", "P2")
+        for name, study in (("uniform", "circle"), ("adaptive", "adaptive"))
+    }
+    rows = [next(row for row in run if row["unknowns"] > 8000) for run in runs.values()]
+    columns = [
+        ("Refinement", list(runs)),
+        ("rate", [f"{rate(run, 'relative_energy_error'):.3f}" for run in runs.values()]),
+        ("unknowns", [str(row["unknowns"]) for row in rows]),
+        ("energy error", energy_cells(rows)),
+        *stress_columns(rows),
+    ]
+    return "\n".join(table(columns))
 
 
 def index_lines(studies):
@@ -402,6 +422,7 @@ DRAWINGS = {
     "corner_singularity": corner_figure,
     "corner_meshes": mesh_figure,
     "elastic_corner": elastic_corner_figure,
+    "hole_meshes": mesh_figure,
 }
 
 
@@ -435,6 +456,7 @@ def fill_in(text):
         "incompressible_index": incompressible_index_table,
         "elastic_corner": elastic_corner_table,
         "marking": marking_table,
+        "adaptive_hole": adaptive_hole_table,
     }
     for name, tables in tables_of.items():
         begin, end = f"<!-- begin {name} -->", f"<!-- end {name} -->"

@@ -8,12 +8,14 @@ hole is computed. The exact stress gives the traction on its two outer sides.
 
 import numpy as np
 import records
+from refinement import last_mesh, run
 
+from adaptfem.adaptivity import adapt
 from adaptfem.elasticity import plane_stress, solve, stress
 from adaptfem.errors import energy_error
 from adaptfem.estimator import estimate_elastic
 from adaptfem.lagrange import Space
-from adaptfem.mesh import Mesh, grid, refine_uniformly
+from adaptfem.mesh import Mesh, bisect, grid, refine_uniformly
 
 WIDTH = 4.0
 MATERIAL = plane_stress(1, 0.3)
@@ -79,9 +81,8 @@ def stress_at(space, u, point):
     return values[np.arange(len(triangles)), vertex].mean(axis=0)
 
 
-def measure(mesh, degree):
-    space = Space(mesh, degree)
-    u, indicators = solve_and_estimate(space)
+def measure(space, u, indicators):
+    mesh = space.mesh
     error, size = (energy_error(space, v, MATERIAL, exact_stress) for v in (u, 0 * u))
     radius = np.hypot(*mesh.points[mesh.edges[mesh.boundary_edges]].mean(axis=1).T)
     return {
@@ -103,15 +104,36 @@ def refined(mesh, times, move=lambda mesh: mesh):
     return meshes
 
 
+def adapted(k, most_unknowns):
+    """Spaces and results of adaptive refinement, up to the first above this many unknowns."""
+
+    def refine(mesh, marked):
+        return onto_the_circle(bisect(mesh, marked))
+
+    rounds = adapt(Space(quarter_plate(4), k), solve_and_estimate, refine=refine)
+    return run(rounds, measure, most_unknowns)
+
+
 def study():
+    def rows(meshes, k):
+        spaces = [Space(mesh, k) for mesh in meshes]
+        return [measure(space, *solve_and_estimate(space)) for space in spaces]
+
     circle = refined(quarter_plate(4), 4, onto_the_circle)
     # Here the polygon with 8 edges is kept, so its corners become visible to the finer meshes.
     polygon = refined(circle[1], 3)
     return {
-        "circle": {f"P{k}": [measure(mesh, k) for mesh in circle] for k in (1, 2)},
-        "polygon": {"P2": [measure(mesh, 2) for mesh in polygon]},
+        "circle": {f"P{k}": rows(circle, k) for k in (1, 2)},
+        "polygon": {"P2": rows(polygon, 2)},
+        "adaptive": {f"P{k}": [row for _, row in adapted(k, 8000)] for k in (1, 2)},
     }
+
+
+def meshes():
+    """Two adapted meshes that are small enough for a picture."""
+    return {f"P{k}": last_mesh(adapted(k, 600)) for k in (1, 2)}
 
 
 if __name__ == "__main__":
     records.write("plate_with_hole", None, study())
+    records.write("hole_meshes", None, meshes())

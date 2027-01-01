@@ -15,7 +15,7 @@ What the code does not do. This list is updated with every stage.
 - An estimator does not see the error that comes from replacing a curved boundary by straight edges.
 - The factor between estimate and error depends on the angles of the triangles. On strongly stretched triangles the estimate can be too small for P1, and far too large for P1 and P2.
 - Only the sum over the whole domain bounds the error. In a part of the domain the indicators can be much smaller than the error there, if a singularity elsewhere causes it. The README shows [measured values](../README.md#where-the-estimator-is-unreliable) for this and the case before it.
-- The adaptive loop only refines. It cannot coarsen a mesh, move its points or raise the degree of its elements.
+- The adaptive loop only refines. It cannot coarsen a mesh or raise the degree of its elements, and it moves points only if it is given a function that does so.
 - The marking fraction of the adaptive loop is fixed by the user. With the default of 0.5, P2 can stay below its best rate for a long time. The README shows [measured values](../README.md#adaptive-refinement-for-a-singular-stress).
 - Bisection cuts the edge opposite the first vertex of a triangle. In a mesh made by hand this should be the longest edge, otherwise the angles get smaller than necessary. The order is not checked.
 - A mesh comes from arrays of points and triangles, or from the generators for rectangles and the L-shaped domain. There is no reader for mesh files. A mesh with hanging nodes is not rejected, and its unmatched edges count as boundary.

@@ -299,7 +299,7 @@ The price is a factor between the estimate and the true error that is not known 
 
 The notes bound the $H^1$ norm of the error. Here the estimate is made for the energy norm. The residual terms are divided by $2 \mu$, because the energy norm of a displacement is at least $\sqrt{2 \mu}$ times the $L^2$ norm of its strain, whatever $\lambda$ is. With the argument of the notes, the upper bound then holds with a constant that does not depend on the material. The terms for the boundary values are multiplied by $2 (\lambda + \mu)$, because the squared energy norm is at most this number times the squared norm of the strain. For the same reason the estimate can exceed the error by a factor that grows like $\sqrt{(\lambda + \mu) / \mu}$.
 
-The effectivity index stays bounded, for uniform refinement as well as in the adaptive computation of the next section. It still rises slowly for the plate with a hole, and for P2 on adapted meshes.
+The effectivity index stays bounded, for uniform refinement as well as in the adaptive computations of the next two sections. It still rises slowly for the plate with a hole under uniform refinement, and for P2 on adapted meshes.
 
 <!-- begin elastic_index -->
 
@@ -307,7 +307,8 @@ The effectivity index stays bounded, for uniform refinement as well as in the ad
 |---|---:|---:|---:|---:|
 | Smooth displacement, plane strain | 7.29 | 7.38 | 13.94 | 13.91 |
 | Smooth displacement, plane stress | 6.36 | 6.47 | 12.29 | 12.27 |
-| Plate with a hole | 3.16 | 4.72 | 8.55 | 9.58 |
+| Plate with a hole, uniform refinement | 3.16 | 4.72 | 8.55 | 9.58 |
+| Plate with a hole, adaptive refinement | 3.16 | 3.09 | 8.55 | 7.95 |
 | Singular stress, uniform refinement | 2.65 | 2.76 | 5.94 | 5.88 |
 | Singular stress, adaptive refinement | 2.65 | 3.07 | 5.94 | 7.63 |
 
@@ -364,6 +365,27 @@ P1 reaches its rate. The rate of P2 is measured below 1, and this depends on the
 <!-- end marking -->
 
 With the fraction 0.3 P2 has the expected rate. With larger fractions it comes closer to it on the finer meshes, but has not reached it at the end of the computation.
+
+### Adaptive refinement for the plate with a hole
+
+After every bisection the new points on the edge of the hole are moved onto the circle, as they were under uniform refinement. The solution is smooth, so uniform refinement already has the best rate, and there is less to gain. The table compares the first meshes with more than 8000 unknowns. The rate is measured in the same way as above.
+
+<!-- begin adaptive_hole -->
+
+| Refinement | rate | unknowns | energy error | stress at the top | stress at the side |
+|---:|---:|---:|---:|---:|---:|
+| P1, uniform | 0.498 | 8320 | 1.4 % | 3.000 | -0.961 |
+| P1, adaptive | 0.499 | 8509 | 1.08 % | 2.959 | -0.981 |
+| P2, uniform | 0.984 | 8320 | 0.109 % | 3.002 | -0.996 |
+| P2, adaptive | 1.011 | 9634 | 0.0709 % | 2.998 | -0.998 |
+
+<!-- end adaptive_hole -->
+
+The rates are about the same, and the energy error is smaller on the adapted meshes. The stress at a point does not always profit from them. At the top of the hole, P1 is further from 3 on the adapted mesh than on the uniform one. The indicators belong to the energy norm, and do not know which stress is of interest.
+
+These are two of the adapted meshes, with a similar number of unknowns:
+
+![An adapted mesh of a quarter of the plate for P1 and one for P2. In both, the smallest triangles are at the edge of the hole, mostly in its upper half. The triangles for P2 are much larger than those for P1.](docs/figures/hole_meshes.svg)
 
 ### Other checks
 

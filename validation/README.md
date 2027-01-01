@@ -13,7 +13,7 @@ python -m pytest validation
 - `estimator_limits.py`: cases in which the estimated error is too small or far too large
 - `elasticity_convergence.py`: true and estimated errors of P1 and P2 for a smooth displacement in plane strain and plane stress on a sequence of meshes
 - `cantilever.py`: the deflection of a cantilever beam against beam theory and the exact solution, for slender beams and under refinement
-- `plate_with_hole.py`: the stress around a circular hole against the exact solution, with true and estimated errors
+- `plate_with_hole.py`: the stress around a circular hole against the exact solution, with true and estimated errors on uniform and adaptive meshes
 - `incompressible.py`: true and estimated errors of the displacement, and errors of the stress, as Poisson's ratio approaches 1/2
 - `elastic_corner.py`: true and estimated errors on uniform and adaptive meshes of the L-shaped domain, where the stress is unbounded at the corner, for three marking fractions
 - `refinement.py`: runs with uniform or adaptive refinement, and the rate at which their errors fall
