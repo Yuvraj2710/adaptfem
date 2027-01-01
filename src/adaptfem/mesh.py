@@ -110,14 +110,31 @@ def unit_square(n, jitter=0.0, seed=0):
 
     With jitter, every interior point moves by up to that fraction of the square size in x and y.
     """
-    x = np.linspace(0, 1, n + 1)
-    points = np.stack(np.meshgrid(x, x, indexing="ij"), axis=2).reshape(-1, 2)
+    points, triangles = square_grid(np.linspace(0, 1, n + 1))
     if jitter:
         interior = np.all((points > 0) & (points < 1), axis=1)
         shift = np.random.default_rng(seed).uniform(-jitter, jitter, (interior.sum(), 2))
         points[interior] += shift / n
+    return Mesh(points, triangles)
 
+
+def l_shape(n):
+    """The square (-1, 1) x (-1, 1) without its quarter x > 0, y < 0, made like unit_square.
+
+    The sides that meet at the corner (0, 0) consist of n edges each.
+    """
+    # Dividing integers gives coordinates of exactly 0 on the sides at the corner.
+    points, triangles = square_grid(np.arange(-n, n + 1) / n)
+    x, y = points[triangles].mean(axis=1).T
+    used, triangles = np.unique(triangles[(x < 0) | (y > 0)], return_inverse=True)
+    return Mesh(points[used], triangles)
+
+
+def square_grid(x):
+    """All points (x_i, x_j), and two triangles with the right angle first in every square."""
+    points = np.stack(np.meshgrid(x, x, indexing="ij"), axis=2).reshape(-1, 2)
+    n = len(x) - 1
     low = np.add.outer((n + 1) * np.arange(n), np.arange(n)).ravel()
     right, top, opposite = low + n + 1, low + 1, low + n + 2
     lower, upper = np.column_stack([right, opposite, low]), np.column_stack([top, low, opposite])
-    return Mesh(points, np.vstack([lower, upper]))
+    return points, np.vstack([lower, upper])
