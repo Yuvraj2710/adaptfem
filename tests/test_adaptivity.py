@@ -5,7 +5,7 @@ import pytest
 
 from adaptfem.adaptivity import adapt, mark
 from adaptfem.lagrange import Space
-from adaptfem.mesh import unit_square
+from adaptfem.mesh import refine_uniformly, unit_square
 
 
 @pytest.mark.parametrize("fraction", [0.1, 0.5, 0.9, 1])
@@ -49,3 +49,19 @@ def test_loop_uses_the_given_fraction():
 
     rounds = islice(adapt(Space(unit_square(2), 1), solve, fraction=1), 3)
     assert [len(space.mesh.triangles) for space, *_ in rounds] == [8, 32, 128]
+
+
+def test_loop_uses_the_given_refinement():
+    def solve(space):
+        return None, np.arange(1, len(space.mesh.triangles) + 1)
+
+    def refine(mesh, marked):
+        assert np.array_equal(marked, mark(np.arange(1, len(mesh.triangles) + 1), 0.5))
+        return refine_uniformly(mesh)
+
+    rounds = islice(adapt(Space(unit_square(2), 2), solve, refine=refine), 3)
+    assert [(space.degree, len(space.mesh.triangles)) for space, *_ in rounds] == [
+        (2, 8),
+        (2, 32),
+        (2, 128),
+    ]
