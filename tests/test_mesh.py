@@ -3,7 +3,7 @@ from collections import defaultdict
 import numpy as np
 import pytest
 
-from adaptfem.mesh import Mesh, bisect, l_shape, refine_uniformly, unit_square
+from adaptfem.mesh import Mesh, bisect, grid, l_shape, refine_uniformly, unit_square
 
 
 def bisect_at_random(mesh, rounds):
@@ -119,6 +119,17 @@ def test_right_angled_triangles_stay_similar():
 def test_perturbed_mesh_depends_only_on_the_seed():
     assert np.array_equal(unit_square(4, 0.25, 7).points, unit_square(4, 0.25, 7).points)
     assert not np.array_equal(unit_square(4, 0.25, 7).points, unit_square(4, 0.25, 8).points)
+
+
+def test_grid_of_rectangles():
+    x, y = np.array([0, 1, 3, 4, 8]), np.array([-1, 0, 2])
+    mesh = Mesh(*grid(x, y))
+    # The legs of the two triangles in every rectangle, which meet at the first vertex.
+    legs = np.sort(mesh.edge_lengths[mesh.triangle_edges[:, 1:]], axis=1)
+    sides = np.sort([(a, b) for a in np.diff(x) for b in np.diff(y)] * 2, axis=1)
+    assert sorted(legs.tolist()) == sorted(sides.tolist())
+    assert mesh.areas.sum() == 8 * 3
+    assert len(mesh.boundary_edges) == 2 * (4 + 2)
 
 
 # In floating point 49 * (1 / 49) is not 1, so a side at the corner could miss the axis.
