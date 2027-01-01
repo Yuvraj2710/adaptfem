@@ -45,8 +45,7 @@ def boundary_load(space, flux, edges):
     # the functions of its two vertices and its midpoint, all others are zero along it.
     values, _ = basis(space.degree, np.column_stack([points, 0 * points]))
     values = values[[0, 1, 5][: space.degree + 1]]
-    start, end = np.moveaxis(space.mesh.points[space.mesh.edges[edges]], 1, 0)
-    x, y = (start[:, :, None] + (end - start)[:, :, None] * points).transpose(1, 0, 2)
+    x, y = np.moveaxis(space.mesh.map_edges(points, edges), 2, 0)
     local = space.mesh.edge_lengths[edges][:, None] * (weights * flux(x, y)) @ values.T
     return np.bincount(space.edge_nodes[edges].ravel(), local.ravel(), len(space.nodes))
 

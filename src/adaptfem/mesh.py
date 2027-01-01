@@ -55,6 +55,11 @@ class Mesh:
         first = self.points[self.triangles[triangles, :1]]
         return first + points @ self.jacobians[triangles].transpose(0, 2, 1)
 
+    def map_edges(self, points, edges):
+        """Coordinates (n_edges, n_points, 2) of points in [0, 1] along the given edges."""
+        start, end = np.moveaxis(self.points[self.edges[edges]], 1, 0)
+        return start[:, None] + points[:, None] * (end - start)[:, None]
+
     def boundary_edges_where(self, condition):
         """Numbers of the boundary edges whose midpoint satisfies condition(x, y)."""
         x, y = self.points[self.edges[self.boundary_edges]].mean(axis=1).T
