@@ -8,7 +8,7 @@ import numpy as np
 import records
 from poisson_convergence import JITTER, SEED
 
-from adaptfem.elasticity import plane_strain, plane_stress, solve
+from adaptfem.elasticity import plane_strain, plane_stress, solve, stress
 from adaptfem.errors import energy_error, stress_error
 from adaptfem.estimator import estimate_elastic
 from adaptfem.lagrange import Space
@@ -43,19 +43,32 @@ def exact_solution(material):
     return stress, force
 
 
+def error_at_centers(mesh, stresses, exact_stress):
+    """The error of the stresses at the centers of the triangles, divided by the exact ones there.
+
+    Both are root mean squares in which every triangle counts with its area.
+    """
+    xx, yy, xy = exact_stress(*mesh.points[mesh.triangles].mean(axis=1).T)
+    exact = np.moveaxis([[xx, xy], [xy, yy]], 2, 0)
+    error, size = (mesh.areas @ np.sum(s**2, axis=(1, 2)) for s in (stresses - exact, exact))
+    return np.sqrt(error / size)
+
+
 def measure(mesh, degree, material):
     """The errors, divided by the same norms of the exact solution."""
     space = Space(mesh, degree)
-    stress, force = exact_solution(material)
+    exact_stress, force = exact_solution(material)
     u = solve(space, material, force, displacement)
-    energy, size = (energy_error(space, v, material, stress) for v in (u, 0 * u))
-    stresses = [stress_error(space, v, material, stress) for v in (u, 0 * u)]
+    energy, size = (energy_error(space, v, material, exact_stress) for v in (u, 0 * u))
+    stresses = [stress_error(space, v, material, exact_stress) for v in (u, 0 * u)]
+    at_centers = stress(space, u, material, np.full((1, 2), 1 / 3))[:, 0]
     estimate = np.sqrt(estimate_elastic(space, u, material, force, displacement).sum())
     return {
         "h": mesh.edge_lengths.max(),
         "relative_energy_error": energy / size,
         "relative_estimate": estimate / size,
         "relative_stress_error": stresses[0] / stresses[1],
+        "relative_stress_error_at_centers": error_at_centers(mesh, at_centers, exact_stress),
     }
 
 
