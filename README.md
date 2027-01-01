@@ -2,7 +2,7 @@
 
 A finite element code written from scratch in Python. The goal is adaptive mesh refinement driven by an a posteriori error estimator, checked on Poisson, linear elasticity and thermo-elastic problems.
 
-So far it solves the Poisson equation with P1 and P2 elements on triangles, with Dirichlet and Neumann conditions, and estimates the error of the solution from its residuals. A mesh can be refined uniformly, or locally by newest-vertex bisection. The adaptive loop, elasticity and thermo-elasticity are not implemented yet. [docs/limitations.md](docs/limitations.md) lists what the code does not do.
+So far it solves the Poisson equation with P1 and P2 elements on triangles, with Dirichlet and Neumann conditions. It estimates the error of the solution from its residuals, marks the triangles with the largest estimates, and refines them by newest-vertex bisection. Elasticity and thermo-elasticity are not implemented yet. [docs/limitations.md](docs/limitations.md) lists what the code does not do.
 
 ## Poisson equation
 
