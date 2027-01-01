@@ -12,8 +12,8 @@ from adaptfem.mesh import refine_uniformly, unit_square
 from adaptfem.poisson import solve
 
 SEED = 0
-# On a structured mesh errors can cancel between neighboring triangles. The mesh with randomly
-# moved points shows that the orders do not depend on that.
+# All triangles of the structured mesh have the same shape. On the other mesh the points are moved
+# at random before the first refinement, to show that the orders do not depend on that.
 JITTER = {"structured": 0, "perturbed": 0.25}
 
 
