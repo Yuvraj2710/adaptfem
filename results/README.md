@@ -6,7 +6,7 @@ Every data file in this directory is written by a script in `validation/`, never
 - `corner_singularity.json`: true and estimated errors of P1 and P2 on uniform and adaptive meshes of the L-shaped domain, written by `validation/corner_singularity.py`
 - `corner_meshes.json`: two of the adapted meshes, written by the same script
 - `estimator_limits.json`: true and estimated errors where the estimator is unreliable, written by `validation/estimator_limits.py`
-- `elasticity_convergence.json`: errors of P1 and P2 for a smooth displacement in plane strain and plane stress, written by `validation/elasticity_convergence.py`
+- `elasticity_convergence.json`: true and estimated errors of P1 and P2 for a smooth displacement in plane strain and plane stress, written by `validation/elasticity_convergence.py`
 - `cantilever.json`: deflections and errors of a cantilever beam, written by `validation/cantilever.py`
-- `incompressible.json`: errors of the displacement and the stress for values of Poisson's ratio up to 0.49999, written by `validation/incompressible.py`
-- `plate_with_hole.json`: errors of a plate with a circular hole and the stresses at its edge, written by `validation/plate_with_hole.py`
+- `incompressible.json`: true and estimated errors of the displacement, and errors of the stress, for values of Poisson's ratio up to 0.49999, written by `validation/incompressible.py`
+- `plate_with_hole.json`: true and estimated errors of a plate with a circular hole and the stresses at its edge, written by `validation/plate_with_hole.py`

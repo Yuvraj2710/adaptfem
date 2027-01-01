@@ -11,6 +11,7 @@ import records
 
 from adaptfem.elasticity import plane_stress, solve, stress
 from adaptfem.errors import energy_error
+from adaptfem.estimator import estimate_elastic
 from adaptfem.lagrange import Space
 from adaptfem.mesh import Mesh, grid, refine_uniformly
 
@@ -52,7 +53,10 @@ def onto_the_circle(mesh):
     return Mesh(np.where(radius < 1, mesh.points / radius, mesh.points), mesh.triangles)
 
 
-def solve_quarter(space):
+def solve_and_estimate(space):
+    def zero(x, y):
+        return 0, 0
+
     def traction(x, y):
         # The hole is free, and there is no shear stress along the lines of symmetry.
         xx, yy, xy = exact_stress(x, y)
@@ -62,7 +66,9 @@ def solve_quarter(space):
     # The points on a line of symmetry can only move along it.
     given = space.mesh.boundary_edges_where
     edges = given(lambda x, y: x > 0), given(lambda x, y: y > 0)
-    return solve(space, MATERIAL, lambda x, y: (0, 0), lambda x, y: (0, 0), traction, edges)
+    data = MATERIAL, zero, zero, traction, edges
+    u = solve(space, *data)
+    return u, estimate_elastic(space, u, *data)
 
 
 def stress_at(space, u, point):
@@ -75,7 +81,7 @@ def stress_at(space, u, point):
 
 def measure(mesh, degree):
     space = Space(mesh, degree)
-    u = solve_quarter(space)
+    u, indicators = solve_and_estimate(space)
     error, size = (energy_error(space, v, MATERIAL, exact_stress) for v in (u, 0 * u))
     radius = np.hypot(*mesh.points[mesh.edges[mesh.boundary_edges]].mean(axis=1).T)
     return {
@@ -83,6 +89,7 @@ def measure(mesh, degree):
         "edges_at_hole": int(np.sum(radius < 1)),
         "unknowns": int(np.sum(space.nodes > 0)),
         "relative_energy_error": error / size,
+        "relative_estimate": np.sqrt(indicators.sum()) / size,
         "stress_at_top": stress_at(space, u, (0, 1))[0, 0],
         "stress_at_side": stress_at(space, u, (1, 0))[1, 1],
     }

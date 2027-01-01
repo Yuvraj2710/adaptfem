@@ -71,6 +71,25 @@ def test_order_on_the_circle(results, k):
     assert measured[-1] == pytest.approx(k, abs=0.04)
 
 
+def index(rows):
+    return np.array([row["relative_estimate"] / row["relative_energy_error"] for row in rows])
+
+
+@pytest.mark.parametrize("element", ["P1", "P2"])
+def test_effectivity_index_on_the_circle(results, element):
+    measured = index(results["circle"][element])
+    # It still rises slowly, but less and less.
+    assert np.all(np.diff(measured) > 0) and measured[-1] < 1.03 * measured[-2]
+
+
+def test_estimator_does_not_see_the_polygon(results):
+    """The estimate falls further while the true error stays the same."""
+    rows = results["polygon"]["P2"]
+    estimates = np.array([row["relative_estimate"] for row in rows])
+    assert np.all(estimates[1:] < 0.6 * estimates[:-1])
+    assert index(rows)[-1] < 0.3 * index(rows)[0]
+
+
 def test_stress_concentration(results):
     last = {element: rows[-1] for element, rows in results["circle"].items()}
     for element, tolerance in {"P1": 0.05, "P2": 0.001}.items():

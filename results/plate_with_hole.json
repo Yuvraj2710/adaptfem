@@ -19,6 +19,7 @@
           "edges_at_hole": 4,
           "unknowns": 40,
           "relative_energy_error": 0.1598332044677588,
+          "relative_estimate": 0.5051872108403104,
           "stress_at_top": 2.483512102153977,
           "stress_at_side": -0.280095020802633
         },
@@ -27,6 +28,7 @@
           "edges_at_hole": 8,
           "unknowns": 144,
           "relative_energy_error": 0.09782458305559817,
+          "relative_estimate": 0.3833128204959792,
           "stress_at_top": 2.8517893605029965,
           "stress_at_side": -0.5416335300240083
         },
@@ -35,6 +37,7 @@
           "edges_at_hole": 16,
           "unknowns": 544,
           "relative_energy_error": 0.053706841533072244,
+          "relative_estimate": 0.236129430441182,
           "stress_at_top": 2.9711408095707603,
           "stress_at_side": -0.7801411562476348
         },
@@ -43,6 +46,7 @@
           "edges_at_hole": 32,
           "unknowns": 2112,
           "relative_energy_error": 0.02778618128399705,
+          "relative_estimate": 0.12845701146971036,
           "stress_at_top": 2.996392073726677,
           "stress_at_side": -0.9069625898792906
         },
@@ -51,6 +55,7 @@
           "edges_at_hole": 64,
           "unknowns": 8320,
           "relative_energy_error": 0.014046838554487835,
+          "relative_estimate": 0.06623370278560775,
           "stress_at_top": 3.0000085027918906,
           "stress_at_side": -0.9610018876581669
         }
@@ -61,6 +66,7 @@
           "edges_at_hole": 4,
           "unknowns": 144,
           "relative_energy_error": 0.04711260480098861,
+          "relative_estimate": 0.40259577556478526,
           "stress_at_top": 3.063375378918019,
           "stress_at_side": -0.734772644645923
         },
@@ -69,6 +75,7 @@
           "edges_at_hole": 8,
           "unknowns": 544,
           "relative_energy_error": 0.014895851928215851,
+          "relative_estimate": 0.13319421453196256,
           "stress_at_top": 3.0265436773279513,
           "stress_at_side": -0.9269480574716578
         },
@@ -77,6 +84,7 @@
           "edges_at_hole": 16,
           "unknowns": 2112,
           "relative_energy_error": 0.004153244426867051,
+          "relative_estimate": 0.03825798971526458,
           "stress_at_top": 3.0080949898792295,
           "stress_at_side": -0.9831364072784694
         },
@@ -85,6 +93,7 @@
           "edges_at_hole": 32,
           "unknowns": 8320,
           "relative_energy_error": 0.0010880389820632453,
+          "relative_estimate": 0.010219321624535092,
           "stress_at_top": 3.002139104888138,
           "stress_at_side": -0.996343759048419
         },
@@ -93,6 +102,7 @@
           "edges_at_hole": 64,
           "unknowns": 33024,
           "relative_energy_error": 0.0002777942533807654,
+          "relative_estimate": 0.002661822113015637,
           "stress_at_top": 3.000542840265486,
           "stress_at_side": -0.9991805007513109
         }
@@ -105,6 +115,7 @@
           "edges_at_hole": 8,
           "unknowns": 544,
           "relative_energy_error": 0.014895851928215851,
+          "relative_estimate": 0.13319421453196256,
           "stress_at_top": 3.0265436773279513,
           "stress_at_side": -0.9269480574716578
         },
@@ -113,6 +124,7 @@
           "edges_at_hole": 16,
           "unknowns": 2112,
           "relative_energy_error": 0.006506257503218925,
+          "relative_estimate": 0.05371855406094611,
           "stress_at_top": 3.2204136610206895,
           "stress_at_side": -1.0062753612401512
         },
@@ -121,6 +133,7 @@
           "edges_at_hole": 32,
           "unknowns": 8320,
           "relative_energy_error": 0.006476203296706056,
+          "relative_estimate": 0.027677475966540764,
           "stress_at_top": 3.4875598842528053,
           "stress_at_side": -1.082448634438526
         },
@@ -129,6 +142,7 @@
           "edges_at_hole": 64,
           "unknowns": 33024,
           "relative_energy_error": 0.006929637391291535,
+          "relative_estimate": 0.014763768536751723,
           "stress_at_top": 3.770763857895524,
           "stress_at_side": -1.1689035280035647
         }

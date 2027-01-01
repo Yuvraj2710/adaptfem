@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 import records
 from differences import force_of, stress_of
-from incompressible import displacement, exact_solution, study
+from incompressible import RATIOS, displacement, exact_solution, study
 from poisson_convergence import SEED, orders
 
 from adaptfem.elasticity import plane_strain
@@ -50,6 +50,20 @@ def test_stress_is_useless_close_to_one_half(results, element):
     assert np.all(np.diff(last) > 0)
 
 
+def last_index(studies):
+    last = [rows[-1] for rows in studies.values()]
+    return np.array([row["relative_estimate"] / row["relative_energy_error"] for row in last])
+
+
+@pytest.mark.parametrize(("element", "factor"), [("P1", 50), ("P2", 300)])
+def test_estimate_is_far_too_large_close_to_one_half(results, element, factor):
+    index = last_index(results["plane strain"][element])
+    assert np.all(np.diff(index) > 0) and index[-1] > factor
+    # The growth that the theory allows is not exceeded.
+    lam, mu = np.array([plane_strain(1, nu) for nu in RATIOS]).T
+    assert np.all(np.diff(index / np.sqrt((lam + mu) / mu)) < 0)
+
+
 @pytest.mark.parametrize("k", [1, 2])
 def test_plane_stress_is_not_affected(results, k):
     studies = results["plane stress"][f"P{k}"]
@@ -57,6 +71,7 @@ def test_plane_stress_is_not_affected(results, k):
     for error, factor in {"relative_energy_error": 1.15, "relative_stress_error": 1.5}.items():
         last = [rows[-1][error] for rows in studies.values()]
         assert max(last) < factor * min(last)
+    assert max(last_index(studies)) < 1.2 * min(last_index(studies))
 
 
 def test_stored_results_are_reproduced(results):

@@ -144,7 +144,7 @@ No random numbers, Python 3.15.2, NumPy 2.6.0, SciPy 1.18.1, Apple M3.
 ### Other checks
 
 - Patch test: on a mesh with moved points, P1 reproduces a linear solution and P2 a quadratic one up to round-off, with Dirichlet conditions alone and with Neumann conditions on one or three sides ([tests/test_poisson.py](tests/test_poisson.py)).
-- Assembly and estimator: the stiffness matrix, the mass matrix, the load vector and the error indicators agree with [scikit-fem](https://github.com/kinnala/scikit-fem) on the same mesh up to round-off ([validation/test_scikit_fem.py](validation/test_scikit_fem.py)).
+- Assembly and estimator: the stiffness matrix, the mass matrix, the load vectors of a source and of a flux, and the error indicators agree with [scikit-fem](https://github.com/kinnala/scikit-fem) on the same mesh up to round-off ([validation/test_scikit_fem.py](validation/test_scikit_fem.py)).
 
 ## Linear elasticity
 
@@ -249,16 +249,16 @@ The points have to be moved onto the circle. In the next table the polygon of th
 
 <!-- begin polygon -->
 
-| Edges at the hole | P2, energy error | stress at the top | stress at the side |
-|---:|---:|---:|---:|
-| 8 | 1.49 % | 3.027 | -0.927 |
-| 16 | 0.651 % | 3.220 | -1.006 |
-| 32 | 0.648 % | 3.488 | -1.082 |
-| 64 | 0.693 % | 3.771 | -1.169 |
+| Edges at the hole | P2, energy error | estimated error | stress at the top | stress at the side |
+|---:|---:|---:|---:|---:|
+| 8 | 1.49 % | 13.3 % | 3.027 | -0.927 |
+| 16 | 0.651 % | 5.37 % | 3.220 | -1.006 |
+| 32 | 0.648 % | 2.77 % | 3.488 | -1.082 |
+| 64 | 0.693 % | 1.48 % | 3.771 | -1.169 |
 
 <!-- end polygon -->
 
-The results now approach the solution for the polygon. The energy error stops falling, and the stress at the top grows without bound, because every corner of the polygon is a re-entrant corner of the plate.
+The results now approach the solution for the polygon. The energy error stops falling, and the stress at the top grows without bound, because every corner of the polygon is a re-entrant corner of the plate. The estimated error is discussed [below](#error-estimator-for-elasticity).
 
 ### Nearly incompressible materials
 
@@ -287,11 +287,52 @@ The stress is worse than the energy norm suggests. For a large $\lambda$ the ene
 
 Elements made for this case, with the pressure or the stress as additional unknowns, are not implemented. In plane stress, the parameter that takes the place of $\lambda$ stays bounded, and the same problem shows none of these effects ([validation/test_incompressible.py](validation/test_incompressible.py)).
 
+### Error estimator for elasticity
+
+The estimator for elasticity is the residual estimator from section II.3.3.3 of the same lecture notes. It has the same terms as the one for the Poisson equation, with a row of the stress in place of the gradient and the sum over both rows. A recovery estimator, which compares the stress with a smoothed one, would be the other choice. The residual estimator was chosen for three reasons:
+
+- The notes write it out for elasticity, with conditions of both kinds. Averaging is derived in section II.2.3 for the Poisson equation with P1 and with given boundary values. For elasticity the notes only say that it can be extended.
+- It treats P1 and P2 in the same way.
+- Most of its code is that of the Poisson estimator, which has been checked already.
+
+The price is a factor between the estimate and the true error that is not known in advance. The tables below show it.
+
+The notes bound the $H^1$ norm of the error. Here the estimate is made for the energy norm. The residual terms are divided by $2 \mu$, because the energy norm of a displacement is at least $\sqrt{2 \mu}$ times the $L^2$ norm of its strain, whatever $\lambda$ is. With the argument of the notes, the upper bound then holds with a constant that does not depend on the material. The terms for the boundary values are multiplied by $2 (\lambda + \mu)$, because the squared energy norm is at most this number times the squared norm of the strain. For the same reason the estimate can exceed the error by a factor that grows like $\sqrt{(\lambda + \mu) / \mu}$.
+
+The effectivity index stays bounded under uniform refinement. For the plate with a hole it still rises slowly on the last meshes.
+
+<!-- begin elastic_index -->
+
+| | P1, first mesh | P1, last mesh | P2, first mesh | P2, last mesh |
+|---|---:|---:|---:|---:|
+| Smooth displacement, plane strain | 7.29 | 7.38 | 13.94 | 13.91 |
+| Smooth displacement, plane stress | 6.36 | 6.47 | 12.29 | 12.27 |
+| Plate with a hole | 3.16 | 4.72 | 8.55 | 9.58 |
+
+<!-- end elastic_index -->
+
+There are two cases in which the estimate is of little use:
+
+- Nearly incompressible materials. In the problem of the section above, the estimate is never too small, but close to $\nu = 1/2$ it is far too large. These are the indices on the finest mesh:
+
+<!-- begin incompressible_index -->
+
+| Poisson's ratio | 0.3 | 0.49 | 0.499 | 0.4999 | 0.49999 |
+|---|---:|---:|---:|---:|---:|
+| P1 | 5.29 | 18.91 | 44.14 | 70.92 | 78.86 |
+| P2 | 8.21 | 34.99 | 99.10 | 222.31 | 401.36 |
+
+<!-- end incompressible_index -->
+
+- Curved boundaries. The estimator measures the error of the solution on the polygon and does not know that the hole should be round. In the table for the polygon that stays the same, the estimated error keeps falling while the true one does not.
+
+Strongly stretched triangles are a problem here too, as they are for the [Poisson equation](#where-the-estimator-is-unreliable).
+
 ### Other checks
 
 - Material: in both cases, the stress agrees with Hooke's law in three dimensions ([tests/test_elasticity.py](tests/test_elasticity.py)).
 - Patch test: on a mesh with moved points, P1 reproduces a linear displacement and P2 a quadratic one up to round-off. This is tested in plane strain and in plane stress, with displacements alone, with tractions on one or three sides, and with symmetry conditions.
-- Assembly: the stiffness matrix agrees with scikit-fem on the same mesh up to round-off ([validation/test_scikit_fem.py](validation/test_scikit_fem.py)).
+- Assembly and estimator: the stiffness matrix and the error indicators agree with scikit-fem on the same mesh up to round-off ([validation/test_scikit_fem.py](validation/test_scikit_fem.py)).
 
 ## Install and test
 

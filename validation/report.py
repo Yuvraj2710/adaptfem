@@ -144,8 +144,11 @@ def hole_table():
 def polygon_table():
     """The same for a polygon that does not change while the mesh is refined."""
     rows = records.read("plate_with_hole")["data"]["polygon"]["P2"]
-    edges = [str(row["edges_at_hole"]) for row in rows]
-    columns = [("Edges at the hole", edges), ("P2, energy error", energy_cells(rows))]
+    columns = [
+        ("Edges at the hole", [str(row["edges_at_hole"]) for row in rows]),
+        ("P2, energy error", energy_cells(rows)),
+        ("estimated error", [f"{100 * row['relative_estimate']:.3g} %" for row in rows]),
+    ]
     return "\n".join(table([*columns, *stress_columns(rows)]))
 
 
@@ -177,12 +180,51 @@ def index_table():
         "Singular solution, uniform refinement": singular["uniform"],
         "Singular solution, adaptive refinement": singular["adaptive"],
     }
+    return first_and_last_index({name: (study, "h1_error") for name, study in studies.items()})
+
+
+def elastic_index_table():
+    smooth = records.read("elasticity_convergence")["data"]
+    hole = records.read("plate_with_hole")["data"]["circle"]
+    return first_and_last_index(
+        {
+            "Smooth displacement, plane strain": (
+                smooth["plane strain"]["perturbed"],
+                "energy_error",
+            ),
+            "Smooth displacement, plane stress": (
+                smooth["plane stress"]["perturbed"],
+                "energy_error",
+            ),
+            "Plate with a hole": (hole, "relative_energy_error"),
+        }
+    )
+
+
+def first_and_last_index(studies):
+    """Each study comes with the name of the error to which its estimate belongs."""
     lines = ["| | P1, first mesh | P1, last mesh | P2, first mesh | P2, last mesh |"]
     lines += ["|---|" + "---:|" * 4]
-    for name, study in studies.items():
+    for name, (study, error) in studies.items():
         rows = [study[element][i] for element in ("P1", "P2") for i in (0, -1)]
-        index = [f"{row['estimate'] / row['h1_error']:.2f}" for row in rows]
-        lines.append(f"| {name} | " + " | ".join(index) + " |")
+        lines.append(f"| {name} | " + " | ".join(f"{index(row, error):.2f}" for row in rows) + " |")
+    return "\n".join(lines)
+
+
+def index(row, error):
+    """The effectivity index. A relative error is compared with an estimate that is relative too."""
+    estimate = "relative_estimate" if error.startswith("relative") else "estimate"
+    return row[estimate] / row[error]
+
+
+def incompressible_index_table():
+    """The same for each value of Poisson's ratio, in plane strain on the finest mesh."""
+    elements = records.read("incompressible")["data"]["plane strain"]
+    ratios = list(elements["P1"])
+    lines = ["| Poisson's ratio | " + " | ".join(ratios) + " |", "|---|" + "---:|" * len(ratios)]
+    for element, studies in elements.items():
+        last = [index(rows[-1], "relative_energy_error") for rows in studies.values()]
+        lines.append(f"| {element} | " + " | ".join(f"{value:.2f}" for value in last) + " |")
     return "\n".join(lines)
 
 
@@ -211,8 +253,9 @@ def index_lines(studies):
     heads = [parameter.replace("_", " ").capitalize(), *(str(row[parameter]) for row in first)]
     lines = ["| " + " | ".join(heads) + " |", "|---|" + "---:|" * len(first)]
     for name, rows in studies.items():
-        index = [f"{row['estimate'] / row['h1_error']:.2f}" for row in rows]
-        lines.append(f"| {name} | " + " | ".join(index) + " |")
+        lines.append(
+            f"| {name} | " + " | ".join(f"{index(row, 'h1_error'):.2f}" for row in rows) + " |"
+        )
     return lines
 
 
@@ -268,14 +311,14 @@ def corner_figure(data):
         for k, color in COLORS.items():
             rows, name = data[refinement][f"P{k}"], f"P{k}, {refinement}"
             n, error = np.array([(row["unknowns"], row["relative_h1_error"]) for row in rows]).T
-            index = [row["estimate"] / row["h1_error"] for row in rows]
+            ratios = [index(row, "h1_error") for row in rows]
             inside, edge = (color, "white") if filled else ("white", color)
             marks = MARKS | {"markersize": 6, "markerfacecolor": inside, "markeredgecolor": edge}
             left.plot(n, error, "o-", color=color, **marks)
             left.annotate(name, (n[-1], error[-1]), (8, 0), **BESIDE)
-            right.plot(n, index, "o-", color=color, **marks)
+            right.plot(n, ratios, "o-", color=color, **marks)
             # The two lines for P1 almost coincide, so their labels move apart.
-            right.annotate(name, (n[-1], index[-1]), (8, 5 if filled else -5), **BESIDE)
+            right.annotate(name, (n[-1], ratios[-1]), (8, 5 if filled else -5), **BESIDE)
 
     # Lines with the expected slopes, next to the errors on the finest meshes.
     for refinement, k, gap, shift in (
@@ -338,6 +381,8 @@ def fill_in(text):
         "incompressible": incompressible_table,
         "plate_with_hole": hole_table,
         "polygon": polygon_table,
+        "elastic_index": elastic_index_table,
+        "incompressible_index": incompressible_index_table,
     }
     for name, tables in tables_of.items():
         begin, end = f"<!-- begin {name} -->", f"<!-- end {name} -->"

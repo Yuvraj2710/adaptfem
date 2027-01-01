@@ -1,4 +1,4 @@
-"""Convergence of P1 and P2 for a smooth displacement (sin(pi x), cos(pi x)) exp(y).
+"""True and estimated errors of P1 and P2 for the displacement (sin(pi x), cos(pi x)) exp(y).
 
 The domain is the unit square. The traction is given on the side y = 1 and the displacement on the
 other three.
@@ -10,6 +10,7 @@ from poisson_convergence import JITTER, SEED
 
 from adaptfem.elasticity import plane_strain, plane_stress, solve
 from adaptfem.errors import energy_error, l2_error
+from adaptfem.estimator import estimate_elastic
 from adaptfem.lagrange import Space
 from adaptfem.mesh import refine_uniformly, unit_square
 
@@ -48,13 +49,15 @@ def measure(mesh, degree, material):
         return xy, yy
 
     top = mesh.boundary_edges_where(lambda x, y: y == 1)
-    u = solve(space, material, force, displacement, traction, (top, top))
+    data = material, force, displacement, traction, (top, top)
+    u = solve(space, *data)
     errors = [l2_error(space, u[:, c], lambda x, y, c=c: displacement(x, y)[c]) for c in (0, 1)]
     return {
         "h": mesh.edge_lengths.max(),
         "nodes": len(space.nodes),
         "l2_error": np.hypot(*errors),
         "energy_error": energy_error(space, u, material, stress),
+        "estimate": np.sqrt(estimate_elastic(space, u, *data).sum()),
     }
 
 
