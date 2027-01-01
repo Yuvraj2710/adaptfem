@@ -7,7 +7,7 @@
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
     <dc:format>image/svg+xml</dc:format>
-    <dc:source>results/poisson_convergence.json, SHA-256 ca28b95052cafe7f83ed2f78189dbd45926cb6131b3049c559d8314a7b5fdeab</dc:source>
+    <dc:source>results/poisson_convergence.json, SHA-256 809ec0391fbcee38a4f04747b9b75967cb19621712ebc662b246c278cc2400e2</dc:source>
     <dc:creator>
      <cc:Agent>
       <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
@@ -724,7 +724,7 @@ L 288.599867 30.483182
     </g>
    </g>
    <g id="line2d_22">
-    <path d="M 277.004429 61.797238 
+    <path d="M 277.004429 61.797245 
 L 230.622679 77.851879 
 L 184.240929 94.080277 
 L 137.859178 110.387708 
@@ -745,7 +745,7 @@ z
 " style="stroke: #ffffff"/>
     </defs>
     <g clip-path="url(#pa067663dcc)">
-     <use xlink:href="#m926ebb42a4" x="277.004429" y="61.797238" style="fill: #257de0; stroke: #ffffff"/>
+     <use xlink:href="#m926ebb42a4" x="277.004429" y="61.797245" style="fill: #257de0; stroke: #ffffff"/>
      <use xlink:href="#m926ebb42a4" x="230.622679" y="77.851879" style="fill: #257de0; stroke: #ffffff"/>
      <use xlink:href="#m926ebb42a4" x="184.240929" y="94.080277" style="fill: #257de0; stroke: #ffffff"/>
      <use xlink:href="#m926ebb42a4" x="137.859178" y="110.387708" style="fill: #257de0; stroke: #ffffff"/>
@@ -805,7 +805,7 @@ L 288.599867 239.598979
    </g>
    <g id="text_15">
     <!-- P1 -->
-    <g style="fill: #191919" transform="translate(286.004429 64.394894) scale(0.1 -0.1)">
+    <g style="fill: #191919" transform="translate(286.004429 64.394901) scale(0.1 -0.1)">
      <defs>
       <path id="DejaVuSans-33" d="M 1259 4147 
 L 1259 2394 
@@ -866,7 +866,7 @@ z
    </g>
    <g id="text_17">
     <!-- P2 -->
-    <g style="fill: #191919" transform="translate(286.004429 96.948464) scale(0.1 -0.1)">
+    <g style="fill: #191919" transform="translate(286.004429 96.948463) scale(0.1 -0.1)">
      <use xlink:href="#DejaVuSans-33"/>
      <use xlink:href="#DejaVuSans-15" transform="translate(60.296875 0)"/>
     </g>
