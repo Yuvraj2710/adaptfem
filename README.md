@@ -405,6 +405,39 @@ The coupling goes one way. The temperature is computed first, and the displaceme
 
 In every triangle the strain therefore has one degree less than the temperature. The displacement can only respond to the part of the temperature that has this lower degree too, which is its mean for P1 and its best linear approximation for P2. Only this part enters the stress. The rest would appear as a false stress, which in plane strain grows without bound as $\nu$ approaches 1/2. The manuals of [COMSOL](https://doc.comsol.com/6.4/doc/com.comsol.help.sme/sme_ug_modeling.05.027.html) and [Abaqus](https://ceae-server.colorado.edu/v2016/books/usb/pt07ch34s06aus130.html) also describe thermal strains of this lower degree.
 
+### Convergence for a smooth temperature and displacement
+
+The test problem combines the smooth solutions of the first two parts. On the unit square the temperature is $T = e^y \sin(\pi x)$ and the displacement is $u = e^y (\sin(\pi x), \cos(\pi x))$, with $E = 1$, $\nu = 0.3$ and $\alpha = 1$. The heat source, the force and the values on the boundary follow from them. The traction on the side $y = 1$ belongs to the whole stress, so it contains the temperature too. The temperature is computed first, and the displacement then uses this computed temperature and not the exact one.
+
+The stress depends on the temperature itself and not on its gradient. In the $L^2$ norm, the part of the temperature that enters the stress converges with order $k$, like the strain. The stress should therefore converge with order $k$ too, and the displacement with order $k + 1$ in the $L^2$ norm. The error of the stress is measured in the energy norm.
+
+<!-- begin thermoelastic_convergence -->
+
+Plane strain, mesh with randomly moved interior points:
+
+| h | P1, L2 | order | P1, energy | order | P2, L2 | order | P2, energy | order |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0.4266 | 1.170e-01 |  | 1.570e+00 |  | 6.126e-03 |  | 1.580e-01 |  |
+| 0.2133 | 3.235e-02 | 1.855 | 7.960e-01 | 0.980 | 7.761e-04 | 2.981 | 4.059e-02 | 1.961 |
+| 0.1066 | 8.476e-03 | 1.932 | 4.000e-01 | 0.993 | 9.678e-05 | 3.004 | 1.031e-02 | 1.977 |
+| 0.0533 | 2.155e-03 | 1.975 | 2.003e-01 | 0.998 | 1.203e-05 | 3.008 | 2.602e-03 | 1.987 |
+| 0.0267 | 5.417e-04 | 1.992 | 1.002e-01 | 0.999 | 1.499e-06 | 3.005 | 6.535e-04 | 1.993 |
+
+The orders between the last two meshes, for all four combinations:
+
+| | P1, L2 | P1, energy | P2, L2 | P2, energy |
+|---|---:|---:|---:|---:|
+| Plane strain, structured mesh | 1.996 | 1.000 | 2.997 | 1.997 |
+| Plane strain, perturbed mesh | 1.992 | 0.999 | 3.005 | 1.993 |
+| Plane stress, structured mesh | 1.996 | 1.000 | 2.997 | 1.996 |
+| Plane stress, perturbed mesh | 1.994 | 0.999 | 3.003 | 1.993 |
+
+Seed 0, Python 3.15.2, NumPy 2.6.0, SciPy 1.18.1, Apple M3.
+
+<!-- end thermoelastic_convergence -->
+
+The errors of the stress are a little larger than those [without a temperature](#convergence-for-a-smooth-displacement). This is the price for using only a part of the temperature in the stress. It does not change the orders.
+
 ### Other checks
 
 - Material: in both cases, the stress agrees with Hooke's law with thermal strain in three dimensions ([tests/test_thermoelasticity.py](tests/test_thermoelasticity.py)).
@@ -437,6 +470,7 @@ python validation/cantilever.py
 python validation/plate_with_hole.py
 python validation/incompressible.py
 python validation/elastic_corner.py
+python validation/thermoelastic_convergence.py
 python validation/report.py
 python -m pytest validation
 ```

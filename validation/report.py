@@ -82,9 +82,9 @@ def poisson_tables():
     return "\n".join([*lines, origin(record)])
 
 
-def elasticity_tables():
+def elasticity_tables(name="elasticity_convergence"):
     """All errors for one of the cases, and only the last orders for the others."""
-    record = records.read("elasticity_convergence")
+    record = records.read(name)
     errors = {"l2_error": "L2", "energy_error": "energy"}
     lines = ["Plane strain, mesh with randomly moved interior points:", ""]
     lines += [*order_lines(record["data"]["plane strain"]["perturbed"], errors), ""]
@@ -97,6 +97,10 @@ def elasticity_tables():
             cells = [f"{case.capitalize()}, {mesh} mesh", *(f"{order:.3f}" for order in last)]
             lines.append("| " + " | ".join(cells) + " |")
     return "\n".join([*lines, "", origin(record)])
+
+
+def thermoelastic_tables():
+    return elasticity_tables("thermoelastic_convergence")
 
 
 def cantilever_tables():
@@ -457,6 +461,7 @@ def fill_in(text):
         "elastic_corner": elastic_corner_table,
         "marking": marking_table,
         "adaptive_hole": adaptive_hole_table,
+        "thermoelastic_convergence": thermoelastic_tables,
     }
     for name, tables in tables_of.items():
         begin, end = f"<!-- begin {name} -->", f"<!-- end {name} -->"
