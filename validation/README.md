@@ -10,7 +10,8 @@ python -m pytest validation
 - `test_scikit_fem.py`: matrices, load vectors and error indicators against scikit-fem on the same mesh
 - `poisson_convergence.py`: true and estimated errors of P1 and P2 for a smooth solution on a sequence of meshes
 - `corner_singularity.py`: true and estimated errors on uniform and adaptive meshes of the L-shaped domain, where the gradient of the solution is unbounded at the corner
+- `estimator_limits.py`: cases in which the estimated error is too small or far too large
 - `records.py`: reads and writes results files, and rejects a file without its seed, library versions or hardware
 - `report.py`: writes the tables and figures of the main README from the files in `results/`
 
-`poisson_convergence.py`, `corner_singularity.py` and `report.py` are run as scripts. The tests repeat the studies, compare them with the stored results, and check that the README and the figures are up to date.
+`poisson_convergence.py`, `corner_singularity.py`, `estimator_limits.py` and `report.py` are run as scripts. The tests repeat the studies, compare them with the stored results, and check that the README and the figures are up to date.
