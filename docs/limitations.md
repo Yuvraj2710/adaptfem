@@ -2,7 +2,8 @@
 
 What the code does not do. This list is updated with every stage.
 
-- The only equation is Poisson's, with a constant coefficient of 1. There are no Robin or periodic conditions.
+- The equations are Poisson's with a constant coefficient of 1, and linear elasticity in the plane for a single isotropic material. There are no Robin or periodic conditions.
+- A displacement or traction can be prescribed along x and along y, but not normal to an inclined edge.
 - Elements are triangles with straight edges and degree 1 or 2. A curved boundary can only be approximated by straight edges.
 - Dirichlet values are interpolated at the nodes.
 - Loads are integrated by a quadrature rule that is exact for sources of degree k + 2 on elements of degree k. A source with a singularity or a jump inside a triangle is integrated less accurately. A source that is narrower than the distance between the quadrature points can be missed altogether, and the error estimator can miss it too. The same holds for Dirichlet values, which the solver sees only at the nodes and the estimator only at a few points of each edge.
