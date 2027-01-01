@@ -1,0 +1,26 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "adaptfem"
+version = "0.1.0.dev0"
+description = "Finite elements on triangles with adaptive mesh refinement, written from scratch in Python"
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "Yuvraj Rathore" }]
+requires-python = ">=3.11"
+# The lower bounds are the oldest versions that CI runs, which is on Python 3.11.
+dependencies = ["numpy>=2.4", "scipy>=1.17"]
+
+[project.optional-dependencies]
+plot = ["matplotlib"]
+test = ["pytest"]
+# FEniCSx is not on PyPI, so it cannot be listed here.
+validation = ["scikit-fem"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/adaptfem"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
