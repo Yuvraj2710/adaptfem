@@ -9,7 +9,7 @@ What the code does not do. This list is updated with every stage.
 - Errors against an exact solution are integrated by a rule for smooth functions. One singular point can be named, and has to be a vertex of the mesh. Near any other singularity the error is integrated less accurately.
 - The error estimator bounds the H1 seminorm of the error up to a factor that is not known. It is not an estimate of the error itself, and it says nothing about the L2 norm.
 - The estimator does not include the error from interpolating Dirichlet values.
-- Triangles can be refined locally, but nothing marks them yet. A mesh cannot be coarsened.
+- The adaptive loop only refines. It cannot coarsen a mesh, move its points or raise the degree of its elements.
 - Bisection cuts the edge opposite the first vertex of a triangle. In a mesh made by hand this should be the longest edge, otherwise the angles get smaller than necessary. The order is not checked.
 - A mesh comes from arrays of points and triangles, or from the generators for the unit square and the L-shaped domain. There is no reader for mesh files. A mesh with hanging nodes is not rejected, and its unmatched edges count as boundary.
 - Linear systems are solved by a sparse direct solver, whose time and memory limit the size of the problem.
