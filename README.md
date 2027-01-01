@@ -2,7 +2,56 @@
 
 A finite element code written from scratch in Python. The goal is adaptive mesh refinement driven by an a posteriori error estimator, checked on Poisson, linear elasticity and thermo-elastic problems.
 
-Only the package skeleton exists so far. There is no solver, and there are no results.
+So far it solves the Poisson equation with P1 and P2 elements on triangles, with Dirichlet and Neumann conditions, on uniformly refined meshes. The error estimator, adaptive refinement, elasticity and thermo-elasticity are not implemented yet. [docs/limitations.md](docs/limitations.md) lists what the code does not do.
+
+## Poisson equation
+
+### Convergence for a smooth solution
+
+The test problem is $-\Delta u = f$ on the unit square with the exact solution $u = \sin(\pi x)\,e^y$. The normal derivative is prescribed on the side $x = 1$, and $u$ on the other three sides.
+
+Elements of degree $k$ should converge with order $k + 1$ in the $L^2$ norm and with order $k$ in the $H^1$ seminorm. Both need a smooth solution. The order in $L^2$ also needs a convex domain, and an angle of at most 90 degrees where the two kinds of boundary condition meet. All of this holds here.
+
+The errors are integrated over every triangle against the exact solution. They are not compared at the nodes, where a solution can be more accurate than elsewhere and would suggest a higher order.
+
+![Errors of P1 and P2 against the longest edge, on logarithmic axes. In the L2 norm P1 follows a line of order 2 and P2 a line of order 3. In the H1 seminorm they follow lines of order 1 and 2.](docs/figures/poisson_convergence.svg)
+
+The figure shows the mesh with randomly moved interior points. The points are moved once, on the coarsest mesh, and every refinement then splits each triangle into four. The tables also list a structured mesh. Orders measured only there would prove less, because errors of neighboring triangles can cancel on it.
+
+In the tables, h is the longest edge of the mesh. L2 and H1 stand for the $L^2$ norm and the $H^1$ seminorm of the error.
+
+<!-- begin poisson_convergence -->
+
+Mesh with randomly moved interior points:
+
+| h | P1, L2 | order | P1, H1 | order | P2, L2 | order | P2, H1 | order |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0.4266 | 7.030e-02 |  | 1.101e+00 |  | 4.449e-03 |  | 1.152e-01 |  |
+| 0.2133 | 1.802e-02 | 1.964 | 5.570e-01 | 0.983 | 5.534e-04 | 3.007 | 2.927e-02 | 1.977 |
+| 0.1066 | 4.552e-03 | 1.985 | 2.796e-01 | 0.994 | 6.871e-05 | 3.010 | 7.383e-03 | 1.987 |
+| 0.0533 | 1.142e-03 | 1.995 | 1.400e-01 | 0.998 | 8.553e-06 | 3.006 | 1.855e-03 | 1.993 |
+| 0.0267 | 2.859e-04 | 1.998 | 7.000e-02 | 1.000 | 1.067e-06 | 3.003 | 4.648e-04 | 1.996 |
+| 0.0133 | 7.149e-05 | 2.000 | 3.501e-02 | 1.000 | 1.332e-07 | 3.002 | 1.164e-04 | 1.998 |
+
+Structured mesh:
+
+| h | P1, L2 | order | P1, H1 | order | P2, L2 | order | P2, H1 | order |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0.3536 | 7.305e-02 |  | 1.055e+00 |  | 3.876e-03 |  | 1.086e-01 |  |
+| 0.1768 | 1.843e-02 | 1.987 | 5.335e-01 | 0.984 | 4.864e-04 | 2.994 | 2.738e-02 | 1.988 |
+| 0.0884 | 4.618e-03 | 1.997 | 2.675e-01 | 0.996 | 6.086e-05 | 2.999 | 6.858e-03 | 1.997 |
+| 0.0442 | 1.155e-03 | 1.999 | 1.338e-01 | 0.999 | 7.608e-06 | 3.000 | 1.715e-03 | 1.999 |
+| 0.0221 | 2.888e-04 | 2.000 | 6.694e-02 | 1.000 | 9.511e-07 | 3.000 | 4.289e-04 | 2.000 |
+| 0.0110 | 7.220e-05 | 2.000 | 3.347e-02 | 1.000 | 1.189e-07 | 3.000 | 1.072e-04 | 2.000 |
+
+Seed 0, Python 3.15.2, NumPy 2.6.0, SciPy 1.18.1, Apple M3.
+
+<!-- end poisson_convergence -->
+
+### Other checks
+
+- Patch test: on a mesh with moved points, P1 reproduces a linear solution and P2 a quadratic one up to round-off, with Dirichlet conditions alone and with Neumann conditions on one or three sides ([tests/test_poisson.py](tests/test_poisson.py)).
+- Assembly: the stiffness matrix, the mass matrix and the load vector agree with those of [scikit-fem](https://github.com/kinnala/scikit-fem) on the same mesh up to round-off ([validation/test_scikit_fem.py](validation/test_scikit_fem.py)).
 
 ## Install and test
 
@@ -17,7 +66,16 @@ python -m pip install -e ".[test]"
 python -m pytest
 ```
 
-Two optional extras, `plot` (Matplotlib) and `validation` (scikit-fem), are never imported by the core.
+Two optional extras, `plot` (Matplotlib) and `validation` (scikit-fem), are never imported by the core. With them, the results above can be reproduced:
+
+```sh
+python -m pip install -e ".[test,plot,validation]"
+python validation/poisson_convergence.py
+python validation/report.py
+python -m pytest validation
+```
+
+The first script repeats the study and stores the errors in [results/poisson_convergence.json](results/poisson_convergence.json). The second writes the tables and the figure from that file. The tests repeat the study and compare it with the stored file, check the measured orders, and check that the tables and the figure belong to the stored file. They also run in CI.
 
 ## Layout
 
@@ -25,7 +83,7 @@ Two optional extras, `plot` (Matplotlib) and `validation` (scikit-fem), are neve
 - `tests/`: tests that need only the core
 - `validation/`: comparisons with exact solutions and with other codes
 - `results/`: files written by the scripts in `validation/`
-- `docs/`: what the code does not do
+- `docs/`: what the code does not do, and the figures
 
 ## License
 
