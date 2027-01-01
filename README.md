@@ -144,7 +144,7 @@ No random numbers, Python 3.15.2, NumPy 2.6.0, SciPy 1.18.1, Apple M3.
 ### Other checks
 
 - Patch test: on a mesh with moved points, P1 reproduces a linear solution and P2 a quadratic one up to round-off, with Dirichlet conditions alone and with Neumann conditions on one or three sides ([tests/test_poisson.py](tests/test_poisson.py)).
-- Assembly and estimator: the stiffness matrix, the mass matrix, the load vectors of a source and of a flux, and the error indicators agree with [scikit-fem](https://github.com/kinnala/scikit-fem) on the same mesh up to round-off ([validation/test_scikit_fem.py](validation/test_scikit_fem.py)).
+- Assembly and estimator: the stiffness matrix, the mass matrix, the load vectors of a source and of a flux, and the error indicators agree with [scikit-fem](https://github.com/kinnala/scikit-fem) on the same mesh up to round-off. This is tested on a mesh with moved points and on a locally refined one ([validation/test_scikit_fem.py](validation/test_scikit_fem.py)).
 
 ## Linear elasticity
 
@@ -332,7 +332,7 @@ Strongly stretched triangles are a problem here too, as they are for the [Poisso
 
 - Material: in both cases, the stress agrees with Hooke's law in three dimensions ([tests/test_elasticity.py](tests/test_elasticity.py)).
 - Patch test: on a mesh with moved points, P1 reproduces a linear displacement and P2 a quadratic one up to round-off. This is tested in plane strain and in plane stress, with displacements alone, with tractions on one or three sides, and with symmetry conditions.
-- Assembly and estimator: the stiffness matrix and the error indicators agree with scikit-fem on the same mesh up to round-off ([validation/test_scikit_fem.py](validation/test_scikit_fem.py)).
+- Assembly and estimator: the stiffness matrix and the error indicators agree with scikit-fem up to round-off, on the same two meshes as for the Poisson equation ([validation/test_scikit_fem.py](validation/test_scikit_fem.py)).
 
 ## Install and test
 
