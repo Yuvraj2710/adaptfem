@@ -1,6 +1,7 @@
 import numpy as np
 import pytest
 
+from adaptfem.estimator import estimate
 from adaptfem.lagrange import Space
 from adaptfem.mesh import unit_square
 from adaptfem.poisson import solve
@@ -16,7 +17,7 @@ SIDES = {
 @pytest.mark.parametrize("side", SIDES.values(), ids=SIDES.keys())
 @pytest.mark.parametrize("degree", [1, 2])
 def test_patch(degree, side):
-    """P1 has to reproduce a linear and P2 a quadratic solution on any mesh."""
+    """On any mesh, P1 has to reproduce a linear and P2 a quadratic solution, with no error left."""
     q = degree - 1  # switches the quadratic terms on
 
     def exact(x, y):
@@ -26,9 +27,13 @@ def test_patch(degree, side):
         slope_x, slope_y = 2 + q * (2 * x - 2 * y), -3 + q * (-2 * x + 6 * y)
         return np.select([x == 0, x == 1, y == 0, y == 1], [-slope_x, slope_x, -slope_y, slope_y])
 
-    space = Space(MESH, degree)
-    u = solve(space, lambda x, y: -8 * q, exact, flux, MESH.boundary_edges_where(side))
+    def source(x, y):
+        return -8 * q
+
+    space, flux_edges = Space(MESH, degree), MESH.boundary_edges_where(side)
+    u = solve(space, source, exact, flux, flux_edges)
     assert np.allclose(u, exact(*space.nodes.T), rtol=0, atol=1e-12)
+    assert np.allclose(estimate(space, u, source, flux, flux_edges), 0, atol=1e-20)
 
 
 def test_mesh_without_free_nodes():
