@@ -231,20 +231,36 @@ def polygon_table():
 def incompressible_table():
     """Errors on the finest mesh for each value of Poisson's ratio, in plane strain."""
     record = records.read("incompressible")
-    elements = record["data"]["plane strain"]
+    return ratio_table(record, record["data"]["plane strain"])
+
+
+def thermal_incompressible_table():
+    """The same for the heated cylinder, and its hoop stress."""
+    record = records.read("thermal_incompressible")
+    hoop_stress = {
+        "hoop stress": "hoop_stress",
+        "hoop stress, whole temperature": "hoop_stress_with_whole_temperature",
+    }
+    return ratio_table(record, record["data"], hoop_stress)
+
+
+def ratio_table(record, elements, more_rows=()):
+    """One column for each value of Poisson's ratio. more_rows gives keys of the data by name."""
     ratios = list(elements["P1"])
     lines = ["| Poisson's ratio | " + " | ".join(ratios) + " |", "|---|" + "---:|" * len(ratios)]
     for element, studies in elements.items():
         last = [rows[-1] for rows in studies.values()]
         measured = [orders(rows, "relative_energy_error")[-1] for rows in studies.values()]
         rows = {
-            "energy norm": [f"{row['relative_energy_error']:.3g}" for row in last],
+            "energy norm": [f"{row['relative_energy_error']:#.3g}" for row in last],
             "energy norm, order": [f"{order:.2f}" for order in measured],
-            "stress": [f"{row['relative_stress_error']:.3g}" for row in last],
+            "stress": [f"{row['relative_stress_error']:#.3g}" for row in last],
             "stress at the centers": [
-                f"{row['relative_stress_error_at_centers']:.3g}" for row in last
+                f"{row['relative_stress_error_at_centers']:#.3g}" for row in last
             ],
         }
+        for name, key in dict(more_rows).items():
+            rows[name] = [f"{row[key]:#.4g}" for row in last]
         lines += [f"| {element}, {name} | " + " | ".join(rows[name]) + " |" for name in rows]
     return "\n".join([*lines, "", origin(record)])
 
@@ -539,6 +555,7 @@ def fill_in(text):
         "hollow_cylinder": cylinder_table,
         "cylinder_orders": cylinder_orders_table,
         "disk": disk_table,
+        "thermal_incompressible": thermal_incompressible_table,
     }
     for name, tables in tables_of.items():
         begin, end = f"<!-- begin {name} -->", f"<!-- end {name} -->"
