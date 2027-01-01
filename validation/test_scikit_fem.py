@@ -8,7 +8,7 @@ from skfem.helpers import div, dot, grad
 from skfem.models.elasticity import linear_elasticity
 
 from adaptfem import elasticity
-from adaptfem.assembly import boundary_load, load, mass, stiffness
+from adaptfem.assembly import boundary_load, load, mass, pressure_load, stiffness
 from adaptfem.estimator import estimate, estimate_elastic
 from adaptfem.lagrange import Space
 from adaptfem.mesh import bisect, unit_square
@@ -84,6 +84,16 @@ def test_loads_of_a_polynomial_flux_agree(spaces):
     form = skfem.LinearForm(lambda v, w: flux(*w.x) * v)
     expected = form.assemble(skfem.FacetBasis(theirs.mesh, theirs.elem, facets=sides, intorder=8))
     assert relative_difference(boundary_load(ours, flux, edges), expected[numbers]) < 1e-12
+
+
+def test_loads_of_a_pressure_agree(spaces):
+    ours, theirs, numbers = spaces
+    pressure = np.random.default_rng(0).uniform(-1, 1, theirs.N)
+    vectors = skfem.Basis(theirs.mesh, skfem.ElementVector(theirs.elem), intorder=8)
+    form = skfem.LinearForm(lambda v, w: w["pressure"] * div(v))
+    expected = form.assemble(vectors, pressure=theirs.interpolate(pressure))
+    order = np.column_stack(vectors.split_indices())[numbers]
+    assert relative_difference(pressure_load(ours, pressure[numbers]), expected[order]) < 1e-12
 
 
 def their_terms(theirs, u, field, source, flux, gap, flux_sides):
