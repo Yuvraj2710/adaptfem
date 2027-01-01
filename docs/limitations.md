@@ -6,6 +6,7 @@ What the code does not do. This list is updated with every stage.
 - Elements are triangles with straight edges and degree 1 or 2. A curved boundary can only be approximated by straight edges.
 - Dirichlet values are interpolated at the nodes.
 - Loads are integrated by a quadrature rule that is exact for sources of degree k + 2 on elements of degree k. A source with a singularity or a jump inside a triangle is integrated less accurately.
-- Refinement is uniform. There is no error estimator yet.
+- Triangles can be refined locally, but they have to be chosen by hand, because there is no error estimator yet. A mesh cannot be coarsened.
+- Bisection cuts the edge opposite the first vertex of a triangle. In a mesh made by hand this should be the longest edge, otherwise the angles get smaller than necessary. The order is not checked.
 - A mesh comes from arrays of points and triangles, or from the generator for the unit square. There is no reader for mesh files. A mesh with hanging nodes is not rejected, and its unmatched edges count as boundary.
 - Linear systems are solved by a sparse direct solver, whose time and memory limit the size of the problem.
