@@ -10,8 +10,8 @@ readme = "README.md"
 license = "MIT"
 authors = [{ name = "Yuvraj Rathore" }]
 requires-python = ">=3.11"
-# The lower bounds are the oldest versions that CI runs, which is on Python 3.11.
-dependencies = ["numpy>=2.4", "scipy>=1.17"]
+# CI installs exactly the lower bounds on Python 3.11.
+dependencies = ["numpy>=2.4.1", "scipy>=1.17.0"]
 
 [project.optional-dependencies]
 plot = ["matplotlib"]
