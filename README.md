@@ -2,7 +2,7 @@
 
 A finite element code written from scratch in Python. The goal is adaptive mesh refinement driven by an a posteriori error estimator, checked on Poisson, linear elasticity and thermo-elastic problems.
 
-So far it solves the Poisson equation and linear elasticity in the plane with P1 and P2 elements on triangles, with Dirichlet and Neumann conditions. It estimates the error of a solution from its residuals, marks the triangles with the largest estimates, and refines them by newest-vertex bisection. Thermo-elasticity is not implemented yet. [docs/limitations.md](docs/limitations.md) lists what the code does not do.
+So far it solves the Poisson equation and linear elasticity in the plane with P1 and P2 elements on triangles, with Dirichlet and Neumann conditions. A steady temperature, which is a solution of the first, can cause thermal strain in the second. For each of the two problems on its own, the code estimates the error of a solution from its residuals, marks the triangles with the largest estimates, and refines them by newest-vertex bisection. [docs/limitations.md](docs/limitations.md) lists what the code does not do.
 
 ## Poisson equation
 
@@ -392,6 +392,22 @@ These are two of the adapted meshes, with a similar number of unknowns:
 - Material: in both cases, the stress agrees with Hooke's law in three dimensions ([tests/test_elasticity.py](tests/test_elasticity.py)).
 - Patch test: on a mesh with moved points, P1 reproduces a linear displacement and P2 a quadratic one up to round-off. This is tested in plane strain and in plane stress, with displacements alone, with tractions on one or three sides, and with symmetry conditions.
 - Assembly and estimator: the stiffness matrix and the error indicators agree with scikit-fem up to round-off, on the same two meshes as for the Poisson equation ([validation/test_scikit_fem.py](validation/test_scikit_fem.py)).
+
+## Thermo-elasticity
+
+The temperature $T$ solves the steady heat equation. For a constant conductivity this is the Poisson equation, with the heat source and the heat flux divided by the conductivity. The temperature is measured from the one at which the body is free of stress. It tends to expand the body by the strain $\alpha T$ in every direction, and only the rest of the strain causes stress:
+
+$$\sigma = \lambda (\nabla \cdot u) I + \mu (\nabla u + \nabla u^T) - \beta T I$$
+
+Here $\beta$ is $E \alpha / (1 - 2 \nu)$ in plane strain and $E \alpha / (1 - \nu)$ in plane stress. Both follow from Hooke's law with thermal strain in three dimensions, as in equation (1) of T. A. Jaeger's [lecture note M-11](https://ocw.mit.edu/courses/22-314j-structural-mechanics-in-nuclear-power-technology-fall-2006/ffb92ffc873b4b062dc382590d6fb7d3_m11.pdf) for the MIT course 22.314J.
+
+The coupling goes one way. The temperature is computed first, and the displacement has no effect on it. Both use elements of the same degree on the same mesh.
+
+### Other checks
+
+- Material: in both cases, the stress agrees with Hooke's law with thermal strain in three dimensions ([tests/test_thermoelasticity.py](tests/test_thermoelasticity.py)).
+- Patch test: on a mesh with moved points, P1 reproduces a linear displacement at a linear temperature, and P2 a quadratic one at a quadratic temperature, up to round-off. This includes the stress.
+- Free expansion: a body whose supports do not hinder its expansion stays free of stress, for P1 at a constant temperature and for P2 at a linear one.
 
 ## Install and test
 
