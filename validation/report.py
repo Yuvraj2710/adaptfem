@@ -45,17 +45,26 @@ def origin(record):
     )
 
 
+def table(columns):
+    """The lines of a table whose columns are pairs of a heading and a list of cells."""
+    heads, cells = zip(*columns, strict=True)
+    lines = ["| " + " | ".join(heads) + " |", "|" + "---:|" * len(heads)]
+    return lines + ["| " + " | ".join(row) + " |" for row in zip(*cells, strict=True)]
+
+
+def order_column(rows, error):
+    return "order", ["", *(f"{order:.3f}" for order in orders(rows, error))]
+
+
 def order_lines(results, errors):
     """The errors of P1 and P2 on a sequence of meshes with the orders between them."""
-    heads, columns = ["h"], [[f"{row['h']:.4f}" for row in results["P1"]]]
+    columns = [("h", [f"{row['h']:.4f}" for row in results["P1"]])]
     for element in ("P1", "P2"):
         for error, name in errors.items():
             rows = results[element]
-            heads += [f"{element}, {name}", "order"]
-            columns.append([f"{row[error]:.3e}" for row in rows])
-            columns.append(["", *(f"{order:.3f}" for order in orders(rows, error))])
-    lines = ["| " + " | ".join(heads) + " |", "|" + "---:|" * len(columns)]
-    return lines + ["| " + " | ".join(cells) + " |" for cells in zip(*columns, strict=True)]
+            columns.append((f"{element}, {name}", [f"{row[error]:.3e}" for row in rows]))
+            columns.append(order_column(rows, error))
+    return table(columns)
 
 
 def poisson_tables():
@@ -100,18 +109,21 @@ def cantilever_tables():
 def refined_beam_table():
     """The deflection and the energy error on finer and finer meshes of one beam."""
     results = records.read("cantilever")["data"]["refinement"]
-    heads, columns = ["Squares over the depth"], []
-    columns.append([str(row["rectangles_over_depth"]) for row in results["P1"]])
+    squares = [str(row["rectangles_over_depth"]) for row in results["P1"]]
+    columns = [("Squares over the depth", squares)]
     for element, rows in results.items():
-        heads += [f"{element}, unknowns", "deflection too small by", "energy error", "order"]
-        columns.append([str(row["unknowns"]) for row in rows])
-        columns.append([f"{100 * (1 - row['deflection']):.2g} %" for row in rows])
-        columns.append([f"{100 * row['relative_energy_error']:.3g} %" for row in rows])
-        measured = orders(rows, "relative_energy_error")
-        columns.append(["", *(f"{order:.3f}" for order in measured)])
-    lines = ["| " + " | ".join(heads) + " |", "|" + "---:|" * len(columns)]
-    lines += ["| " + " | ".join(cells) + " |" for cells in zip(*columns, strict=True)]
-    return "\n".join(lines)
+        missing = [f"{100 * (1 - row['deflection']):.2g} %" for row in rows]
+        columns += [
+            (f"{element}, unknowns", [str(row["unknowns"]) for row in rows]),
+            ("deflection too small by", missing),
+            ("energy error", energy_cells(rows)),
+            order_column(rows, "relative_energy_error"),
+        ]
+    return "\n".join(table(columns))
+
+
+def energy_cells(rows):
+    return [f"{100 * row['relative_energy_error']:.3g} %" for row in rows]
 
 
 def incompressible_table():
