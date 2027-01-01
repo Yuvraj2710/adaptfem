@@ -11,18 +11,30 @@ from adaptfem import elasticity
 from adaptfem.assembly import boundary_load, load, mass, stiffness
 from adaptfem.estimator import estimate, estimate_elastic
 from adaptfem.lagrange import Space
-from adaptfem.mesh import unit_square
+from adaptfem.mesh import bisect, unit_square
 
 ELEMENTS = {1: skfem.ElementTriP1(), 2: skfem.ElementTriP2()}
 
 
-@pytest.fixture(params=[1, 2])
+def refined_at_a_corner():
+    """A mesh with small triangles at the point (0, 0), like those that the adaptive loop makes."""
+    mesh = unit_square(4, jitter=0.25, seed=1)
+    for _ in range(8):
+        at_corner = np.all(mesh.points[mesh.triangles] == 0, axis=2).any(axis=1)
+        mesh = bisect(mesh, at_corner)
+    return mesh
+
+
+MESHES = {"moved points": unit_square(8, jitter=0.25, seed=1), "refined": refined_at_a_corner()}
+
+
+@pytest.fixture(params=[(name, degree) for name in MESHES for degree in (1, 2)], ids=str)
 def spaces(request):
     """Our space, theirs, and for each of our nodes the number that scikit-fem gives it."""
-    mesh = unit_square(8, jitter=0.25, seed=1)
-    ours = Space(mesh, request.param)
-    their_mesh = skfem.MeshTri(mesh.points.T, mesh.triangles.T)
-    theirs = skfem.Basis(their_mesh, ELEMENTS[request.param], intorder=8)
+    name, degree = request.param
+    ours = Space(MESHES[name], degree)
+    their_mesh = skfem.MeshTri(ours.mesh.points.T, ours.mesh.triangles.T)
+    theirs = skfem.Basis(their_mesh, ELEMENTS[degree], intorder=8)
     distance, numbers = KDTree(theirs.doflocs.T).query(ours.nodes)
     assert distance.max() < 1e-14 and len(np.unique(numbers)) == theirs.N == len(ours.nodes)
     return ours, theirs, numbers
