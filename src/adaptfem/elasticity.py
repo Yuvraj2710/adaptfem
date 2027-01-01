@@ -71,7 +71,8 @@ def solve(
         values.append(np.broadcast_to(displacement(*space.nodes[nodes].T)[c], len(nodes)))
 
     fixed = np.concatenate(fixed)
-    if np.linalg.matrix_rank(rigid_motions(space)[fixed]) < 3:
+    # Without any given displacement there is no matrix, which NumPy before 2.4.5 does not accept.
+    if len(fixed) < 3 or np.linalg.matrix_rank(rigid_motions(space)[fixed]) < 3:
         raise ValueError("the body can still move, because too few displacements are given")
     matrix = stiffness(space, material)
     return solve_system(matrix, right_side.ravel(), fixed, np.concatenate(values)).reshape(-1, 2)
