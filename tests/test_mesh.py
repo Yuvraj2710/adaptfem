@@ -52,6 +52,13 @@ def test_map_takes_the_reference_vertices_to_the_vertices(mesh):
     assert np.allclose(corners, mesh.points[mesh.triangles], rtol=0, atol=1e-15)
 
 
+def test_boundary_edges_are_selected_by_their_midpoint():
+    mesh = unit_square(4, jitter=0.25, seed=1)
+    left = mesh.boundary_edges_where(lambda x, y: x == 0)
+    assert len(left) == 4
+    assert np.all(mesh.points[mesh.edges[left], 0] == 0)
+
+
 def test_uniform_refinement_halves_every_triangle():
     coarse = unit_square(3, jitter=0.25, seed=3)
     fine = refine_uniformly(coarse)
