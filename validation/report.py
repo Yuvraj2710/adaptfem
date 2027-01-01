@@ -119,6 +119,60 @@ def free_expansion_table():
     return "\n".join([*table(columns), "", origin(record)])
 
 
+def hoop_columns(rows):
+    for name in ("inside", "outside"):
+        yield f"hoop stress {name}", [f"{row[f'hoop_stress_{name}']:.4f}" for row in rows]
+
+
+def cylinder_table():
+    """Both elements in plane strain, with the exact stress in the last row."""
+    record = records.read("hollow_cylinder")
+    results = record["data"]["cases"]["plane strain"]
+    edges = [str(row["edges_inside"]) for row in results["P1"]]
+    columns = [("Edges at each surface", [*edges, "exact"])]
+    for element in ("P1", "P2"):
+        rows = results[element]
+        _, measured = order_column(rows, "relative_energy_error")
+        columns.append((f"{element}, energy error", [*energy_cells(rows), ""]))
+        columns += [("order", [*measured, ""]), *hoop_columns([*rows, results["exact"]])]
+    return "\n".join([*table(columns), "", origin(record)])
+
+
+def cylinder_orders_table():
+    """The last orders of P2 in plane strain for three conditions at the surfaces."""
+    data = records.read("hollow_cylinder")["data"]
+    studies = {
+        "constant temperature, no traction": data["cases"]["plane strain"]["P2"],
+        "exact temperature, no traction": data["surfaces"]["exact temperature"],
+        "exact temperature and traction": data["surfaces"]["exact temperature and traction"],
+    }
+    errors = {
+        "temperature_l2": "temperature, L2",
+        "temperature_h1": "temperature, H1",
+        "displacement_l2": "displacement, L2",
+        "energy": "stress, energy",
+    }
+    lines = ["| At both surfaces | " + " | ".join(errors.values()) + " |", "|---|" + "---:|" * 4]
+    for name, rows in studies.items():
+        last = [orders(rows, f"relative_{error}_error")[-1] for error in errors]
+        lines.append(f"| {name.capitalize()} | " + " | ".join(f"{p:.3f}" for p in last) + " |")
+    return "\n".join(lines)
+
+
+def disk_table():
+    """Both elements in plane stress on the finest mesh, and the exact stress."""
+    results = records.read("hollow_cylinder")["data"]["cases"]["plane stress"]
+    last = [results[element][-1] for element in ("P1", "P2")]
+    measured = [order_column(results[element], "relative_energy_error") for element in ("P1", "P2")]
+    columns = [
+        ("", ["P1", "P2", "exact"]),
+        ("energy error", [*energy_cells(last), ""]),
+        ("order", [*(cells[-1] for _, cells in measured), ""]),
+        *hoop_columns([*last, results["exact"]]),
+    ]
+    return "\n".join(table(columns))
+
+
 def cantilever_tables():
     record = records.read("cantilever")
     lengths, deflections = record["data"]["slender_beams"].values()
@@ -482,6 +536,9 @@ def fill_in(text):
         "adaptive_hole": adaptive_hole_table,
         "thermoelastic_convergence": thermoelastic_tables,
         "free_expansion": free_expansion_table,
+        "hollow_cylinder": cylinder_table,
+        "cylinder_orders": cylinder_orders_table,
+        "disk": disk_table,
     }
     for name, tables in tables_of.items():
         begin, end = f"<!-- begin {name} -->", f"<!-- end {name} -->"
