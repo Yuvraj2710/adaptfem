@@ -8,7 +8,7 @@ So far it solves the Poisson equation with P1 and P2 elements on triangles, with
 
 ### Convergence for a smooth solution
 
-The test problem is $-\Delta u = f$ on the unit square with the exact solution $u = \sin(\pi x)\,e^y$. The normal derivative is prescribed on the side $x = 1$, and $u$ on the other three sides.
+The test problem is $-\Delta u = f$ on the unit square with the exact solution $u = e^y \sin(\pi x)$. The normal derivative is prescribed on the side $x = 1$, and $u$ on the other three sides.
 
 Elements of degree $k$ should converge with order $k + 1$ in the $L^2$ norm and with order $k$ in the $H^1$ seminorm. Both need a smooth solution. The order in $L^2$ also needs a convex domain, and an angle of at most 90 degrees where the two kinds of boundary condition meet. All of this holds here.
 
