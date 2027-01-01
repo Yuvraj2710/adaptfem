@@ -403,12 +403,14 @@ Here $\beta$ is $E \alpha / (1 - 2 \nu)$ in plane strain and $E \alpha / (1 - \n
 
 The coupling goes one way. The temperature is computed first, and the displacement has no effect on it. Both use elements of the same degree on the same mesh.
 
+In every triangle the strain therefore has one degree less than the temperature. The displacement can only respond to the part of the temperature that has this lower degree too, which is its mean for P1 and its best linear approximation for P2. Only this part enters the stress. The rest would appear as a false stress, which in plane strain grows without bound as $\nu$ approaches 1/2. The manuals of [COMSOL](https://doc.comsol.com/6.4/doc/com.comsol.help.sme/sme_ug_modeling.05.027.html) and [Abaqus](https://ceae-server.colorado.edu/v2016/books/usb/pt07ch34s06aus130.html) also describe thermal strains of this lower degree.
+
 ### Other checks
 
 - Material: in both cases, the stress agrees with Hooke's law with thermal strain in three dimensions ([tests/test_thermoelasticity.py](tests/test_thermoelasticity.py)).
-- Patch test: on a mesh with moved points, P1 reproduces a linear displacement at a linear temperature, and P2 a quadratic one at a quadratic temperature, up to round-off. This includes the stress.
+- Patch test: on a mesh with moved points, P1 reproduces a linear displacement at a linear temperature, and P2 a quadratic one at a quadratic temperature, up to round-off. In every triangle, the stress is then the best approximation of the exact one by polynomials with the degree of the strain.
 - Free expansion: a body whose supports do not hinder its expansion stays free of stress, for P1 at a constant temperature and for P2 at a linear one.
-- Comparison with scikit-fem: it assembles and solves a complete problem by itself, with a heat source, a heat flux, a force and a traction. Its stress comes from Hooke's law in three dimensions. Temperature, displacement and stress agree up to round-off, on the same two meshes as for the Poisson equation ([validation/test_scikit_fem.py](validation/test_scikit_fem.py)).
+- Comparison with scikit-fem: it assembles and solves a complete problem by itself, with a heat source, a heat flux, a force and a traction. Its stress comes from Hooke's law in three dimensions and from its own projection of the temperature. Temperature, displacement and stress agree up to round-off, on the same two meshes as for the Poisson equation ([validation/test_scikit_fem.py](validation/test_scikit_fem.py)).
 
 ## Install and test
 
