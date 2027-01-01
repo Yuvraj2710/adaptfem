@@ -46,6 +46,18 @@ def load(space, source):
     return np.bincount(space.triangle_nodes.ravel(), local.ravel(), len(space.nodes))
 
 
+def pressure_load(space, pressure):
+    """The integrals (n_nodes, 2) of pressure d_c phi_i, for nodal values of the pressure."""
+    # Exact, because the derivative has one degree less than the pressure.
+    points, weights = triangle_rule(2 * space.degree - 1)
+    values, slopes = basis(space.degree, points)
+    reference = np.einsum("q,jq,iqa->jia", weights, values, slopes)
+    local = np.tensordot(pressure[space.triangle_nodes], reference, axes=1)
+    local = 2 * space.mesh.areas[:, None, None] * (local @ np.linalg.inv(space.mesh.jacobians))
+    nodes, n = space.triangle_nodes.ravel(), len(space.nodes)
+    return np.stack([np.bincount(nodes, local[:, :, c].ravel(), n) for c in (0, 1)], axis=1)
+
+
 def boundary_load(space, flux, edges):
     """The vector of the integrals of flux(x, y) phi_i along the given edges."""
     points, weights = interval_rule(2 * space.degree + 2)
