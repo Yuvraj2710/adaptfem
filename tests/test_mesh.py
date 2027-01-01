@@ -3,13 +3,23 @@ from collections import defaultdict
 import numpy as np
 import pytest
 
-from adaptfem.mesh import Mesh, refine_uniformly, unit_square
+from adaptfem.mesh import Mesh, bisect, refine_uniformly, unit_square
+
+
+def bisect_at_random(mesh, rounds):
+    """Mark about a third of the triangles in every round."""
+    random = np.random.default_rng(5)
+    for _ in range(rounds):
+        mesh = bisect(mesh, random.random(len(mesh.triangles)) < 1 / 3)
+    return mesh
+
 
 MESHES = {
     "two triangles": lambda: Mesh([(0, 0), (1, 0), (1, 1), (0, 1)], [(0, 1, 2), (0, 2, 3)]),
     "structured": lambda: unit_square(4),
     "perturbed": lambda: unit_square(4, jitter=0.25, seed=1),
     "refined": lambda: refine_uniformly(refine_uniformly(unit_square(3, jitter=0.25, seed=2))),
+    "bisected": lambda: bisect_at_random(unit_square(3, jitter=0.25, seed=3), rounds=3),
 }
 
 
@@ -72,6 +82,38 @@ def test_uniform_refinement_halves_every_triangle():
     # between the three midpoints they point the other way.
     halves = np.concatenate([coarse.jacobians / 2] * 3 + [-coarse.jacobians / 2])
     assert np.allclose(fine.jacobians, halves, rtol=0, atol=1e-15)
+
+
+def test_bisection_splits_a_marked_triangle_into_four():
+    coarse, marked = unit_square(4, jitter=0.25, seed=3), [3, 10, 17]
+    fine = bisect(coarse, marked)
+    centers = fine.points[fine.triangles].mean(axis=1)
+    for t in marked:
+        origin = coarse.points[coarse.triangles[t, 0]]
+        x, y = np.linalg.solve(coarse.jacobians[t], (centers - origin).T)
+        inside = (x > 0) & (y > 0) & (x + y < 1)
+        assert fine.areas[inside] == pytest.approx([coarse.areas[t] / 4] * 4, rel=1e-12)
+
+
+def test_bisection_of_one_triangle_stays_local():
+    # The marked triangle becomes four. So that no node hangs, the one across its first edge becomes
+    # two, each of the other two neighbours three, and the ones across the first edges of those two.
+    coarse = unit_square(4)
+    assert len(bisect(coarse, [5]).triangles) == len(coarse.triangles) + 3 + 1 + 2 * (2 + 1)
+
+
+def test_bisection_gives_at_most_four_shapes():
+    mesh = bisect_at_random(Mesh([(0, 0), (1, 0), (0.3, 0.8)], [(0, 1, 2)]), rounds=6)
+    sides = np.sort(mesh.edge_lengths[mesh.triangle_edges], axis=1)
+    shapes = np.unique((sides / np.sqrt(mesh.areas)[:, None]).round(9), axis=0)
+    assert len(shapes) == 4
+
+
+def test_right_angled_triangles_stay_similar():
+    """This needs the right angle at the first vertex after both kinds of refinement."""
+    mesh = bisect_at_random(refine_uniformly(unit_square(2)), rounds=3)
+    sides = mesh.edge_lengths[mesh.triangle_edges]
+    assert np.allclose(sides / sides[:, :1], [1, 0.5**0.5, 0.5**0.5], rtol=0, atol=1e-12)
 
 
 def test_perturbed_mesh_depends_only_on_the_seed():
