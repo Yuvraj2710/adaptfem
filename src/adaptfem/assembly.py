@@ -27,6 +27,17 @@ def mass(space):
     return add_up(space, 2 * space.mesh.areas[:, None, None] * reference)
 
 
+def load(space, source):
+    """The vector of the integrals of source(x, y) phi_i."""
+    # Exact for a source of degree k + 2, so that the quadrature error converges faster than the
+    # error of the solution.
+    points, weights = triangle_rule(2 * space.degree + 2)
+    values, _ = basis(space.degree, points)
+    x, y = np.moveaxis(space.mesh.map(points), 2, 0)
+    local = 2 * space.mesh.areas[:, None] * (weights * source(x, y)) @ values.T
+    return np.bincount(space.triangle_nodes.ravel(), local.ravel(), len(space.nodes))
+
+
 def add_up(space, local):
     """Add the matrices (n_triangles, n_basis, n_basis) of all triangles into one sparse matrix."""
     rows = np.broadcast_to(space.triangle_nodes[:, :, None], local.shape)
