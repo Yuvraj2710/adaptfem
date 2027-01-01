@@ -15,8 +15,9 @@ python -m pytest validation
 - `cantilever.py`: the deflection of a cantilever beam against beam theory and the exact solution, for slender beams and under refinement
 - `plate_with_hole.py`: the stress around a circular hole against the exact solution, with true and estimated errors
 - `incompressible.py`: true and estimated errors of the displacement, and errors of the stress, as Poisson's ratio approaches 1/2
+- `refinement.py`: runs with uniform or adaptive refinement, and the rate at which their errors fall
 - `differences.py`: derivatives by differences, with which the tests check exact solutions
 - `records.py`: reads and writes results files, and rejects a file without its seed, library versions or hardware
 - `report.py`: writes the tables and figures of the main README from the files in `results/`
 
-`test_scikit_fem.py` is a test. All other files except `differences.py` and `records.py` are run as scripts. The tests repeat the studies, compare them with the stored results, and check that the README and the figures are up to date.
+`test_scikit_fem.py` is a test. All other files except `refinement.py`, `differences.py` and `records.py` are run as scripts. The tests repeat the studies, compare them with the stored results, and check that the README and the figures are up to date.

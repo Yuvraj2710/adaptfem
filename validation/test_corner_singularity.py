@@ -1,7 +1,8 @@
 import numpy as np
 import pytest
 import records
-from corner_singularity import CORNER, RATES, gradient, meshes, rate, solution, study
+from corner_singularity import CORNER, RATES, gradient, meshes, solution, study
+from refinement import rate
 
 from adaptfem.assembly import boundary_load, stiffness
 from adaptfem.errors import h1_seminorm_error
@@ -81,7 +82,7 @@ def results():
 @pytest.mark.parametrize("element", ["P1", "P2"])
 def test_rate(results, refinement, element):
     expected = RATES[refinement][element]
-    assert rate(results[refinement][element]) == pytest.approx(expected, abs=0.02)
+    assert rate(results[refinement][element], "h1_error") == pytest.approx(expected, abs=0.02)
 
 
 @pytest.mark.parametrize("refinement", RATES)

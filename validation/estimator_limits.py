@@ -10,6 +10,7 @@ from itertools import islice
 import corner_singularity
 import numpy as np
 import records
+from refinement import refine_everywhere
 
 from adaptfem.errors import h1_seminorm_error
 from adaptfem.estimator import VERTICES, estimate, residual_terms
@@ -110,7 +111,7 @@ def part_of_the_domain():
     """Uniform meshes of the L-shaped domain, without the square |x|, |y| < 1/2 at the corner."""
     results = {}
     for degree in (1, 2):
-        sequence = corner_singularity.refine_everywhere(
+        sequence = refine_everywhere(
             Space(l_shape(2), degree), corner_singularity.solve_and_estimate
         )
         rows = results[f"P{degree}"] = []

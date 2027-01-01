@@ -9,12 +9,13 @@ Source: W. F. Mitchell, A Collection of 2D Elliptic Problems for Testing Adaptiv
 
 import numpy as np
 import records
+from refinement import last_mesh, refine_everywhere, run
 
 from adaptfem.adaptivity import adapt
 from adaptfem.errors import h1_seminorm_error
 from adaptfem.estimator import estimate
 from adaptfem.lagrange import Space
-from adaptfem.mesh import l_shape, refine_uniformly
+from adaptfem.mesh import l_shape
 from adaptfem.poisson import solve
 
 CORNER = 0.0, 0.0
@@ -43,13 +44,6 @@ def solve_and_estimate(space):
     return u, estimate(space, u, lambda x, y: 0, solution)
 
 
-def refine_everywhere(space, solve):
-    """The counterpart of adapt without an estimator."""
-    while True:
-        yield space, *solve(space)
-        space = Space(refine_uniformly(space.mesh), space.degree)
-
-
 def measure(space, u, indicators):
     fixed = np.unique(space.edge_nodes[space.mesh.boundary_edges])
     error, size = (h1_seminorm_error(space, v, gradient, CORNER) for v in (u, 0 * u))
@@ -62,39 +56,20 @@ def measure(space, u, indicators):
     }
 
 
-def run(refine, degree, most_unknowns):
-    """Spaces and errors on a sequence that ends with the first mesh above this many unknowns."""
-    for solved in refine(Space(l_shape(2), degree), solve_and_estimate):
-        row = measure(*solved)
-        yield solved[0], row
-        if row["unknowns"] > most_unknowns:
-            return
+def refined(refine, k, most_unknowns):
+    return run(refine(Space(l_shape(2), k), solve_and_estimate), measure, most_unknowns)
 
 
 def study():
     return {
-        name: {f"P{k}": [row for _, row in run(refine, k, 40_000)] for k in (1, 2)}
+        name: {f"P{k}": [row for _, row in refined(refine, k, 40_000)] for k in (1, 2)}
         for name, refine in {"uniform": refine_everywhere, "adaptive": adapt}.items()
     }
 
 
 def meshes():
     """Two adapted meshes that are small enough for a picture."""
-    results = {}
-    for k in (1, 2):
-        *_, (space, row) = run(adapt, k, 400)
-        results[f"P{k}"] = {
-            "unknowns": row["unknowns"],
-            "points": space.mesh.points.ravel().tolist(),
-            "triangles": space.mesh.triangles.ravel().tolist(),
-        }
-    return results
-
-
-def rate(rows):
-    """The exponent r of an error ~ N^-r, fitted to all meshes with more than 1000 unknowns."""
-    n, error = np.array([(r["unknowns"], r["h1_error"]) for r in rows if r["unknowns"] > 1000]).T
-    return -np.polyfit(np.log(n), np.log(error), 1)[0]
+    return {f"P{k}": last_mesh(refined(adapt, k, 400)) for k in (1, 2)}
 
 
 if __name__ == "__main__":
