@@ -20,13 +20,14 @@ def mark(indicators, fraction):
     return np.flatnonzero(indicators >= (1 - 1e-6) * largest_first[last])
 
 
-def adapt(space, solve, fraction=0.5):
+def adapt(space, solve, fraction=0.5, refine=bisect):
     """Solve, estimate, mark and refine again and again.
 
     solve(space) returns the nodal values of a solution and the squared error indicator of every
     triangle. Each round yields the space and both of them, and the caller decides when to stop.
+    refine(mesh, marked) can do more than bisect, for example move new points onto a curved side.
     """
     while True:
         u, indicators = solve(space)
         yield space, u, indicators
-        space = Space(bisect(space.mesh, mark(indicators, fraction)), space.degree)
+        space = Space(refine(space.mesh, mark(indicators, fraction)), space.degree)
