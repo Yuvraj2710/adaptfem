@@ -9,7 +9,7 @@ from skfem.models.elasticity import linear_elasticity
 
 from adaptfem import elasticity
 from adaptfem.assembly import boundary_load, load, mass, stiffness
-from adaptfem.estimator import estimate
+from adaptfem.estimator import estimate, estimate_elastic
 from adaptfem.lagrange import Space
 from adaptfem.mesh import unit_square
 
@@ -74,46 +74,117 @@ def test_loads_of_a_polynomial_flux_agree(spaces):
     assert relative_difference(boundary_load(ours, flux, edges), expected[numbers]) < 1e-12
 
 
+def their_terms(theirs, u, field, source, flux, gap, flux_sides):
+    """Both parts of the error indicators for the equation -div(field) = source.
+
+    u lists the nodal values of the unknown functions. field(slopes) is computed from the list of
+    their gradients. gap(slopes, x, y) is the error of the gradient that belongs to the boundary
+    values. It is the second part, and counts along all sides except flux_sides, which have a given
+    flux.
+    """
+    mesh, options = theirs.mesh, {"intorder": 8}
+    lengths = np.linalg.norm(mesh.p[:, mesh.facets[0]] - mesh.p[:, mesh.facets[1]], axis=0)
+
+    def slopes(basis):
+        return [grad(basis.interpolate(values)) for values in u]
+
+    # Their P2 functions have no second derivatives. But the field is a discontinuous linear
+    # function, and as such it has a divergence.
+    linear = skfem.ElementVector(skfem.ElementDG(skfem.ElementTriP1()))
+    fields = skfem.Basis(mesh, linear, **options)
+    projected = fields.interpolate(fields.project(field(slopes(theirs))))
+    residual = skfem.Functional(lambda w: (source(*w.x) + div(w["field"])) ** 2)
+    inside = lengths[mesh.t2f].max(axis=0) ** 2 * residual.elemental(fields, field=projected)
+
+    squares = np.zeros(len(lengths))
+    first, second = (
+        skfem.InteriorFacetBasis(mesh, theirs.elem, side=side, **options) for side in (0, 1)
+    )
+    jump = field(slopes(first)) - field(slopes(second))
+    form = skfem.Functional(lambda w: dot(w["jump"], w.n) ** 2)
+    squares[first.find] = form.elemental(first, jump=jump) / 2
+
+    sides = skfem.FacetBasis(mesh, theirs.elem, facets=flux_sides, **options)
+    form = skfem.Functional(lambda w: (flux(*w.x) - dot(w["field"], w.n)) ** 2)
+    squares[flux_sides] = form.elemental(sides, field=field(slopes(sides)))
+    residuals = inside + (lengths * squares)[mesh.t2f].sum(axis=0)
+
+    squares = np.zeros(len(lengths))
+    others = np.setdiff1d(mesh.boundary_facets(), flux_sides)
+    sides = skfem.FacetBasis(mesh, theirs.elem, facets=others, **options)
+    # On the boundary the normal turned by a right angle is the direction of the edge.
+    form = skfem.Functional(lambda w: (w["gap"][0] * w.n[1] - w["gap"][1] * w.n[0]) ** 2)
+    gaps = gap(slopes(sides), *sides.global_coordinates())
+    squares[others] = form.elemental(sides, gap=gaps)
+    return residuals, (lengths * squares)[mesh.t2f].sum(axis=0)
+
+
+def side_where(mesh, axis):
+    """The facets on the side x = 1 or y = 1."""
+    return mesh.facets_satisfying(lambda x: np.isclose(x[axis], 1), boundaries_only=True)
+
+
 def test_error_indicators_agree(spaces):
     def source(x, y):
         return 1 + 30 * x * y
 
+    def flux(x, y):
+        return 4 * x - y
+
+    def gap(slopes, x, y):
+        return np.stack([3 * x**2 * y, x**3]) - slopes[0]
+
     ours, theirs, numbers = spaces
     u = np.random.default_rng(0).uniform(-1, 1, theirs.N)
-    mesh, options = theirs.mesh, {"intorder": 8}
-    lengths = np.linalg.norm(mesh.p[:, mesh.facets[0]] - mesh.p[:, mesh.facets[1]], axis=0)
-
-    # Their P2 functions have no second derivatives. Their gradient is a discontinuous linear
-    # function, which has a divergence.
-    linear = skfem.ElementVector(skfem.ElementDG(skfem.ElementTriP1()))
-    gradients = skfem.Basis(mesh, linear, **options)
-    gradient = gradients.interpolate(gradients.project(grad(theirs.interpolate(u))))
-    residual = skfem.Functional(lambda w: (source(*w.x) + div(w["gradient"])) ** 2)
-    expected = lengths[mesh.t2f].max(axis=0) ** 2 * residual.elemental(gradients, gradient=gradient)
-
-    first, second = (
-        skfem.InteriorFacetBasis(mesh, theirs.elem, side=side, **options) for side in (0, 1)
+    residuals, gaps = their_terms(
+        theirs, [u], lambda slopes: slopes[0], source, flux, gap, side_where(theirs.mesh, 1)
     )
-    jump = skfem.Functional(lambda w: dot(grad(w["first"]) - grad(w["second"]), w.n) ** 2)
-    squares = np.zeros(len(lengths))
-    squares[first.find] = jump.elemental(
-        first, first=first.interpolate(u), second=second.interpolate(u)
-    )
-    expected += (lengths * squares)[mesh.t2f].sum(axis=0) / 2
+    top = ours.mesh.boundary_edges_where(lambda x, y: y == 1)
+    indicators = estimate(ours, u[numbers], source, lambda x, y: x**3 * y, flux, top)
+    assert indicators == pytest.approx(residuals + gaps, rel=1e-12)
 
-    # On the boundary the normal turned by a right angle is the direction of the edge.
-    sides = skfem.FacetBasis(mesh, theirs.elem, **options)
-    gap = skfem.Functional(
-        lambda w: (
-            (
-                (3 * w.x[0] ** 2 * w.x[1] - w["u"].grad[0]) * w.n[1]
-                - (w.x[0] ** 3 - w["u"].grad[1]) * w.n[0]
-            )
-            ** 2
+
+def test_elastic_error_indicators_agree(spaces):
+    """The traction along x is given on the side y = 1, and the one along y on the side x = 1."""
+    material = lam, mu = elasticity.plane_strain(200, 0.3)
+
+    def force(x, y):
+        return 30 * x * y, x - 20 * y
+
+    def traction(x, y):
+        return 4 * x - y, 7 * x * y
+
+    def displacement(x, y):
+        return x**3 * y, x * y**2
+
+    def gradient(x, y):
+        return np.array([(3 * x**2 * y, x**3), (y**2, 2 * x * y)])
+
+    def stress(slopes):
+        slopes = np.array(slopes)
+        stress = mu * (slopes + slopes.swapaxes(0, 1))
+        stress[[0, 1], [0, 1]] += lam * (slopes[0, 0] + slopes[1, 1])
+        return stress
+
+    ours, theirs, numbers = spaces
+    u = np.random.default_rng(0).uniform(-1, 1, (2, theirs.N))
+    expected = 0
+    for c in (0, 1):
+        residuals, gaps = their_terms(
+            theirs,
+            u,
+            lambda slopes, c=c: stress(slopes)[c],
+            lambda x, y, c=c: force(x, y)[c],
+            lambda x, y, c=c: traction(x, y)[c],
+            lambda slopes, x, y, c=c: gradient(x, y)[c] - slopes[c],
+            side_where(theirs.mesh, 1 - c),
         )
+        expected = expected + residuals / (2 * mu) + 2 * (lam + mu) * gaps
+    edges = [
+        ours.mesh.boundary_edges_where(lambda x, y: y == 1),
+        ours.mesh.boundary_edges_where(lambda x, y: x == 1),
+    ]
+    indicators = estimate_elastic(
+        ours, u[:, numbers].T, material, force, displacement, traction, edges
     )
-    squares = np.zeros(len(lengths))
-    squares[sides.find] = gap.elemental(sides, u=sides.interpolate(u))
-    expected += (lengths * squares)[mesh.t2f].sum(axis=0)
-    indicators = estimate(ours, u[numbers], source, lambda x, y: x**3 * y)
     assert indicators == pytest.approx(expected, rel=1e-12)
