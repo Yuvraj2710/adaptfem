@@ -187,6 +187,9 @@ def incompressible_table():
             "energy norm": [f"{row['relative_energy_error']:.3g}" for row in last],
             "energy norm, order": [f"{order:.2f}" for order in measured],
             "stress": [f"{row['relative_stress_error']:.3g}" for row in last],
+            "stress at the centers": [
+                f"{row['relative_stress_error_at_centers']:.3g}" for row in last
+            ],
         }
         lines += [f"| {element}, {name} | " + " | ".join(rows[name]) + " |" for name in rows]
     return "\n".join([*lines, "", origin(record)])
