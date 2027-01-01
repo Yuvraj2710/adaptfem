@@ -52,7 +52,7 @@ Seed 0, Python 3.15.2, NumPy 2.6.0, SciPy 1.18.1, Apple M3.
 
 The estimator is the residual estimator from section II.1.9 of R. Verfürth's lecture notes [Adaptive Finite Element Methods](https://www.ruhr-uni-bochum.de/num1/files/lectures/AdaptiveFEM.pdf). For every triangle it adds up the residual of the equation inside, the jumps of the normal derivative across the edges, and the residual of the flux on the boundary.
 
-It bounds the $H^1$ seminorm of the error from above and below, up to constants that depend on the angles of the triangles and up to terms that measure how well the mesh resolves the source and the flux. Its ratio to the true error, the effectivity index, is therefore not 1. What matters is that the ratio stays the same under refinement.
+It bounds the $H^1$ seminorm of the error from above and below, up to constants that depend on the angles of the triangles and up to terms that measure how well the mesh resolves the source and the flux. Its ratio to the true error, the effectivity index, is therefore not 1. What matters is that the ratio stays within fixed bounds under refinement, because then the estimate falls as fast as the error.
 
 <!-- begin effectivity_index -->
 
@@ -60,8 +60,41 @@ It bounds the $H^1$ seminorm of the error from above and below, up to constants 
 |---|---:|---:|---:|---:|
 | Smooth solution, moved points | 5.19 | 5.32 | 10.14 | 10.16 |
 | Smooth solution, structured mesh | 5.17 | 5.23 | 10.50 | 10.42 |
+| Singular solution, uniform refinement | 3.20 | 3.31 | 7.50 | 7.48 |
+| Singular solution, adaptive refinement | 3.20 | 3.46 | 7.50 | 8.90 |
 
 <!-- end effectivity_index -->
+
+The index depends on the degree, on the solution and on the mesh, so a value measured for one problem cannot be carried over to another. For P2 on adaptive meshes it still rises slowly on the finest meshes of the study below.
+
+### Adaptive refinement for a singular solution
+
+The test problem is the Laplace equation on the L-shaped domain, which is the square $(-1, 1)^2$ without its quarter $x > 0$, $y < 0$. In polar coordinates around the inner corner the exact solution is $u = r^{2/3} \sin(2 \theta / 3)$, with the angle from 0 to $3 \pi / 2$. The formula comes from section 2.2 of [NISTIR 7668](https://nvlpubs.nist.gov/nistpubs/Legacy/IR/nistir7668.pdf), and [validation/test_corner_singularity.py](validation/test_corner_singularity.py) checks it. The values of $u$ are given on the whole boundary.
+
+The gradient of $u$ grows like $r^{-1/3}$ towards the corner. On uniform meshes this limits the error in the $H^1$ seminorm to the order $h^{2/3}$, which is $N^{-1/3}$ for $N$ unknowns, whatever the degree of the elements. Bisection can produce meshes that are fine enough at the corner to restore the rate for smooth solutions, which is $N^{-k/2}$ for degree $k$ ([Gaspoz and Morin, 2008](https://arxiv.org/abs/0803.3824), theorem 2.1). The adaptive loop should find such meshes without knowing the solution. That is proved for zero boundary values and a small enough marking fraction ([Carstensen, Feischl, Page and Praetorius, 2013](https://arxiv.org/abs/1312.1171), section 5.1). Here the boundary values are not zero, so the rate is measured and not guaranteed.
+
+In every round, the triangles with the largest indicators are marked until they hold half of the sum of the squared indicators (Doerfler marking). Newest-vertex bisection then splits them into four, and as many of their neighbors as it takes to keep the mesh conforming.
+
+![Relative errors and effectivity indices against the number of unknowns. The errors of P1 and P2 on uniform meshes follow lines of slope -1/3. On adaptive meshes P1 follows a line of slope -1/2 and P2 a line of slope -1. The effectivity indices stay almost constant, except for P2 on adaptive meshes, where the index still rises slowly on the finest meshes.](docs/figures/corner_singularity.svg)
+
+The errors are relative to the $H^1$ seminorm of $u$. The measured rate is the slope of a straight line through all meshes with more than 1000 unknowns, on logarithmic scales. The last column belongs to the first mesh with an error below 2 %. Uniform refinement multiplies the number of unknowns by about four, so its values there are coarse.
+
+<!-- begin corner_singularity -->
+
+| Element | Refinement | Rate expected | Rate measured | Unknowns, last mesh | H1 error, last mesh | Unknowns for an H1 error of 2 % |
+|---|---|---:|---:|---:|---:|---:|
+| P1 | uniform | 1/3 | 0.326 | 48641 | 1.49 % | 48641 |
+| P1 | adaptive | 1/2 | 0.497 | 57103 | 0.285 % | 1538 |
+| P2 | uniform | 1/3 | 0.330 | 48641 | 0.987 % | 12033 |
+| P2 | adaptive | 1 | 0.998 | 48139 | 0.0079 % | 247 |
+
+No random numbers, Python 3.15.2, NumPy 2.6.0, SciPy 1.18.1, Apple M3.
+
+<!-- end corner_singularity -->
+
+These are two of the adapted meshes, with a similar number of unknowns. P2 needs small triangles only close to the corner.
+
+![An adapted mesh for P1 and one for P2. Both have small triangles at the inner corner. Away from it, the triangles for P2 are much larger than those for P1.](docs/figures/corner_meshes.svg)
 
 ### Other checks
 
@@ -86,11 +119,12 @@ Two optional extras, `plot` (Matplotlib) and `validation` (scikit-fem), are neve
 ```sh
 python -m pip install -e ".[test,plot,validation]"
 python validation/poisson_convergence.py
+python validation/corner_singularity.py
 python validation/report.py
 python -m pytest validation
 ```
 
-The first script repeats the study and stores the errors in [results/poisson_convergence.json](results/poisson_convergence.json). The second writes the tables and the figure from that file. The tests repeat the study and compare it with the stored file, check the measured orders, and check that the tables and the figure belong to the stored file. They also run in CI.
+The first two scripts repeat the studies and store their numbers in [results/](results/). The third writes the tables and the figures from these files. The tests repeat the studies and compare them with the stored files, check the measured orders and rates, and check that the tables and the figures belong to the stored files. They also run in CI.
 
 ## Layout
 

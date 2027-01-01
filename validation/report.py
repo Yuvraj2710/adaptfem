@@ -1,9 +1,12 @@
 """Write the tables and figures of the README from the files in results/."""
 
 import hashlib
+from fractions import Fraction
 
 import matplotlib
+import numpy as np
 import records
+from corner_singularity import RATES, rate
 from matplotlib.figure import Figure
 from poisson_convergence import orders
 
@@ -35,8 +38,9 @@ STYLE = {
 
 def origin(record):
     versions, processor = record["versions"], record["hardware"]["processor"]
+    seed = "No random numbers" if record["seed"] is None else f"Seed {record['seed']}"
     return (
-        f"Seed {record['seed']}, Python {versions['python']}, NumPy {versions['numpy']}, "
+        f"{seed}, Python {versions['python']}, NumPy {versions['numpy']}, "
         f"SciPy {versions['scipy']}, {processor}."
     )
 
@@ -65,10 +69,13 @@ def poisson_tables():
 
 def index_table():
     """The estimated error divided by the true one, on the first and the last mesh of a study."""
-    data = records.read("poisson_convergence")["data"]
+    smooth = records.read("poisson_convergence")["data"]
+    singular = records.read("corner_singularity")["data"]
     studies = {
-        "Smooth solution, moved points": data["perturbed"],
-        "Smooth solution, structured mesh": data["structured"],
+        "Smooth solution, moved points": smooth["perturbed"],
+        "Smooth solution, structured mesh": smooth["structured"],
+        "Singular solution, uniform refinement": singular["uniform"],
+        "Singular solution, adaptive refinement": singular["adaptive"],
     }
     lines = ["| | P1, first mesh | P1, last mesh | P2, first mesh | P2, last mesh |"]
     lines += ["|---|" + "---:|" * 4]
@@ -77,6 +84,24 @@ def index_table():
         index = [f"{row['estimate'] / row['h1_error']:.2f}" for row in rows]
         lines.append(f"| {name} | " + " | ".join(index) + " |")
     return "\n".join(lines)
+
+
+def corner_table():
+    record = records.read("corner_singularity")
+    lines = [
+        "| Element | Refinement | Rate expected | Rate measured | Unknowns, last mesh "
+        "| H1 error, last mesh | Unknowns for an H1 error of 2 % |",
+        "|---|---|" + "---:|" * 5,
+    ]
+    for element in ("P1", "P2"):
+        for refinement in ("uniform", "adaptive"):
+            rows = record["data"][refinement][element]
+            expected = Fraction(RATES[refinement][element]).limit_denominator(9)
+            enough = next(row["unknowns"] for row in rows if row["relative_h1_error"] < 0.02)
+            cells = element, refinement, expected, f"{rate(rows):.3f}", rows[-1]["unknowns"]
+            cells += f"{100 * rows[-1]['relative_h1_error']:.3g} %", enough
+            lines.append("| " + " | ".join(map(str, cells)) + " |")
+    return "\n".join([*lines, "", origin(record)])
 
 
 def poisson_figure(data):
@@ -102,8 +127,61 @@ def poisson_figure(data):
     return figure
 
 
+def corner_figure(data):
+    figure = Figure(figsize=(8, 3.8), layout="constrained")
+    left, right = figure.subplots(1, 2, sharex=True)
+    left.set(title="Relative error in the $H^1$ seminorm", yscale="log")
+    right.set(title="Effectivity index", ylim=(0, 10))
+    for panel in (left, right):
+        panel.set(xscale="log", xlabel="unknowns N")
+        panel.minorticks_off()
+        panel.grid(axis="y", linewidth=0.8)
+    for refinement, filled in {"uniform": False, "adaptive": True}.items():
+        for k, color in COLORS.items():
+            rows, name = data[refinement][f"P{k}"], f"P{k}, {refinement}"
+            n, error = np.array([(row["unknowns"], row["relative_h1_error"]) for row in rows]).T
+            index = [row["estimate"] / row["h1_error"] for row in rows]
+            inside, edge = (color, "white") if filled else ("white", color)
+            marks = MARKS | {"markersize": 6, "markerfacecolor": inside, "markeredgecolor": edge}
+            left.plot(n, error, "o-", color=color, **marks)
+            left.annotate(name, (n[-1], error[-1]), (8, 0), **BESIDE)
+            right.plot(n, index, "o-", color=color, **marks)
+            # The two lines for P1 almost coincide, so their labels move apart.
+            right.annotate(name, (n[-1], index[-1]), (8, 5 if filled else -5), **BESIDE)
+
+    # Lines with the expected slopes, next to the errors on the finest meshes.
+    for refinement, k, gap, shift in (
+        ("uniform", 1, 1.7, 9),
+        ("adaptive", 1, 0.6, -9),
+        ("adaptive", 2, 0.4, -9),
+    ):
+        row, power = data[refinement][f"P{k}"][-1], RATES[refinement][f"P{k}"]
+        n = row["unknowns"] * np.array([1 / 20, 20**-0.5, 1])
+        line = gap * row["relative_h1_error"] * (n / n[-1]) ** -power
+        left.plot(n, line, "--", color=MUTED, linewidth=1.5)
+        label = f"$N^{{-{Fraction(power).limit_denominator(9)}}}$"
+        left.annotate(label, (n[1], line[1]), (shift, shift), color=MUTED, ha="center", **BESIDE)
+    return figure
+
+
+def mesh_figure(data):
+    figure = Figure(figsize=(8, 4.1), layout="constrained")
+    for panel, (element, mesh) in zip(figure.subplots(1, 2), data.items(), strict=True):
+        points = np.reshape(mesh["points"], (-1, 2))
+        triangles = np.reshape(mesh["triangles"], (-1, 3))
+        panel.triplot(*points.T, triangles, color=INK, linewidth=0.5)
+        panel.set_title(f"{element}, {mesh['unknowns']} unknowns, {len(triangles)} triangles")
+        panel.set_aspect("equal")
+        panel.set_axis_off()
+    return figure
+
+
 # Each figure is drawn from the results file of the same name.
-DRAWINGS = {"poisson_convergence": poisson_figure}
+DRAWINGS = {
+    "poisson_convergence": poisson_figure,
+    "corner_singularity": corner_figure,
+    "corner_meshes": mesh_figure,
+}
 
 
 def draw(name, folder):
@@ -120,7 +198,11 @@ def fingerprint(name):
 
 def fill_in(text):
     """Replace what stands between the markers of each table."""
-    tables_of = {"poisson_convergence": poisson_tables, "effectivity_index": index_table}
+    tables_of = {
+        "poisson_convergence": poisson_tables,
+        "effectivity_index": index_table,
+        "corner_singularity": corner_table,
+    }
     for name, tables in tables_of.items():
         begin, end = f"<!-- begin {name} -->", f"<!-- end {name} -->"
         before, rest = text.split(begin)
