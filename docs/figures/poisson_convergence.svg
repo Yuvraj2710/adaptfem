@@ -7,7 +7,7 @@
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
     <dc:format>image/svg+xml</dc:format>
-    <dc:source>results/poisson_convergence.json, SHA-256 809ec0391fbcee38a4f04747b9b75967cb19621712ebc662b246c278cc2400e2</dc:source>
+    <dc:source>results/poisson_convergence.json, SHA-256 e7fe3f00177e792e304840c397c94da4c8b35fafe880c12662cb7a39ade6356d</dc:source>
     <dc:creator>
      <cc:Agent>
       <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
