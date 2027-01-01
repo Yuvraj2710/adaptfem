@@ -9,6 +9,7 @@ python -m pytest validation
 
 - `test_scikit_fem.py`: matrices and load vectors against scikit-fem on the same mesh
 - `poisson_convergence.py`: errors of P1 and P2 for a smooth solution on a sequence of meshes
+- `corner_singularity.py`: the L-shaped domain, with a solution whose gradient is unbounded at the corner
 - `records.py`: reads and writes results files, and rejects a file without its seed, library versions or hardware
 - `report.py`: writes the tables and figures of the main README from the files in `results/`
 
