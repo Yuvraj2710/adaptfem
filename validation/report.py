@@ -6,9 +6,10 @@ from fractions import Fraction
 import matplotlib
 import numpy as np
 import records
-from corner_singularity import RATES, rate
+from corner_singularity import RATES
 from matplotlib.figure import Figure
 from poisson_convergence import orders
+from refinement import rate
 
 README = records.FOLDER.parent / "README.md"
 FIGURES = records.FOLDER.parent / "docs" / "figures"
@@ -240,7 +241,8 @@ def corner_table():
             rows = record["data"][refinement][element]
             expected = Fraction(RATES[refinement][element]).limit_denominator(9)
             enough = next(row["unknowns"] for row in rows if row["relative_h1_error"] < 0.02)
-            cells = element, refinement, expected, f"{rate(rows):.3f}", rows[-1]["unknowns"]
+            measured = f"{rate(rows, 'h1_error'):.3f}"
+            cells = element, refinement, expected, measured, rows[-1]["unknowns"]
             cells += f"{100 * rows[-1]['relative_h1_error']:.3g} %", enough
             lines.append("| " + " | ".join(map(str, cells)) + " |")
     return "\n".join([*lines, "", origin(record)])
