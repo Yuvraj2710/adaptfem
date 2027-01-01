@@ -1,13 +1,16 @@
-"""Matrices, load vectors and error indicators against scikit-fem on the same mesh."""
+"""Matrices, load vectors, error indicators and thermal stresses against scikit-fem.
+
+Both codes always use the same mesh.
+"""
 
 import numpy as np
 import pytest
 import skfem
 from scipy.spatial import KDTree
-from skfem.helpers import div, dot, grad
-from skfem.models.elasticity import linear_elasticity
+from skfem.helpers import ddot, div, dot, eye, grad, sym_grad
+from skfem.models.elasticity import lame_parameters, linear_elasticity, linear_stress
 
-from adaptfem import elasticity
+from adaptfem import elasticity, poisson, thermoelasticity
 from adaptfem.assembly import boundary_load, load, mass, pressure_load, stiffness
 from adaptfem.estimator import estimate, estimate_elastic
 from adaptfem.lagrange import Space
@@ -94,6 +97,89 @@ def test_loads_of_a_pressure_agree(spaces):
     expected = form.assemble(vectors, pressure=theirs.interpolate(pressure))
     order = np.column_stack(vectors.split_indices())[numbers]
     assert relative_difference(pressure_load(ours, pressure[numbers]), expected[order]) < 1e-12
+
+
+def test_thermal_stresses_agree(spaces):
+    """A temperature, the displacement at this temperature, and the stress that belongs to both.
+
+    scikit-fem solves both problems itself and uses Hooke's law in three dimensions. The heat flux
+    and the traction are given on the side y = 1, the temperature and the displacement elsewhere.
+    """
+
+    def source(x, y):
+        return 1 + 30 * x * y
+
+    def flux(x, y):
+        return 4 * x - y
+
+    def wall(x, y):
+        return x**2 - 2 * y
+
+    def force(x, y):
+        return np.stack([30 * x * y, x - 20 * y])
+
+    def traction(x, y):
+        return np.stack([4 * x - y, 7 * x * y])
+
+    def displacement(x, y):
+        return np.stack([x**2 * y, x * y - y**2])
+
+    young, ratio, expansion = 200, 0.3, 0.1
+    ours, theirs, numbers = spaces
+    top, center = side_where(theirs.mesh, 1), np.full((1, 2), 1 / 3)
+    others = np.setdiff1d(theirs.mesh.boundary_facets(), top)
+
+    def solved(basis, matrix, load, along_top, values):
+        """Their solution, with an integrand for the side y = 1 and nodal values for the others."""
+        sides = skfem.FacetBasis(basis.mesh, basis.elem, facets=top, intorder=8)
+        load = load + skfem.LinearForm(along_top).assemble(sides)
+        fixed = basis.get_dofs(others).flatten()
+        return skfem.solve(*skfem.condense(matrix, load, x=values, D=fixed))
+
+    def at_centers(basis, values):
+        rule = center.T, np.array([0.5])
+        return skfem.Basis(basis.mesh, basis.elem, quadrature=rule).interpolate(values)
+
+    temperature = solved(
+        theirs,
+        skfem.BilinearForm(lambda u, v, w: dot(grad(u), grad(v))).assemble(theirs),
+        skfem.LinearForm(lambda v, w: source(*w.x) * v).assemble(theirs),
+        lambda v, w: flux(*w.x) * v,
+        wall(*theirs.doflocs),
+    )
+
+    lame = lame_parameters(young, ratio)
+    hooke = linear_stress(*lame)
+
+    def load(v, w):
+        # A body that is heated but cannot move has this stress with a minus sign.
+        pressure = hooke(eye(expansion * w["heat"], 3))[:2, :2]
+        return dot(force(*w.x), v) + ddot(pressure, sym_grad(v))
+
+    vectors = skfem.Basis(theirs.mesh, skfem.ElementVector(theirs.elem), intorder=8)
+    order = np.column_stack(vectors.split_indices())[numbers]
+    given = np.zeros(vectors.N)
+    given[order] = displacement(*ours.nodes.T).T
+    u = solved(
+        vectors,
+        linear_elasticity(*lame).assemble(vectors),
+        skfem.LinearForm(load).assemble(vectors, heat=theirs.interpolate(temperature)),
+        lambda v, w: dot(traction(*w.x), v),
+        given,
+    )
+    strain = np.array(eye(-expansion * at_centers(theirs, temperature), 3))
+    strain[:2, :2] += sym_grad(at_centers(vectors, u))
+    stress = np.moveaxis(hooke(strain)[:2, :2, :, 0], 2, 0)
+
+    edges = ours.mesh.boundary_edges_where(lambda x, y: y == 1)
+    material = thermoelasticity.plane_strain(young, ratio, expansion)
+    heat = poisson.solve(ours, source, wall, flux, edges)
+    data = material, heat, force, displacement, traction, (edges, edges)
+    our_u = thermoelasticity.solve(ours, *data)
+    our_stress = thermoelasticity.stress(ours, our_u, material, heat, center)[:, 0]
+    assert relative_difference(heat, temperature[numbers]) < 1e-12
+    assert relative_difference(our_u, u[order]) < 1e-12
+    assert relative_difference(our_stress, stress) < 1e-12
 
 
 def their_terms(theirs, u, field, source, flux, gap, flux_sides):
