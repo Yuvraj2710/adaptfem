@@ -61,14 +61,14 @@ def measure(mesh, degree, material):
     }
 
 
-def study(refinements=4):
+def study(materials=MATERIALS, measure=measure, refinements=4):
     """Errors on a sequence of meshes, each with half the mesh size of the one before."""
-    results = {case: {} for case in MATERIALS}
+    results = {case: {} for case in materials}
     for name, jitter in JITTER.items():
         meshes = [unit_square(4, jitter, SEED)]
         for _ in range(refinements):
             meshes.append(refine_uniformly(meshes[-1]))
-        for case, material in MATERIALS.items():
+        for case, material in materials.items():
             rows = {f"P{k}": [measure(mesh, k, material) for mesh in meshes] for k in (1, 2)}
             results[case][name] = rows
     return results
