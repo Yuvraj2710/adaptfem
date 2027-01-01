@@ -110,8 +110,12 @@ def solution(n, degree, material, wall=constant_temperature, traction=zero):
     return space, solve(space, material, temperature, zero, zero, traction, edges), temperature
 
 
-def hoop_stresses(space, u, material, temperature, radius):
-    """The hoop stress at all points on a surface, each the mean over the triangles around it."""
+def hoop_stress(exact, space, u, temperature, radius, stress=stress):
+    """The hoop stress at the point of a surface where it is farthest from the exact one.
+
+    At every point it is the mean over the triangles around this point.
+    """
+    material, _, exact_stress = exact
     corners = space.mesh.points[space.mesh.triangles]
     at_surface = np.isclose(np.hypot(*np.moveaxis(corners, 2, 0)), radius, rtol=0, atol=1e-12)
     triangles, vertex = np.nonzero(at_surface)
@@ -119,14 +123,12 @@ def hoop_stresses(space, u, material, temperature, radius):
     (xx, xy), (_, yy) = np.moveaxis(values[np.arange(len(vertex)), vertex], 0, 2)
     x, y = corners[at_surface].T / radius
     _, point = np.unique(y, return_inverse=True)
-    return np.bincount(point, y**2 * xx + x**2 * yy - 2 * x * y * xy) / np.bincount(point)
+    hoop = np.bincount(point, y**2 * xx + x**2 * yy - 2 * x * y * xy) / np.bincount(point)
+    return hoop[np.argmax(abs(hoop - exact_stress(radius, 0)[1]))]
 
 
 def measure(n, exact, space, u, temperature):
-    """Errors divided by the size of the exact solution, and the hoop stress at both surfaces.
-
-    The hoop stress is taken from the point of the surface where it is farthest from the exact one.
-    """
+    """Errors divided by the size of the exact solution, and the hoop stress at both surfaces."""
     material, exact_displacement, exact_stress = exact
 
     def errors(u, temperature):
@@ -142,11 +144,10 @@ def measure(n, exact, space, u, temperature):
     relative = {
         f"relative_{name}": error / size[name] for name, error in errors(u, temperature).items()
     }
-    hoop = {}
-    for name, radius in SURFACES.items():
-        values = hoop_stresses(space, u, material, temperature, radius)
-        _, exact_hoop, _ = exact_stress(radius, 0)
-        hoop[f"hoop_stress_{name}"] = values[np.argmax(abs(values - exact_hoop))]
+    hoop = {
+        f"hoop_stress_{name}": hoop_stress(exact, space, u, temperature, radius)
+        for name, radius in SURFACES.items()
+    }
     # With n doubled, the arc of every edge is half as long, but the longest edge not quite.
     return {"h": np.pi / 2 / n, "edges_inside": n} | relative | hoop
 
