@@ -1,0 +1,23 @@
+"""Quadrature rules computed from Gauss rules for any degree."""
+
+import numpy as np
+from scipy.special import roots_jacobi
+
+
+def interval_rule(degree):
+    """Points and weights on [0, 1] that integrate polynomials up to this degree exactly."""
+    x, weights = np.polynomial.legendre.leggauss(degree // 2 + 1)
+    return (1 + x) / 2, weights / 2
+
+
+def triangle_rule(degree):
+    """Points and weights on the triangle (0, 0), (1, 0), (0, 1), exact up to this total degree.
+
+    The map (x, t) -> (x, (1 - x) t) turns the unit square into the triangle. Its factor 1 - x is
+    the weight of a Gauss-Jacobi rule, so the product of two rules stays exact and needs no table.
+    """
+    s, weights_s = roots_jacobi(degree // 2 + 1, 1, 0)
+    x, weights_x = (1 + s) / 2, weights_s / 4
+    t, weights_t = interval_rule(degree)
+    points = np.column_stack([np.repeat(x, len(t)), np.outer(1 - x, t).ravel()])
+    return points, np.outer(weights_x, weights_t).ravel()
