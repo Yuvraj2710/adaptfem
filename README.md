@@ -16,7 +16,7 @@ The errors are integrated over every triangle against the exact solution. They a
 
 ![Errors of P1 and P2 against the longest edge, on logarithmic axes. In the L2 norm P1 follows a line of order 2 and P2 a line of order 3. In the H1 seminorm they follow lines of order 1 and 2.](docs/figures/poisson_convergence.svg)
 
-The figure shows the mesh with randomly moved interior points. The points are moved once, on the coarsest mesh, and every refinement then splits each triangle into four. The tables also list a structured mesh. Orders measured only there would prove less, because errors of neighboring triangles can cancel on it.
+The figure shows the mesh with randomly moved interior points. The points are moved once, on the coarsest mesh, and every refinement then splits each triangle into four. Inside each coarse triangle the refined meshes are therefore regular. The tables also list a structured mesh. Orders measured only there would prove less, because all its triangles have the same shape.
 
 In the tables, h is the longest edge of the mesh. L2 and H1 stand for the $L^2$ norm and the $H^1$ seminorm of the error.
 
