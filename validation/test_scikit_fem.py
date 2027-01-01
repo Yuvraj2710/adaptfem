@@ -103,8 +103,9 @@ def test_loads_of_a_pressure_agree(spaces):
 def test_thermal_stresses_agree(spaces):
     """A temperature, the displacement at this temperature, and the stress that belongs to both.
 
-    scikit-fem solves both problems itself and uses Hooke's law in three dimensions. The heat flux
-    and the traction are given on the side y = 1, the temperature and the displacement elsewhere.
+    scikit-fem solves both problems itself and uses Hooke's law in three dimensions. Its projection
+    gives the temperature the degree of the strain. The heat flux and the traction are given on the
+    side y = 1, the temperature and the displacement elsewhere.
     """
 
     def source(x, y):
@@ -168,7 +169,10 @@ def test_thermal_stresses_agree(spaces):
         lambda v, w: dot(traction(*w.x), v),
         given,
     )
-    strain = np.array(eye(-expansion * at_points(theirs, temperature), 3))
+    lower = {1: skfem.ElementTriP0(), 2: skfem.ElementDG(skfem.ElementTriP1())}[ours.degree]
+    pieces = skfem.Basis(theirs.mesh, lower, intorder=8)
+    lowered = pieces.project(theirs.interpolate(temperature))
+    strain = np.array(eye(-expansion * at_points(pieces, lowered), 3))
     strain[:2, :2] += sym_grad(at_points(vectors, u))
     stress = np.moveaxis(hooke(strain)[:2, :2], (2, 3), (0, 1))
 
