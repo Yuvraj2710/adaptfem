@@ -6,3 +6,4 @@ Every data file in this directory is written by a script in `validation/`, never
 - `corner_singularity.json`: true and estimated errors of P1 and P2 on uniform and adaptive meshes of the L-shaped domain, written by `validation/corner_singularity.py`
 - `corner_meshes.json`: two of the adapted meshes, written by the same script
 - `estimator_limits.json`: true and estimated errors where the estimator is unreliable, written by `validation/estimator_limits.py`
+- `elasticity_convergence.json`: errors of P1 and P2 for a smooth displacement in plane strain and plane stress, written by `validation/elasticity_convergence.py`
