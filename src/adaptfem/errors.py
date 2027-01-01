@@ -43,14 +43,31 @@ def energy_error(space, u, material, exact_stress, singular_point=None):
     components xx, yy and xy.
     """
     lam, mu = material
+
+    def energy(xx, yy, xy):
+        # The strain of a stress s is (s - lambda / (2 lambda + 2 mu) trace(s) I) / (2 mu).
+        part_of_trace = lam / (2 * lam + 2 * mu) * (xx + yy) ** 2
+        return (xx**2 + yy**2 + 2 * xy**2 - part_of_trace) / (2 * mu)
+
+    return norm_of_stress_error(energy, space, u, material, exact_stress, singular_point)
+
+
+def stress_error(space, u, material, exact_stress, singular_point=None):
+    """The L2 norm of the error of the stress. exact_stress is the same as in energy_error."""
+
+    def squares(xx, yy, xy):
+        return xx**2 + yy**2 + 2 * xy**2
+
+    return norm_of_stress_error(squares, space, u, material, exact_stress, singular_point)
+
+
+def norm_of_stress_error(squares, space, u, material, exact_stress, singular_point):
     total = 0.0
     for triangles, points, weights in error_rules(space, singular_point):
         computed = stress(space, u, material, points, triangles)
         exact = exact_stress(*np.moveaxis(space.mesh.map(points, triangles), 2, 0))
-        xx, yy, xy = (computed[:, :, *at] - s for at, s in zip(COMPONENTS, exact, strict=True))
-        # The strain of a stress s is (s - lambda / (2 lambda + 2 mu) trace(s) I) / (2 mu).
-        squares = xx**2 + yy**2 + 2 * xy**2 - lam / (2 * lam + 2 * mu) * (xx + yy) ** 2
-        total += np.sum(2 * space.mesh.areas[triangles] * (squares @ weights)) / (2 * mu)
+        errors = (computed[:, :, *at] - s for at, s in zip(COMPONENTS, exact, strict=True))
+        total += np.sum(2 * space.mesh.areas[triangles] * (squares(*errors) @ weights))
     return np.sqrt(total)
 
 
