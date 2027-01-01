@@ -50,6 +50,15 @@ def test_stress_is_useless_close_to_one_half(results, element):
     assert np.all(np.diff(last) > 0)
 
 
+def test_stress_of_p2_is_usable_at_the_centers(results):
+    """Inside the triangles it oscillates, but this has hardly any effect on its mean."""
+    error = "relative_stress_error_at_centers"
+    p1, p2 = (list(results["plane strain"][element].values()) for element in ("P1", "P2"))
+    assert max(rows[-1][error] for rows in p2) < 0.07
+    assert min(orders(rows, error)[-1] for rows in p2) > 1
+    assert p1[-1][-1][error] > 3
+
+
 def last_index(studies):
     last = [rows[-1] for rows in studies.values()]
     return np.array([row["relative_estimate"] / row["relative_energy_error"] for row in last])
