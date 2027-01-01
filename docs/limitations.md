@@ -10,6 +10,7 @@ What the code does not do. This list is updated with every stage.
 - There is no error estimator for the thermal stress. The estimators are for the temperature on its own, and for elasticity without thermal strain.
 - A displacement or traction can be prescribed along x and along y, but not normal to an inclined edge.
 - Elements are triangles with straight edges and degree 1 or 2. A curved boundary can only be approximated by straight edges. The code does not know the curve, so new points have to be moved onto it after every refinement. Otherwise the results approach the solution for a polygon, whose stress can be [unbounded at the corners](../README.md#plate-with-a-circular-hole).
+- On a curved boundary, the straight edges cost P2 a part of its orders for the temperature and the displacement, but not for the stress. The README shows [measured values](../README.md#hollow-cylinder-with-a-warm-inside).
 - P1 is far too stiff in bending unless the triangles are short compared with the depth of the body (shear locking). The README shows [measured values](../README.md#cantilever-beam-and-shear-locking). There is no element with reduced integration or extra strains against it. P2 does not have this problem.
 - In plane strain with Poisson's ratio close to 1/2, P1 locks and P2 converges more slowly. The computed stress is not usable for either of them. The README shows [measured values](../README.md#nearly-incompressible-materials). There are no mixed elements. Plane stress is not affected.
 - Dirichlet values are interpolated at the nodes.

@@ -460,6 +460,55 @@ Seed 0, Python 3.15.2, NumPy 2.6.0, SciPy 1.18.1, Apple M3.
 
 The false stress of P1 falls with order 1, like the error of its stress for the smooth solutions above. The stress of P2 is round-off.
 
+### Hollow cylinder with a warm inside
+
+A hollow cylinder has the temperature 1 at its inner radius 1 and the temperature 0 at its outer radius 2. Both surfaces are free of traction. A long cylinder that cannot stretch along its axis is in plane strain. Its exact stress and displacement are equations (28), (29) and (33) of the lecture note cited [above](#thermo-elasticity). A thin disk of the same shape is in plane stress. Its solution is taken from section 5 of [this chapter on thermoelasticity](https://archive.nptel.ac.in/content/storage2/courses/105108072/mod03/hyperlink-4.pdf) from an NPTEL course, and so is the temperature, which falls with the logarithm of the radius. The material has $E = 1$, $\nu = 0.3$ and $\alpha = 1$.
+
+One quarter of the ring is computed, with conditions of symmetry on the lines $x = 0$ and $y = 0$. In the meshes, each surface is a polygon with its corners on the circle. The warm inside is hindered from expanding, so the hoop stress is negative there, and positive outside. The exact hoop stress is the same everywhere on a surface. The table lists the computed value that is farthest from it, for the long cylinder:
+
+<!-- begin hollow_cylinder -->
+
+| Edges at each surface | P1, energy error | order | hoop stress inside | hoop stress outside | P2, energy error | order | hoop stress inside | hoop stress outside |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 4 | 58.8 % |  | -0.4435 | 0.2906 | 10.6 % |  | -0.8164 | 0.6025 |
+| 8 | 31.1 % | 0.918 | -0.6529 | 0.4259 | 2.73 % | 1.955 | -0.8601 | 0.5658 |
+| 16 | 15.9 % | 0.967 | -0.7653 | 0.4915 | 0.695 % | 1.971 | -0.8708 | 0.5571 |
+| 32 | 8.02 % | 0.989 | -0.8215 | 0.5221 | 0.176 % | 1.984 | -0.8734 | 0.5550 |
+| 64 | 4.02 % | 0.996 | -0.8486 | 0.5379 | 0.0442 % | 1.992 | -0.8740 | 0.5545 |
+| exact |  |  | -0.8743 | 0.5543 |  |  | -0.8743 | 0.5543 |
+
+No random numbers, Python 3.15.2, NumPy 2.6.0, SciPy 1.18.1, Apple M3.
+
+<!-- end hollow_cylinder -->
+
+In the energy norm the orders approach 1 and 2, and the largest error of the hoop stress falls in the same way. The same holds for the thin disk. These are its results on the finest mesh:
+
+<!-- begin disk -->
+
+|  | energy error | order | hoop stress inside | hoop stress outside |
+|---:|---:|---:|---:|---:|
+| P1 | 3.74 % | 0.997 | -0.5930 | 0.3765 |
+| P2 | 0.0416 % | 1.994 | -0.6118 | 0.3881 |
+| exact |  |  | -0.6120 | 0.3880 |
+
+<!-- end disk -->
+
+The displacement and the temperature of P1 have their usual orders too. Those of P2 do not. In the $H^1$ seminorm the order of the temperature is 1.5 instead of 2, and in the $L^2$ norm both have order 2 instead of 3.
+
+The reason is that the edges are straight. Their ends lie on the circle, but their middle misses it by a distance that is proportional to the square of their length. P2 has a node there, and is given the temperature of the circle at a point that is not on it. The edges are also free of traction, while the exact solution has a small traction along them. In the next table, the conditions along the straight edges are taken from the exact solution instead. It lists the orders of P2 between the last two meshes, in plane strain.
+
+<!-- begin cylinder_orders -->
+
+| At both surfaces | temperature, L2 | temperature, H1 | displacement, L2 | stress, energy |
+|---|---:|---:|---:|---:|
+| Constant temperature, no traction | 2.005 | 1.505 | 2.002 | 1.992 |
+| Exact temperature, no traction | 2.999 | 2.000 | 2.001 | 1.994 |
+| Exact temperature and traction | 2.999 | 2.000 | 3.004 | 1.990 |
+
+<!-- end cylinder_orders -->
+
+With the exact temperature, the temperature gets its full orders back, and with the exact traction the displacement does. The stress has order 2 in all three cases. It depends on the temperature itself and not on its gradient, so order 2 in the $L^2$ norm is enough.
+
 ### Other checks
 
 - Material: in both cases, the stress agrees with Hooke's law with thermal strain in three dimensions ([tests/test_thermoelasticity.py](tests/test_thermoelasticity.py)).
@@ -494,6 +543,7 @@ python validation/incompressible.py
 python validation/elastic_corner.py
 python validation/thermoelastic_convergence.py
 python validation/free_expansion.py
+python validation/hollow_cylinder.py
 python validation/report.py
 python -m pytest validation
 ```
