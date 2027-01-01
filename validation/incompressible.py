@@ -10,6 +10,7 @@ from poisson_convergence import JITTER, SEED
 
 from adaptfem.elasticity import plane_strain, plane_stress, solve
 from adaptfem.errors import energy_error, stress_error
+from adaptfem.estimator import estimate_elastic
 from adaptfem.lagrange import Space
 from adaptfem.mesh import refine_uniformly, unit_square
 
@@ -47,12 +48,15 @@ def measure(mesh, degree, material):
     space = Space(mesh, degree)
     stress, force = exact_solution(material)
     u = solve(space, material, force, displacement)
-    norms = {"energy_error": energy_error, "stress_error": stress_error}
-    ratios = {
-        f"relative_{name}": norm(space, u, material, stress) / norm(space, 0 * u, material, stress)
-        for name, norm in norms.items()
+    energy, size = (energy_error(space, v, material, stress) for v in (u, 0 * u))
+    stresses = [stress_error(space, v, material, stress) for v in (u, 0 * u)]
+    estimate = np.sqrt(estimate_elastic(space, u, material, force, displacement).sum())
+    return {
+        "h": mesh.edge_lengths.max(),
+        "relative_energy_error": energy / size,
+        "relative_estimate": estimate / size,
+        "relative_stress_error": stresses[0] / stresses[1],
     }
-    return {"h": mesh.edge_lengths.max()} | ratios
 
 
 def study(refinements=3):

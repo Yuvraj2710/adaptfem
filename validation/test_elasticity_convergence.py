@@ -29,6 +29,14 @@ def test_last_two_orders(results, case, mesh, k):
     assert orders(rows, "energy_error")[-2:] == pytest.approx(k, abs=0.05)
 
 
+@pytest.mark.parametrize("case", MATERIALS)
+@pytest.mark.parametrize("mesh", JITTER)
+@pytest.mark.parametrize("element", ["P1", "P2"])
+def test_effectivity_index_stays_the_same(results, case, mesh, element):
+    index = [row["estimate"] / row["energy_error"] for row in results[case][mesh][element]]
+    assert index == pytest.approx([index[-1]] * len(index), rel=0.03)
+
+
 def test_stored_results_are_reproduced(results):
     stored = records.read("elasticity_convergence")
     assert stored["seed"] == SEED

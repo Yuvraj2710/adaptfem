@@ -10,7 +10,9 @@ What the code does not do. This list is updated with every stage.
 - Dirichlet values are interpolated at the nodes.
 - Loads are integrated by a quadrature rule that is exact for sources of degree k + 2 on elements of degree k. A source with a singularity or a jump inside a triangle is integrated less accurately. A source that is narrower than the distance between the quadrature points can be missed altogether, and the error estimator can miss it too. The same holds for Dirichlet values, which the solver sees only at the nodes and the estimator only at a few points of each edge.
 - Errors against an exact solution are integrated by a rule for smooth functions. One singular point can be named, and has to be a vertex of the mesh. Near any other singularity the error is integrated less accurately.
-- The error estimator bounds the H1 seminorm of the error up to a factor that is not known. It is not an estimate of the error itself, and it says nothing about the L2 norm.
+- The error estimators bound the H1 seminorm of the error, or the energy norm in elasticity, up to a factor that is not known. They do not estimate the error itself, and they say nothing about the L2 norm or about the stress at a point.
+- In plane strain with Poisson's ratio close to 1/2, the estimate is [far too large](../README.md#error-estimator-for-elasticity).
+- An estimator does not see the error that comes from replacing a curved boundary by straight edges.
 - The factor between estimate and error depends on the angles of the triangles. On strongly stretched triangles the estimate can be too small for P1, and far too large for P1 and P2.
 - Only the sum over the whole domain bounds the error. In a part of the domain the indicators can be much smaller than the error there, if a singularity elsewhere causes it. The README shows [measured values](../README.md#where-the-estimator-is-unreliable) for this and the case before it.
 - The adaptive loop only refines. It cannot coarsen a mesh, move its points or raise the degree of its elements.
