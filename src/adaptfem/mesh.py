@@ -14,6 +14,7 @@ class Mesh:
     jacobians       (n_triangles, 2, 2) derivative of the map from the reference triangle
     areas           (n_triangles,)
     edges           (n_edges, 2) point numbers, the smaller one first
+    edge_lengths    (n_edges,)
     triangle_edges  (n_triangles, 3) edge numbers, edge i opposite vertex i
     edge_triangles  (n_edges, 2) the triangles that share the edge, -1 where there is no second one
     boundary_edges  numbers of the edges that belong to only one triangle
@@ -39,6 +40,7 @@ class Mesh:
         if count.max() > 2:
             raise ValueError("an edge belongs to more than two triangles")
         self.edges = np.column_stack(np.divmod(keys, len(self.points)))
+        self.edge_lengths = np.linalg.norm(np.diff(self.points[self.edges], axis=1)[:, 0], axis=1)
         self.triangle_edges = numbers.reshape(-1, 3)
 
         # After sorting by edge, the triangles of each edge stand next to each other.

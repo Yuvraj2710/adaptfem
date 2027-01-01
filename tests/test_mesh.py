@@ -47,6 +47,11 @@ def test_only_edges_on_the_boundary_have_one_triangle(mesh):
     assert np.all(mesh.edge_triangles[~on_boundary] >= 0)
 
 
+def test_edge_lengths_of_two_triangles():
+    lengths = MESHES["two triangles"]().edge_lengths
+    assert sorted(lengths) == pytest.approx([1, 1, 1, 1, 2**0.5], rel=1e-15)
+
+
 def test_map_takes_the_reference_vertices_to_the_vertices(mesh):
     corners = mesh.map(np.array([(0, 0), (1, 0), (0, 1)]))
     assert np.allclose(corners, mesh.points[mesh.triangles], rtol=0, atol=1e-15)
@@ -65,12 +70,7 @@ def test_uniform_refinement_halves_every_triangle():
     assert len(fine.triangles) == 4 * len(coarse.triangles)
     assert len(fine.points) == len(coarse.points) + len(coarse.edges)
     assert np.allclose(fine.areas, np.tile(coarse.areas / 4, 4), rtol=1e-12)
-    assert longest_edge(fine) == pytest.approx(longest_edge(coarse) / 2, rel=1e-12)
-
-
-def longest_edge(mesh):
-    a, b = np.moveaxis(mesh.points[mesh.edges], 1, 0)
-    return np.linalg.norm(b - a, axis=1).max()
+    assert fine.edge_lengths.max() == pytest.approx(coarse.edge_lengths.max() / 2, rel=1e-12)
 
 
 def test_perturbed_mesh_depends_only_on_the_seed():
