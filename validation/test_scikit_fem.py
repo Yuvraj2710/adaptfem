@@ -1,12 +1,13 @@
-"""Matrices and load vectors against scikit-fem on the same mesh."""
+"""Matrices, load vectors and error indicators against scikit-fem on the same mesh."""
 
 import numpy as np
 import pytest
 import skfem
 from scipy.spatial import KDTree
-from skfem.helpers import dot, grad
+from skfem.helpers import div, dot, grad
 
 from adaptfem.assembly import load, mass, stiffness
+from adaptfem.estimator import estimate
 from adaptfem.lagrange import Space
 from adaptfem.mesh import unit_square
 
@@ -47,3 +48,32 @@ def test_loads_of_a_polynomial_source_agree(spaces):
     ours, theirs, numbers = spaces
     form = skfem.LinearForm(lambda v, w: source(*w.x) * v)
     assert relative_difference(load(ours, source), form.assemble(theirs)[numbers]) < 1e-12
+
+
+def test_error_indicators_agree(spaces):
+    def source(x, y):
+        return 1 + 30 * x * y
+
+    ours, theirs, numbers = spaces
+    u = np.random.default_rng(0).uniform(-1, 1, theirs.N)
+    mesh, options = theirs.mesh, {"intorder": 8}
+    lengths = np.linalg.norm(mesh.p[:, mesh.facets[0]] - mesh.p[:, mesh.facets[1]], axis=0)
+
+    # Their P2 functions have no second derivatives. Their gradient is a discontinuous linear
+    # function, which has a divergence.
+    linear = skfem.ElementVector(skfem.ElementDG(skfem.ElementTriP1()))
+    gradients = skfem.Basis(mesh, linear, **options)
+    gradient = gradients.interpolate(gradients.project(grad(theirs.interpolate(u))))
+    residual = skfem.Functional(lambda w: (source(*w.x) + div(w["gradient"])) ** 2)
+    expected = lengths[mesh.t2f].max(axis=0) ** 2 * residual.elemental(gradients, gradient=gradient)
+
+    first, second = (
+        skfem.InteriorFacetBasis(mesh, theirs.elem, side=side, **options) for side in (0, 1)
+    )
+    jump = skfem.Functional(lambda w: dot(grad(w["first"]) - grad(w["second"]), w.n) ** 2)
+    squares = np.zeros(len(lengths))
+    squares[first.find] = jump.elemental(
+        first, first=first.interpolate(u), second=second.interpolate(u)
+    )
+    expected += (lengths * squares)[mesh.t2f].sum(axis=0) / 2
+    assert estimate(ours, u[numbers], source) == pytest.approx(expected, rel=1e-12)
