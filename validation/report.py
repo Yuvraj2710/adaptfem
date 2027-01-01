@@ -12,6 +12,8 @@ FIGURES = records.FOLDER.parent / "docs" / "figures"
 
 INK, MUTED, AXIS, GRID = "#191919", "#666666", "#c2c2c2", "#e7e7e7"
 COLORS = {1: "#257de0", 2: "#f47230"}
+MARKS = {"linewidth": 2, "markersize": 9, "markeredgecolor": "white"}
+BESIDE = {"textcoords": "offset points", "va": "center"}
 STYLE = {
     "font.size": 10,
     "text.color": INK,
@@ -77,33 +79,38 @@ def index_table():
     return "\n".join(lines)
 
 
-def poisson_figure(path):
-    data = records.read("poisson_convergence")["data"]
+def poisson_figure(data):
     norms = {"l2_error": "$L^2$ norm of the error", "h1_error": "$H^1$ seminorm of the error"}
-    beside = {"textcoords": "offset points", "va": "center"}
-    with matplotlib.rc_context(STYLE):
-        figure = Figure(figsize=(8, 3.8), layout="constrained")
-        panels = figure.subplots(1, 2, sharex=True, sharey=True)
-        for panel, (error, title) in zip(panels, norms.items(), strict=True):
-            panel.set(title=title, xscale="log", yscale="log", xlabel="longest edge h")
-            panel.minorticks_off()
-            panel.set_xticks([0.02, 0.05, 0.1, 0.2, 0.4], ["0.02", "0.05", "0.1", "0.2", "0.4"])
-            panel.grid(axis="y", linewidth=0.8)
-            for k, color in COLORS.items():
-                rows = data["perturbed"][f"P{k}"]
-                h, e = [row["h"] for row in rows], [row[error] for row in rows]
-                panel.plot(
-                    h, e, "o-", color=color, linewidth=2, markersize=9, markeredgecolor="white"
-                )
-                panel.annotate(f"P{k}", (h[0], e[0]), (9, 0), **beside)
+    figure = Figure(figsize=(8, 3.8), layout="constrained")
+    panels = figure.subplots(1, 2, sharex=True, sharey=True)
+    for panel, (error, title) in zip(panels, norms.items(), strict=True):
+        panel.set(title=title, xscale="log", yscale="log", xlabel="longest edge h")
+        panel.minorticks_off()
+        panel.set_xticks([0.02, 0.05, 0.1, 0.2, 0.4], ["0.02", "0.05", "0.1", "0.2", "0.4"])
+        panel.grid(axis="y", linewidth=0.8)
+        for k, color in COLORS.items():
+            rows = data["perturbed"][f"P{k}"]
+            h, e = [row["h"] for row in rows], [row[error] for row in rows]
+            panel.plot(h, e, "o-", color=color, **MARKS)
+            panel.annotate(f"P{k}", (h[0], e[0]), (9, 0), **BESIDE)
 
-                # A line with the expected slope, a little below the errors on the finest meshes.
-                order = k + 1 if error == "l2_error" else k
-                ends = [0.35 * e[-1] * (x / h[-1]) ** order for x in (h[-1], h[-3])]
-                panel.plot([h[-1], h[-3]], ends, "--", color=MUTED, linewidth=1.5)
-                panel.annotate(f"order {order}", (h[-3], ends[1]), (6, -2), color=MUTED, **beside)
-        source = f"results/poisson_convergence.json, SHA-256 {fingerprint('poisson_convergence')}"
-        figure.savefig(path, metadata={"Date": None, "Source": source})
+            # A line with the expected slope, a little below the errors on the finest meshes.
+            order = k + 1 if error == "l2_error" else k
+            ends = [0.35 * e[-1] * (x / h[-1]) ** order for x in (h[-1], h[-3])]
+            panel.plot([h[-1], h[-3]], ends, "--", color=MUTED, linewidth=1.5)
+            panel.annotate(f"order {order}", (h[-3], ends[1]), (6, -2), color=MUTED, **BESIDE)
+    return figure
+
+
+# Each figure is drawn from the results file of the same name.
+DRAWINGS = {"poisson_convergence": poisson_figure}
+
+
+def draw(name, folder):
+    with matplotlib.rc_context(STYLE):
+        figure = DRAWINGS[name](records.read(name)["data"])
+        source = f"results/{name}.json, SHA-256 {fingerprint(name)}"
+        figure.savefig(folder / f"{name}.svg", metadata={"Date": None, "Source": source})
 
 
 def fingerprint(name):
@@ -125,4 +132,5 @@ def fill_in(text):
 if __name__ == "__main__":
     README.write_text(fill_in(README.read_text()))
     FIGURES.mkdir(exist_ok=True)
-    poisson_figure(FIGURES / "poisson_convergence.svg")
+    for name in DRAWINGS:
+        draw(name, FIGURES)

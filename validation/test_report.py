@@ -1,3 +1,4 @@
+import pytest
 import report
 
 
@@ -6,8 +7,8 @@ def test_readme_tables_belong_to_the_stored_results():
     assert report.fill_in(text) == text
 
 
-def test_figure_belongs_to_the_stored_results(tmp_path):
-    report.poisson_figure(tmp_path / "poisson_convergence.svg")
+@pytest.mark.parametrize("name", report.DRAWINGS)
+def test_figure_belongs_to_the_stored_results(tmp_path, name):
+    report.draw(name, tmp_path)
     for folder in (report.FIGURES, tmp_path):
-        figure = (folder / "poisson_convergence.svg").read_text()
-        assert report.fingerprint("poisson_convergence") in figure
+        assert report.fingerprint(name) in (folder / f"{name}.svg").read_text()
