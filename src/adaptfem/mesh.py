@@ -52,6 +52,11 @@ class Mesh:
         """Coordinates (n_triangles, n_points, 2) of reference points in every triangle."""
         return self.points[self.triangles[:, :1]] + points @ self.jacobians.transpose(0, 2, 1)
 
+    def boundary_edges_where(self, condition):
+        """Numbers of the boundary edges whose midpoint satisfies condition(x, y)."""
+        x, y = self.points[self.edges[self.boundary_edges]].mean(axis=1).T
+        return self.boundary_edges[condition(x, y)]
+
 
 def refine_uniformly(mesh):
     """Split every triangle into four similar ones by joining the midpoints of its edges."""
