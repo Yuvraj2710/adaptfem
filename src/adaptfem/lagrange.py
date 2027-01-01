@@ -26,6 +26,16 @@ def basis(degree, points):
     return values, gradients
 
 
+def edge_basis(degree, points):
+    """Values (n_basis, n_points) at points in [0, 1] along an edge, in the order of edge_nodes.
+
+    The edge from (0, 0) to (1, 0) of the reference triangle stands for every edge. Apart from the
+    functions of its two vertices and its midpoint, all others are zero along it.
+    """
+    values, _ = basis(degree, np.column_stack([points, 0 * points]))
+    return values[[0, 1, 5][: degree + 1]]
+
+
 class Space:
     """Continuous functions that are polynomials of degree 1 or 2 on every triangle.
 

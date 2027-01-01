@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from adaptfem.lagrange import Space, basis
+from adaptfem.lagrange import Space, basis, edge_basis
 from adaptfem.mesh import unit_square
 from adaptfem.quadrature import triangle_rule
 
@@ -52,6 +52,19 @@ def test_nodes_of_an_edge_are_its_ends_and_its_midpoint(degree):
     ends = mesh.points[mesh.edges]
     expected = np.concatenate([ends, ends.mean(axis=1, keepdims=True)], axis=1)[:, : degree + 1]
     assert np.allclose(space.nodes[space.edge_nodes], expected, rtol=0, atol=1e-15)
+
+
+@pytest.mark.parametrize("degree", [1, 2])
+def test_edge_basis_reproduces_a_polynomial_along_every_edge(degree):
+    space, points = Space(unit_square(3, jitter=0.25, seed=1), degree), np.linspace(0, 1, 5)
+
+    def polynomial(x, y):
+        return (1 + 2 * x - 3 * y) ** degree
+
+    edges = np.arange(len(space.mesh.edges))
+    values = polynomial(*space.nodes.T)[space.edge_nodes] @ edge_basis(degree, points)
+    expected = polynomial(*np.moveaxis(space.mesh.map_edges(points, edges), 2, 0))
+    assert np.allclose(values, expected, rtol=0, atol=1e-14)
 
 
 def test_other_degrees_are_rejected():

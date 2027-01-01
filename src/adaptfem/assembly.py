@@ -3,7 +3,7 @@
 import numpy as np
 from scipy import sparse
 
-from adaptfem.lagrange import basis
+from adaptfem.lagrange import basis, edge_basis
 from adaptfem.quadrature import interval_rule, triangle_rule
 
 
@@ -41,10 +41,7 @@ def load(space, source):
 def boundary_load(space, flux, edges):
     """The vector of the integrals of flux(x, y) phi_i along the given edges."""
     points, weights = interval_rule(2 * space.degree + 2)
-    # The edge from (0, 0) to (1, 0) of the reference triangle stands for every edge. Apart from
-    # the functions of its two vertices and its midpoint, all others are zero along it.
-    values, _ = basis(space.degree, np.column_stack([points, 0 * points]))
-    values = values[[0, 1, 5][: space.degree + 1]]
+    values = edge_basis(space.degree, points)
     x, y = np.moveaxis(space.mesh.map_edges(points, edges), 2, 0)
     local = space.mesh.edge_lengths[edges][:, None] * (weights * flux(x, y)) @ values.T
     return np.bincount(space.edge_nodes[edges].ravel(), local.ravel(), len(space.nodes))
