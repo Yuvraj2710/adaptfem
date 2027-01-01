@@ -72,6 +72,39 @@ def refine_uniformly(mesh):
     return Mesh(points, np.vstack([np.column_stack(child) for child in children]))
 
 
+def bisect(mesh, marked):
+    """Split every marked triangle into four, and others as far as this avoids hanging nodes.
+
+    A triangle is always cut from its first vertex to the midpoint of the opposite edge, which
+    becomes the first vertex of both halves. This is newest-vertex bisection. However often it is
+    repeated, the triangles that come from one triangle have at most four different shapes.
+    """
+    split = np.zeros(len(mesh.edges), dtype=bool)
+    split[mesh.triangle_edges[marked]] = True
+    # A triangle with a midpoint on any edge also needs one on its first edge, which is cut first.
+    # That midpoint can be new for the neighbour, so the rule is applied until nothing changes.
+    while True:
+        first = mesh.triangle_edges[split[mesh.triangle_edges].any(axis=1), 0]
+        if split[first].all():
+            break
+        split[first] = True
+
+    points = np.vstack([mesh.points, mesh.points[mesh.edges[split]].mean(axis=1)])
+    middle = np.full(len(mesh.edges), -1)
+    middle[split] = np.arange(len(mesh.points), len(points))
+
+    # Each row holds the vertices a, b, c and the midpoints of the edges opposite to them, or -1.
+    # The second round cuts the halves from the first one, whose first edges are ab and ca.
+    rows = np.hstack([mesh.triangles, middle[mesh.triangle_edges]])
+    for _ in range(2):
+        cut = rows[:, 3] >= 0
+        a, b, c, m, middle_ca, middle_ab = rows[cut].T
+        none = np.full(len(m), -1)
+        halves = (m, a, b, middle_ab, none, none), (m, c, a, middle_ca, none, none)
+        rows = np.vstack([rows[~cut], *(np.column_stack(half) for half in halves)])
+    return Mesh(points, rows[:, :3])
+
+
 def unit_square(n, jitter=0.0, seed=0):
     """A mesh of n by n squares, each cut into two triangles that list their right angle first.
 
