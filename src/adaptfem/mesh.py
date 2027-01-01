@@ -47,3 +47,21 @@ class Mesh:
         self.edge_triangles = np.column_stack([owners[last - count + 1], owners[last]])
         self.edge_triangles[count == 1, 1] = -1
         self.boundary_edges = np.flatnonzero(count == 1)
+
+
+def unit_square(n, jitter=0.0, seed=0):
+    """A mesh of n by n squares, each cut into two triangles.
+
+    With jitter, every interior point moves by up to that fraction of the square size in x and y.
+    """
+    x = np.linspace(0, 1, n + 1)
+    points = np.stack(np.meshgrid(x, x, indexing="ij"), axis=2).reshape(-1, 2)
+    if jitter:
+        interior = np.all((points > 0) & (points < 1), axis=1)
+        shift = np.random.default_rng(seed).uniform(-jitter, jitter, (interior.sum(), 2))
+        points[interior] += shift / n
+
+    low = np.add.outer((n + 1) * np.arange(n), np.arange(n)).ravel()
+    right, top, opposite = low + n + 1, low + 1, low + n + 2
+    lower, upper = np.column_stack([low, right, opposite]), np.column_stack([low, opposite, top])
+    return Mesh(points, np.vstack([lower, upper]))

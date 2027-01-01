@@ -3,10 +3,12 @@ from collections import defaultdict
 import numpy as np
 import pytest
 
-from adaptfem.mesh import Mesh
+from adaptfem.mesh import Mesh, unit_square
 
 MESHES = {
     "two triangles": lambda: Mesh([(0, 0), (1, 0), (1, 1), (0, 1)], [(0, 1, 2), (0, 2, 3)]),
+    "structured": lambda: unit_square(4),
+    "perturbed": lambda: unit_square(4, jitter=0.25, seed=1),
 }
 
 
@@ -42,6 +44,11 @@ def test_only_edges_on_the_boundary_have_one_triangle(mesh):
     on_boundary = np.isclose(x * (1 - x) * y * (1 - y), 0)
     assert np.array_equal(np.flatnonzero(on_boundary), mesh.boundary_edges)
     assert np.all(mesh.edge_triangles[~on_boundary] >= 0)
+
+
+def test_perturbed_mesh_depends_only_on_the_seed():
+    assert np.array_equal(unit_square(4, 0.25, 7).points, unit_square(4, 0.25, 7).points)
+    assert not np.array_equal(unit_square(4, 0.25, 7).points, unit_square(4, 0.25, 8).points)
 
 
 @pytest.mark.parametrize(
