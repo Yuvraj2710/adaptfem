@@ -24,3 +24,26 @@ def basis(degree, points):
         [(4 * bary - 1) * slopes, 4 * (bary[j] * slopes[k] + bary[k] * slopes[j])]
     )
     return values, gradients
+
+
+class Space:
+    """Continuous functions that are polynomials of degree 1 or 2 on every triangle.
+
+    An unknown is the value of the function at a node. The vertices are numbered first, then the
+    midpoints of the edges.
+
+    nodes          (n_nodes, 2) coordinates
+    triangle_nodes (n_triangles, 3 or 6) node numbers in the order of basis
+    edge_nodes     (n_edges, 2 or 3) node numbers, the vertices and then the midpoint
+    """
+
+    def __init__(self, mesh, degree):
+        if degree not in (1, 2):
+            raise ValueError("only degree 1 and 2 are available")
+        self.mesh, self.degree = mesh, degree
+        self.nodes, self.triangle_nodes, self.edge_nodes = mesh.points, mesh.triangles, mesh.edges
+        if degree == 2:
+            first = len(mesh.points)
+            self.nodes = np.vstack([mesh.points, mesh.points[mesh.edges].mean(axis=1)])
+            self.triangle_nodes = np.hstack([mesh.triangles, first + mesh.triangle_edges])
+            self.edge_nodes = np.column_stack([mesh.edges, first + np.arange(len(mesh.edges))])
