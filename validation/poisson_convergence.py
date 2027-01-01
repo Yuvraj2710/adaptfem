@@ -7,6 +7,7 @@ import numpy as np
 import records
 
 from adaptfem.errors import h1_seminorm_error, l2_error
+from adaptfem.estimator import estimate
 from adaptfem.lagrange import Space
 from adaptfem.mesh import refine_uniformly, unit_square
 from adaptfem.poisson import solve
@@ -42,6 +43,7 @@ def measure(mesh, degree):
         "nodes": len(space.nodes),
         "l2_error": l2_error(space, u, solution),
         "h1_error": h1_seminorm_error(space, u, gradient),
+        "estimate": np.sqrt(estimate(space, u, source, flux, right_side).sum()),
     }
 
 

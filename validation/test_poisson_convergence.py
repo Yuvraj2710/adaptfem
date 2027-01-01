@@ -16,6 +16,14 @@ def test_last_two_orders(results, mesh, k):
     assert orders(rows, "h1_error")[-2:] == pytest.approx(k, abs=0.05)
 
 
+@pytest.mark.parametrize("mesh", JITTER)
+@pytest.mark.parametrize("element", ["P1", "P2"])
+def test_effectivity_index_stays_the_same(results, mesh, element):
+    """From the first to the last mesh the error itself falls by a factor of 32 or 1000."""
+    index = [row["estimate"] / row["h1_error"] for row in results[mesh][element]]
+    assert max(index) < 1.05 * min(index)
+
+
 def test_stored_results_are_reproduced(results):
     stored = records.read("poisson_convergence")
     assert stored["seed"] == SEED
