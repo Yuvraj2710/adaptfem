@@ -52,7 +52,7 @@ Seed 0, Python 3.15.2, NumPy 2.6.0, SciPy 1.18.1, Apple M3.
 
 The estimator is the residual estimator from section II.1.9 of R. Verfürth's lecture notes [Adaptive Finite Element Methods](https://www.ruhr-uni-bochum.de/num1/files/lectures/AdaptiveFEM.pdf). For every triangle it adds up the residual of the equation inside, the jumps of the normal derivative across the edges, and the residual of the flux on the boundary.
 
-It bounds the $H^1$ seminorm of the error from above and below, up to constants that depend on the angles of the triangles and up to terms that measure how well the mesh resolves the source and the flux. Its ratio to the true error, the effectivity index, is therefore not 1. What matters is that the ratio stays within fixed bounds under refinement, because then the estimate falls as fast as the error.
+It bounds the $H^1$ seminorm of the error from above and below, up to constants that depend on the angles of the triangles and up to terms that measure how well the mesh resolves the source and the flux. Its ratio to the true error, the effectivity index, is therefore not 1. What matters is that the ratio stays within fixed bounds under refinement, because then the estimate falls as fast as the error. Three cases in which the estimate cannot be trusted are listed [below](#where-the-estimator-is-unreliable).
 
 <!-- begin effectivity_index -->
 
@@ -96,6 +96,45 @@ These are two of the adapted meshes, with a similar number of unknowns. P2 needs
 
 ![An adapted mesh for P1 and one for P2. Both have small triangles at the inner corner. Away from it, the triangles for P2 are much larger than those for P1.](docs/figures/corner_meshes.svg)
 
+### Where the estimator is unreliable
+
+Section II.1.9 of the lecture notes proves the bounds for solutions that are zero on the Dirichlet boundary. Their constants depend on the angles of the triangles, and the upper bound holds for the error in the whole domain, not in a part of it. Going beyond each of these limits has consequences. The tables below list effectivity indices. An index below 1 means that the estimate is smaller than the error.
+
+The first case has boundary values that the mesh does not see. The solution $u = e^{-8 \pi y} \sin(8 \pi x)$ of the Laplace equation on the unit square is zero at every node of the coarsest meshes. The computed solution is then zero too, and so is the estimate, although the relative error is 100 %. An adaptive computation with a tolerance for the estimate would stop at once. Another term, for the error of the boundary values, would repair this ([Aurada, Feischl, Kemetmüller, Page and Praetorius, 2013](https://arxiv.org/abs/1306.5115), proposition 3). The estimator here does not have it.
+
+In the second case the unit square is compressed in the direction of $y$, so that one leg of its right-angled triangles is longer than the other by the given ratio. For P1 and $u = x^2 - y^2$, the index falls like one over the square root of this ratio. For P2 no such solution was found among the harmonic polynomials of degree 3. If $u$ changes only in the direction in which the triangles are thin, the estimate is far too large for both degrees.
+
+The third case is the L-shaped domain again, but error and indicators are added up only outside the square $|x| < 1/2$, $|y| < 1/2$ around the corner. For P2 on uniform meshes this index falls with every refinement. The solution is smooth there, and the indicators become small quickly. The error does not, because the corner also disturbs the computed solution far away from it, which is known as pollution. Small indicators in one part of the domain therefore do not prove that the solution is accurate there.
+
+<!-- begin estimator_limits -->
+
+Boundary values that are zero at every node of the coarsest meshes:
+
+| Squares per side | 4 | 8 | 16 | 32 | 64 |
+|---|---:|---:|---:|---:|---:|
+| P1 | 0.00 | 0.00 | 3.14 | 3.57 | 3.79 |
+| P2 | 0.00 | 11.02 | 9.63 | 9.52 | 9.47 |
+
+Stretched triangles:
+
+| Aspect ratio | 1 | 3 | 10 | 30 | 100 |
+|---|---:|---:|---:|---:|---:|
+| P1, $u = x^2 - y^2$ | 3.35 | 2.60 | 1.49 | 0.87 | 0.47 |
+| P1, $u = y^2$ | 5.94 | 12.40 | 36.39 | 105.59 | 348.05 |
+| P2, $u = x^3 - 3 x y^2$ | 9.47 | 12.76 | 13.42 | 13.44 | 13.43 |
+| P2, $u = y^3$ | 10.95 | 24.49 | 77.85 | 232.51 | 774.64 |
+
+L-shaped domain without the square at the corner, uniform meshes:
+
+| Triangles | 24 | 96 | 384 | 1536 | 6144 |
+|---|---:|---:|---:|---:|---:|
+| P1 | 3.62 | 3.69 | 3.79 | 3.86 | 3.91 |
+| P2 | 8.32 | 6.65 | 4.99 | 3.47 | 2.30 |
+
+No random numbers, Python 3.15.2, NumPy 2.6.0, SciPy 1.18.1, Apple M3.
+
+<!-- end estimator_limits -->
+
 ### Other checks
 
 - Patch test: on a mesh with moved points, P1 reproduces a linear solution and P2 a quadratic one up to round-off, with Dirichlet conditions alone and with Neumann conditions on one or three sides ([tests/test_poisson.py](tests/test_poisson.py)).
@@ -120,11 +159,12 @@ Two optional extras, `plot` (Matplotlib) and `validation` (scikit-fem), are neve
 python -m pip install -e ".[test,plot,validation]"
 python validation/poisson_convergence.py
 python validation/corner_singularity.py
+python validation/estimator_limits.py
 python validation/report.py
 python -m pytest validation
 ```
 
-The first two scripts repeat the studies and store their numbers in [results/](results/). The third writes the tables and the figures from these files. The tests repeat the studies and compare them with the stored files, check the measured orders and rates, and check that the tables and the figures belong to the stored files. They also run in CI.
+The first three scripts repeat the studies and store their numbers in [results/](results/). The fourth writes the tables and the figures from these files. The tests repeat the studies and compare them with the stored files, check the measured orders and rates, and check that the tables and the figures belong to the stored files. They also run in CI.
 
 ## Layout
 
