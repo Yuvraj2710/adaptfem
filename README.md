@@ -2,7 +2,7 @@
 
 A finite element code written from scratch in Python. The goal is adaptive mesh refinement driven by an a posteriori error estimator, checked on Poisson, linear elasticity and thermo-elastic problems.
 
-So far it solves the Poisson equation and linear elasticity in the plane with P1 and P2 elements on triangles, with Dirichlet and Neumann conditions. For the Poisson equation it estimates the error of the solution from its residuals, marks the triangles with the largest estimates, and refines them by newest-vertex bisection. Thermo-elasticity is not implemented yet. [docs/limitations.md](docs/limitations.md) lists what the code does not do.
+So far it solves the Poisson equation and linear elasticity in the plane with P1 and P2 elements on triangles, with Dirichlet and Neumann conditions. It estimates the error of a solution from its residuals, marks the triangles with the largest estimates, and refines them by newest-vertex bisection. Thermo-elasticity is not implemented yet. [docs/limitations.md](docs/limitations.md) lists what the code does not do.
 
 ## Poisson equation
 
@@ -299,7 +299,7 @@ The price is a factor between the estimate and the true error that is not known 
 
 The notes bound the $H^1$ norm of the error. Here the estimate is made for the energy norm. The residual terms are divided by $2 \mu$, because the energy norm of a displacement is at least $\sqrt{2 \mu}$ times the $L^2$ norm of its strain, whatever $\lambda$ is. With the argument of the notes, the upper bound then holds with a constant that does not depend on the material. The terms for the boundary values are multiplied by $2 (\lambda + \mu)$, because the squared energy norm is at most this number times the squared norm of the strain. For the same reason the estimate can exceed the error by a factor that grows like $\sqrt{(\lambda + \mu) / \mu}$.
 
-The effectivity index stays bounded under uniform refinement. For the plate with a hole it still rises slowly on the last meshes.
+The effectivity index stays bounded, for uniform refinement as well as in the adaptive computation of the next section. It still rises slowly for the plate with a hole, and for P2 on adapted meshes.
 
 <!-- begin elastic_index -->
 
@@ -308,6 +308,8 @@ The effectivity index stays bounded under uniform refinement. For the plate with
 | Smooth displacement, plane strain | 7.29 | 7.38 | 13.94 | 13.91 |
 | Smooth displacement, plane stress | 6.36 | 6.47 | 12.29 | 12.27 |
 | Plate with a hole | 3.16 | 4.72 | 8.55 | 9.58 |
+| Singular stress, uniform refinement | 2.65 | 2.76 | 5.94 | 5.88 |
+| Singular stress, adaptive refinement | 2.65 | 3.07 | 5.94 | 7.63 |
 
 <!-- end elastic_index -->
 
@@ -327,6 +329,41 @@ There are two cases in which the estimate is of little use:
 - Curved boundaries. The estimator measures the error of the solution on the polygon and does not know that the hole should be round. In the table for the polygon that stays the same, the estimated error keeps falling while the true one does not.
 
 Strongly stretched triangles are a problem here too, as they are for the [Poisson equation](#where-the-estimator-is-unreliable).
+
+### Adaptive refinement for a singular stress
+
+The domain is the L-shaped one again, in plane strain with $E = 1$ and $\nu = 0.3$. There is no force, the two sides at the inner corner are free of traction, and the displacement is given on the other sides. The exact solution is that of section 7.1 in [Lederer and Stenberg, 2022](https://arxiv.org/abs/2206.14610), and [validation/test_elastic_corner.py](validation/test_elastic_corner.py) checks it. At the distance $r$ from the corner the displacement grows like $r^a$ and the stress like $r^{a - 1}$, where $a \approx 0.544$ is the smallest positive solution of $\sin(3 \pi a / 2) = a$.
+
+On uniform meshes this limits the error in the energy norm to the order $h^a$, which is $N^{-a/2}$ for $N$ unknowns, whatever the degree of the elements. The singularity is stronger than the one in the Poisson problem, where the exponent is 2/3. The adaptive loop is the same, with the marking fraction 0.5 and the estimator for elasticity.
+
+![Relative errors and effectivity indices against the number of unknowns. The errors of P1 and P2 on uniform meshes follow lines of slope -0.272. On adaptive meshes P1 follows a line of slope -1/2, and P2 comes close to a line of slope -1. The effectivity indices stay almost constant, except for P2 on adaptive meshes, where the index still rises slowly.](docs/figures/elastic_corner.svg)
+
+<!-- begin elastic_corner -->
+
+| Element | Refinement | Rate expected | Rate measured | Unknowns, last mesh | Energy error, last mesh | Unknowns for an energy error of 5 % |
+|---|---|---:|---:|---:|---:|---:|
+| P1 | uniform | 0.272 | 0.268 | 97792 | 4.08 % | 97792 |
+| P1 | adaptive | 1/2 | 0.507 | 66206 | 0.912 % | 3642 |
+| P2 | uniform | 0.272 | 0.270 | 97792 | 2.99 % | 24320 |
+| P2 | adaptive | 1 | 0.945 | 47220 | 0.0649 % | 748 |
+
+No random numbers, Python 3.15.2, NumPy 2.6.0, SciPy 1.18.1, Apple M3.
+
+<!-- end elastic_corner -->
+
+P1 reaches its rate. The rate of P2 is measured below 1, and this depends on the marking fraction. For the Poisson equation the best rate is proved only if the fraction is small enough, and here it is measured. These are the rates for three fractions. The last line leaves out the coarser meshes:
+
+<!-- begin marking -->
+
+| Marking fraction | 0.3 | 0.5 | 0.7 |
+|---|---:|---:|---:|
+| P1, more than 1000 unknowns | 0.502 | 0.507 | 0.490 |
+| P2, more than 1000 unknowns | 0.997 | 0.945 | 0.917 |
+| P2, more than 10000 unknowns | 1.001 | 0.972 | 0.977 |
+
+<!-- end marking -->
+
+With the fraction 0.3 P2 has the expected rate. With larger fractions it comes closer to it on the finer meshes, but has not reached it at the end of the computation.
 
 ### Other checks
 
@@ -358,6 +395,7 @@ python validation/elasticity_convergence.py
 python validation/cantilever.py
 python validation/plate_with_hole.py
 python validation/incompressible.py
+python validation/elastic_corner.py
 python validation/report.py
 python -m pytest validation
 ```

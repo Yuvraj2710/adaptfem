@@ -1,0 +1,718 @@
+{
+  "seed": null,
+  "versions": {
+    "python": "3.15.2",
+    "numpy": "2.6.0",
+    "scipy": "1.18.1"
+  },
+  "hardware": {
+    "processor": "Apple M3",
+    "cores": 8,
+    "memory_gib": 16,
+    "system": "macOS-27.3.1-arm64-arm-64bit-Mach-O"
+  },
+  "data": {
+    "uniform": {
+      "P1": [
+        {
+          "triangles": 24,
+          "unknowns": 16,
+          "relative_energy_error": 0.38248104241759623,
+          "relative_estimate": 1.0124226609334908
+        },
+        {
+          "triangles": 96,
+          "unknowns": 80,
+          "relative_energy_error": 0.26392634844393503,
+          "relative_estimate": 0.7070294630259839
+        },
+        {
+          "triangles": 384,
+          "unknowns": 352,
+          "relative_energy_error": 0.18248763262427523,
+          "relative_estimate": 0.4949712003384058
+        },
+        {
+          "triangles": 1536,
+          "unknowns": 1472,
+          "relative_energy_error": 0.1258399298201682,
+          "relative_estimate": 0.3440843293210432
+        },
+        {
+          "triangles": 6144,
+          "unknowns": 6016,
+          "relative_energy_error": 0.0865847867351479,
+          "relative_estimate": 0.23786972006671592
+        },
+        {
+          "triangles": 24576,
+          "unknowns": 24320,
+          "relative_energy_error": 0.05948785028176986,
+          "relative_estimate": 0.16386493885886108
+        },
+        {
+          "triangles": 98304,
+          "unknowns": 97792,
+          "relative_energy_error": 0.04083478644835937,
+          "relative_estimate": 0.11265066999066387
+        }
+      ],
+      "P2": [
+        {
+          "triangles": 24,
+          "unknowns": 80,
+          "relative_energy_error": 0.19894135444988106,
+          "relative_estimate": 1.1817470904680265
+        },
+        {
+          "triangles": 96,
+          "unknowns": 352,
+          "relative_energy_error": 0.13578445738030032,
+          "relative_estimate": 0.8018266763742353
+        },
+        {
+          "triangles": 384,
+          "unknowns": 1472,
+          "relative_energy_error": 0.09287303974358156,
+          "relative_estimate": 0.5470891422708906
+        },
+        {
+          "triangles": 1536,
+          "unknowns": 6016,
+          "relative_energy_error": 0.06360011693759177,
+          "relative_estimate": 0.37419185631458984
+        },
+        {
+          "triangles": 6144,
+          "unknowns": 24320,
+          "relative_energy_error": 0.04358134880743372,
+          "relative_estimate": 0.25626185916677663
+        },
+        {
+          "triangles": 24576,
+          "unknowns": 97792,
+          "relative_energy_error": 0.029872816987377017,
+          "relative_estimate": 0.17560645998763194
+        }
+      ]
+    },
+    "adaptive, 0.3": {
+      "P1": [
+        {
+          "triangles": 24,
+          "unknowns": 16,
+          "relative_energy_error": 0.38248104241759623,
+          "relative_estimate": 1.0124226609334908
+        },
+        {
+          "triangles": 38,
+          "unknowns": 32,
+          "relative_energy_error": 0.30910899185551927,
+          "relative_estimate": 0.8083264466798097
+        },
+        {
+          "triangles": 70,
+          "unknowns": 66,
+          "relative_energy_error": 0.23617580125886817,
+          "relative_estimate": 0.668765180802362
+        },
+        {
+          "triangles": 108,
+          "unknowns": 106,
+          "relative_energy_error": 0.19638243325051283,
+          "relative_estimate": 0.5692946998014271
+        },
+        {
+          "triangles": 170,
+          "unknowns": 170,
+          "relative_energy_error": 0.16196437606304262,
+          "relative_estimate": 0.4994673107511325
+        },
+        {
+          "triangles": 256,
+          "unknowns": 252,
+          "relative_energy_error": 0.13192837301593277,
+          "relative_estimate": 0.41755471277883827
+        },
+        {
+          "triangles": 420,
+          "unknowns": 418,
+          "relative_energy_error": 0.10679378462401135,
+          "relative_estimate": 0.34304597276974
+        },
+        {
+          "triangles": 610,
+          "unknowns": 610,
+          "relative_energy_error": 0.08930248936082717,
+          "relative_estimate": 0.28674884328550204
+        },
+        {
+          "triangles": 902,
+          "unknowns": 908,
+          "relative_energy_error": 0.07425040045990951,
+          "relative_estimate": 0.2381267450296685
+        },
+        {
+          "triangles": 1360,
+          "unknowns": 1364,
+          "relative_energy_error": 0.06134610521147831,
+          "relative_estimate": 0.19552718565537255
+        },
+        {
+          "triangles": 2018,
+          "unknowns": 2020,
+          "relative_energy_error": 0.0499164194040445,
+          "relative_estimate": 0.15880590516833748
+        },
+        {
+          "triangles": 3028,
+          "unknowns": 3036,
+          "relative_energy_error": 0.040878265222011934,
+          "relative_estimate": 0.13050439611479522
+        },
+        {
+          "triangles": 4624,
+          "unknowns": 4642,
+          "relative_energy_error": 0.033255777997397394,
+          "relative_estimate": 0.10577090478733
+        },
+        {
+          "triangles": 6870,
+          "unknowns": 6886,
+          "relative_energy_error": 0.027061675953829578,
+          "relative_estimate": 0.08546422377133706
+        },
+        {
+          "triangles": 10232,
+          "unknowns": 10252,
+          "relative_energy_error": 0.022249669744844054,
+          "relative_estimate": 0.07001992044651006
+        },
+        {
+          "triangles": 15188,
+          "unknowns": 15234,
+          "relative_energy_error": 0.01825658577683752,
+          "relative_estimate": 0.05758186111296548
+        },
+        {
+          "triangles": 21844,
+          "unknowns": 21878,
+          "relative_energy_error": 0.015156926005042471,
+          "relative_estimate": 0.047754621666797795
+        },
+        {
+          "triangles": 31612,
+          "unknowns": 31634,
+          "relative_energy_error": 0.012615162919796117,
+          "relative_estimate": 0.03962180428643192
+        },
+        {
+          "triangles": 45406,
+          "unknowns": 45472,
+          "relative_energy_error": 0.010514537915780836,
+          "relative_estimate": 0.03297342900408186
+        }
+      ],
+      "P2": [
+        {
+          "triangles": 24,
+          "unknowns": 80,
+          "relative_energy_error": 0.19894135444988106,
+          "relative_estimate": 1.1817470904680265
+        },
+        {
+          "triangles": 38,
+          "unknowns": 140,
+          "relative_energy_error": 0.15413786522720815,
+          "relative_estimate": 1.0057387222513936
+        },
+        {
+          "triangles": 58,
+          "unknowns": 224,
+          "relative_energy_error": 0.10868404745765763,
+          "relative_estimate": 0.7209726808621375
+        },
+        {
+          "triangles": 88,
+          "unknowns": 344,
+          "relative_energy_error": 0.08804458311105849,
+          "relative_estimate": 0.517248902733431
+        },
+        {
+          "triangles": 112,
+          "unknowns": 444,
+          "relative_energy_error": 0.06547901595230499,
+          "relative_estimate": 0.4015189771361755
+        },
+        {
+          "triangles": 132,
+          "unknowns": 528,
+          "relative_energy_error": 0.052085913040624675,
+          "relative_estimate": 0.3418845676791892
+        },
+        {
+          "triangles": 170,
+          "unknowns": 684,
+          "relative_energy_error": 0.03866441923081488,
+          "relative_estimate": 0.25908224555825354
+        },
+        {
+          "triangles": 240,
+          "unknowns": 968,
+          "relative_energy_error": 0.027024954316122306,
+          "relative_estimate": 0.18732561408553833
+        },
+        {
+          "triangles": 294,
+          "unknowns": 1184,
+          "relative_energy_error": 0.022250632332916895,
+          "relative_estimate": 0.15638605164310806
+        },
+        {
+          "triangles": 378,
+          "unknowns": 1524,
+          "relative_energy_error": 0.01763845560068698,
+          "relative_estimate": 0.129331143051702
+        },
+        {
+          "triangles": 476,
+          "unknowns": 1916,
+          "relative_energy_error": 0.013932299351421245,
+          "relative_estimate": 0.10342402958741576
+        },
+        {
+          "triangles": 622,
+          "unknowns": 2504,
+          "relative_energy_error": 0.010269394106267314,
+          "relative_estimate": 0.0779237185058582
+        },
+        {
+          "triangles": 816,
+          "unknowns": 3284,
+          "relative_energy_error": 0.007701508154445635,
+          "relative_estimate": 0.05833842519574253
+        },
+        {
+          "triangles": 1130,
+          "unknowns": 4552,
+          "relative_energy_error": 0.0056095258407199726,
+          "relative_estimate": 0.04413575052978388
+        },
+        {
+          "triangles": 1572,
+          "unknowns": 6316,
+          "relative_energy_error": 0.004179156401083702,
+          "relative_estimate": 0.03285577105700008
+        },
+        {
+          "triangles": 2116,
+          "unknowns": 8496,
+          "relative_energy_error": 0.003123021103109471,
+          "relative_estimate": 0.02427663102192821
+        },
+        {
+          "triangles": 2806,
+          "unknowns": 11272,
+          "relative_energy_error": 0.0023544379234221664,
+          "relative_estimate": 0.0182739683689271
+        },
+        {
+          "triangles": 3744,
+          "unknowns": 15024,
+          "relative_energy_error": 0.0017506949923514247,
+          "relative_estimate": 0.013849763075752936
+        },
+        {
+          "triangles": 5068,
+          "unknowns": 20356,
+          "relative_energy_error": 0.0012974292055188334,
+          "relative_estimate": 0.010331415947759019
+        },
+        {
+          "triangles": 7054,
+          "unknowns": 28328,
+          "relative_energy_error": 0.0009408028087696036,
+          "relative_estimate": 0.007554500141568087
+        },
+        {
+          "triangles": 9420,
+          "unknowns": 37776,
+          "relative_energy_error": 0.0007031993478263641,
+          "relative_estimate": 0.0056115736124679825
+        },
+        {
+          "triangles": 12802,
+          "unknowns": 51312,
+          "relative_energy_error": 0.0005121201117752745,
+          "relative_estimate": 0.004123923271186125
+        }
+      ]
+    },
+    "adaptive, 0.5": {
+      "P1": [
+        {
+          "triangles": 24,
+          "unknowns": 16,
+          "relative_energy_error": 0.38248104241759623,
+          "relative_estimate": 1.0124226609334908
+        },
+        {
+          "triangles": 52,
+          "unknowns": 46,
+          "relative_energy_error": 0.28424983937430975,
+          "relative_estimate": 0.7207923953656742
+        },
+        {
+          "triangles": 92,
+          "unknowns": 90,
+          "relative_energy_error": 0.2226197243674506,
+          "relative_estimate": 0.5939065583332055
+        },
+        {
+          "triangles": 190,
+          "unknowns": 186,
+          "relative_energy_error": 0.16419580782796273,
+          "relative_estimate": 0.4657934289260537
+        },
+        {
+          "triangles": 354,
+          "unknowns": 352,
+          "relative_energy_error": 0.12445759740991046,
+          "relative_estimate": 0.36404749346980547
+        },
+        {
+          "triangles": 630,
+          "unknowns": 628,
+          "relative_energy_error": 0.09512031877737716,
+          "relative_estimate": 0.2805069258935403
+        },
+        {
+          "triangles": 1132,
+          "unknowns": 1134,
+          "relative_energy_error": 0.07153825717028499,
+          "relative_estimate": 0.21196233603968528
+        },
+        {
+          "triangles": 2008,
+          "unknowns": 2008,
+          "relative_energy_error": 0.053651191143627146,
+          "relative_estimate": 0.16107604072569154
+        },
+        {
+          "triangles": 3628,
+          "unknowns": 3642,
+          "relative_energy_error": 0.03984552736123049,
+          "relative_estimate": 0.12030357031866544
+        },
+        {
+          "triangles": 6484,
+          "unknowns": 6494,
+          "relative_energy_error": 0.02954544638333091,
+          "relative_estimate": 0.08969804864115352
+        },
+        {
+          "triangles": 11914,
+          "unknowns": 11948,
+          "relative_energy_error": 0.021820119057170066,
+          "relative_estimate": 0.06656018415201517
+        },
+        {
+          "triangles": 21326,
+          "unknowns": 21352,
+          "relative_energy_error": 0.016196846626903474,
+          "relative_estimate": 0.0495854863022234
+        },
+        {
+          "triangles": 37726,
+          "unknowns": 37770,
+          "relative_energy_error": 0.012126131071532398,
+          "relative_estimate": 0.037168404451029514
+        },
+        {
+          "triangles": 66108,
+          "unknowns": 66206,
+          "relative_energy_error": 0.009121626746634678,
+          "relative_estimate": 0.02803711041421862
+        }
+      ],
+      "P2": [
+        {
+          "triangles": 24,
+          "unknowns": 80,
+          "relative_energy_error": 0.19894135444988106,
+          "relative_estimate": 1.1817470904680265
+        },
+        {
+          "triangles": 38,
+          "unknowns": 140,
+          "relative_energy_error": 0.15413786522720815,
+          "relative_estimate": 1.0057387222513936
+        },
+        {
+          "triangles": 58,
+          "unknowns": 224,
+          "relative_energy_error": 0.10868404745765763,
+          "relative_estimate": 0.7209726808621375
+        },
+        {
+          "triangles": 98,
+          "unknowns": 388,
+          "relative_energy_error": 0.0767356904808593,
+          "relative_estimate": 0.5104300693147101
+        },
+        {
+          "triangles": 126,
+          "unknowns": 504,
+          "relative_energy_error": 0.05800634947307961,
+          "relative_estimate": 0.3965935638616119
+        },
+        {
+          "triangles": 186,
+          "unknowns": 748,
+          "relative_energy_error": 0.03784575672340896,
+          "relative_estimate": 0.26425252073363115
+        },
+        {
+          "triangles": 222,
+          "unknowns": 896,
+          "relative_energy_error": 0.029261115479645782,
+          "relative_estimate": 0.21497366860722494
+        },
+        {
+          "triangles": 274,
+          "unknowns": 1104,
+          "relative_energy_error": 0.022959863845893727,
+          "relative_estimate": 0.17178174216494405
+        },
+        {
+          "triangles": 388,
+          "unknowns": 1560,
+          "relative_energy_error": 0.016946585502960406,
+          "relative_estimate": 0.1246902558324575
+        },
+        {
+          "triangles": 546,
+          "unknowns": 2196,
+          "relative_energy_error": 0.012055818744805482,
+          "relative_estimate": 0.08897779513711228
+        },
+        {
+          "triangles": 794,
+          "unknowns": 3196,
+          "relative_energy_error": 0.00856463795432189,
+          "relative_estimate": 0.06371133704681915
+        },
+        {
+          "triangles": 1182,
+          "unknowns": 4768,
+          "relative_energy_error": 0.00600224165796538,
+          "relative_estimate": 0.04488476080059304
+        },
+        {
+          "triangles": 1760,
+          "unknowns": 7092,
+          "relative_energy_error": 0.004213396849628509,
+          "relative_estimate": 0.03166488933918866
+        },
+        {
+          "triangles": 2570,
+          "unknowns": 10328,
+          "relative_energy_error": 0.0028881972723147583,
+          "relative_estimate": 0.02180949645360353
+        },
+        {
+          "triangles": 3738,
+          "unknowns": 15020,
+          "relative_energy_error": 0.0019864171957404983,
+          "relative_estimate": 0.015094911552689601
+        },
+        {
+          "triangles": 5630,
+          "unknowns": 22628,
+          "relative_energy_error": 0.0013644663493774384,
+          "relative_estimate": 0.010411301752047795
+        },
+        {
+          "triangles": 8238,
+          "unknowns": 33040,
+          "relative_energy_error": 0.0009492180996266803,
+          "relative_estimate": 0.007223809571481473
+        },
+        {
+          "triangles": 11778,
+          "unknowns": 47220,
+          "relative_energy_error": 0.0006490224856923908,
+          "relative_estimate": 0.004952754666602306
+        }
+      ]
+    },
+    "adaptive, 0.7": {
+      "P1": [
+        {
+          "triangles": 24,
+          "unknowns": 16,
+          "relative_energy_error": 0.38248104241759623,
+          "relative_estimate": 1.0124226609334908
+        },
+        {
+          "triangles": 60,
+          "unknowns": 54,
+          "relative_energy_error": 0.28117106130074276,
+          "relative_estimate": 0.7060908565238391
+        },
+        {
+          "triangles": 120,
+          "unknowns": 114,
+          "relative_energy_error": 0.20921060692856833,
+          "relative_estimate": 0.5441497176639317
+        },
+        {
+          "triangles": 270,
+          "unknowns": 266,
+          "relative_energy_error": 0.15138462712777637,
+          "relative_estimate": 0.4086208087710793
+        },
+        {
+          "triangles": 566,
+          "unknowns": 564,
+          "relative_energy_error": 0.1099438172809598,
+          "relative_estimate": 0.3003891334625157
+        },
+        {
+          "triangles": 1250,
+          "unknowns": 1246,
+          "relative_energy_error": 0.07722233721513895,
+          "relative_estimate": 0.21321929349029559
+        },
+        {
+          "triangles": 2548,
+          "unknowns": 2550,
+          "relative_energy_error": 0.054806092537508726,
+          "relative_estimate": 0.1526526208677638
+        },
+        {
+          "triangles": 5340,
+          "unknowns": 5342,
+          "relative_energy_error": 0.038817636857185533,
+          "relative_estimate": 0.10826464883735622
+        },
+        {
+          "triangles": 10668,
+          "unknowns": 10684,
+          "relative_energy_error": 0.02750201432005037,
+          "relative_estimate": 0.07721814909904727
+        },
+        {
+          "triangles": 21362,
+          "unknowns": 21374,
+          "relative_energy_error": 0.0194376929967725,
+          "relative_estimate": 0.054773236706744804
+        },
+        {
+          "triangles": 41878,
+          "unknowns": 41920,
+          "relative_energy_error": 0.01375134307933701,
+          "relative_estimate": 0.03889649557896982
+        }
+      ],
+      "P2": [
+        {
+          "triangles": 24,
+          "unknowns": 80,
+          "relative_energy_error": 0.19894135444988106,
+          "relative_estimate": 1.1817470904680265
+        },
+        {
+          "triangles": 52,
+          "unknowns": 196,
+          "relative_energy_error": 0.13842280041895294,
+          "relative_estimate": 0.8507105848141605
+        },
+        {
+          "triangles": 80,
+          "unknowns": 312,
+          "relative_energy_error": 0.09766688650013373,
+          "relative_estimate": 0.607804881102994
+        },
+        {
+          "triangles": 108,
+          "unknowns": 428,
+          "relative_energy_error": 0.07118982802811245,
+          "relative_estimate": 0.455470039589522
+        },
+        {
+          "triangles": 178,
+          "unknowns": 712,
+          "relative_energy_error": 0.046976048019956834,
+          "relative_estimate": 0.3013044641246968
+        },
+        {
+          "triangles": 214,
+          "unknowns": 860,
+          "relative_energy_error": 0.03468121788106218,
+          "relative_estimate": 0.2328493773564229
+        },
+        {
+          "triangles": 320,
+          "unknowns": 1276,
+          "relative_energy_error": 0.024558664913021663,
+          "relative_estimate": 0.16394748355231017
+        },
+        {
+          "triangles": 510,
+          "unknowns": 2048,
+          "relative_energy_error": 0.016916120732395856,
+          "relative_estimate": 0.1129418450107096
+        },
+        {
+          "triangles": 774,
+          "unknowns": 3108,
+          "relative_energy_error": 0.01181435982553624,
+          "relative_estimate": 0.0789910462658511
+        },
+        {
+          "triangles": 1180,
+          "unknowns": 4752,
+          "relative_energy_error": 0.008111097052195723,
+          "relative_estimate": 0.05485792652761432
+        },
+        {
+          "triangles": 1850,
+          "unknowns": 7432,
+          "relative_energy_error": 0.0055485162400634915,
+          "relative_estimate": 0.03748827751240459
+        },
+        {
+          "triangles": 2756,
+          "unknowns": 11064,
+          "relative_energy_error": 0.003798970194206075,
+          "relative_estimate": 0.025673592212098837
+        },
+        {
+          "triangles": 3962,
+          "unknowns": 15892,
+          "relative_energy_error": 0.002629924224544766,
+          "relative_estimate": 0.017942360565163133
+        },
+        {
+          "triangles": 5968,
+          "unknowns": 23956,
+          "relative_energy_error": 0.0017994539702416322,
+          "relative_estimate": 0.012266369595850594
+        },
+        {
+          "triangles": 8804,
+          "unknowns": 35308,
+          "relative_energy_error": 0.0012327087763202734,
+          "relative_estimate": 0.008412186363261824
+        },
+        {
+          "triangles": 12606,
+          "unknowns": 50528,
+          "relative_energy_error": 0.0008511635898447702,
+          "relative_estimate": 0.005822582040692188
+        }
+      ]
+    }
+  }
+}

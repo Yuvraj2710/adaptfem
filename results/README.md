@@ -10,3 +10,4 @@ Every data file in this directory is written by a script in `validation/`, never
 - `cantilever.json`: deflections and errors of a cantilever beam, written by `validation/cantilever.py`
 - `incompressible.json`: true and estimated errors of the displacement, and errors of the stress, for values of Poisson's ratio up to 0.49999, written by `validation/incompressible.py`
 - `plate_with_hole.json`: true and estimated errors of a plate with a circular hole and the stresses at its edge, written by `validation/plate_with_hole.py`
+- `elastic_corner.json`: true and estimated errors of P1 and P2 for elasticity on uniform and adaptive meshes of the L-shaped domain, written by `validation/elastic_corner.py`
