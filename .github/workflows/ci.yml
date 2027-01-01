@@ -33,3 +33,15 @@ jobs:
       # Not an editable install, so that a file missing from the package is noticed.
       - run: python -m pip install ".[test]"
       - run: python -m pytest
+
+  validation:
+    name: Validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.15"
+      - run: python -m pip install ".[test,validation]"
+      - run: python -m pytest validation

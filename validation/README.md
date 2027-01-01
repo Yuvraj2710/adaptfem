@@ -1,3 +1,10 @@
 # Validation
 
-Scripts in this directory compare adaptfem with exact solutions and with other codes, and write their output to `results/`. They may use the packages of the `validation` extra, which the core never imports.
+This directory compares adaptfem with exact solutions and with other codes. Scripts write their output to `results/`. They may use the packages of the `validation` extra, which the core never imports.
+
+```sh
+python -m pip install -e ".[test,validation]"
+python -m pytest validation
+```
+
+- `test_scikit_fem.py`: matrices and load vectors against scikit-fem on the same mesh
