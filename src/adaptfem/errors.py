@@ -2,11 +2,13 @@
 
 If the gradient of the exact solution is unbounded at a vertex of the mesh, this vertex has to be
 given as singular_point. Otherwise the error near it is underestimated.
+
+With a temperature, the material and the stress are those of thermoelasticity.
 """
 
 import numpy as np
 
-from adaptfem.elasticity import stress
+from adaptfem import elasticity, thermoelasticity
 from adaptfem.lagrange import basis
 from adaptfem.quadrature import corner_rule, triangle_rule
 
@@ -36,35 +38,43 @@ def h1_seminorm_error(space, u, exact_gradient, singular_point=None):
     return np.sqrt(total)
 
 
-def energy_error(space, u, material, exact_stress, singular_point=None):
+def energy_error(space, u, material, exact_stress, singular_point=None, temperature=None):
     """The energy norm of the error of a displacement.
 
     Its square is the integral of stress : strain for the error. exact_stress(x, y) returns the
-    components xx, yy and xy.
+    components xx, yy and xy. With a temperature, the stress is the thermal stress, and the strain
+    is the one that its error would cause at a constant temperature.
     """
-    lam, mu = material
+    lam, mu = material[:2]
 
     def energy(xx, yy, xy):
         # The strain of a stress s is (s - lambda / (2 lambda + 2 mu) trace(s) I) / (2 mu).
         part_of_trace = lam / (2 * lam + 2 * mu) * (xx + yy) ** 2
         return (xx**2 + yy**2 + 2 * xy**2 - part_of_trace) / (2 * mu)
 
-    return norm_of_stress_error(energy, space, u, material, exact_stress, singular_point)
+    return norm_of_stress_error(
+        energy, space, u, material, exact_stress, singular_point, temperature
+    )
 
 
-def stress_error(space, u, material, exact_stress, singular_point=None):
+def stress_error(space, u, material, exact_stress, singular_point=None, temperature=None):
     """The L2 norm of the error of the stress. exact_stress is the same as in energy_error."""
 
     def squares(xx, yy, xy):
         return xx**2 + yy**2 + 2 * xy**2
 
-    return norm_of_stress_error(squares, space, u, material, exact_stress, singular_point)
+    return norm_of_stress_error(
+        squares, space, u, material, exact_stress, singular_point, temperature
+    )
 
 
-def norm_of_stress_error(squares, space, u, material, exact_stress, singular_point):
+def norm_of_stress_error(squares, space, u, material, exact_stress, singular_point, temperature):
     total = 0.0
     for triangles, points, weights in error_rules(space, singular_point):
-        computed = stress(space, u, material, points, triangles)
+        if temperature is None:
+            computed = elasticity.stress(space, u, material, points, triangles)
+        else:
+            computed = thermoelasticity.stress(space, u, material, temperature, points, triangles)
         exact = exact_stress(*np.moveaxis(space.mesh.map(points, triangles), 2, 0))
         errors = (computed[:, :, *at] - s for at, s in zip(COMPONENTS, exact, strict=True))
         total += np.sum(2 * space.mesh.areas[triangles] * (squares(*errors) @ weights))
