@@ -3,6 +3,7 @@ import pytest
 
 from adaptfem.lagrange import Space
 from adaptfem.mesh import unit_square
+from adaptfem.quadrature import triangle_rule
 from adaptfem.thermoelasticity import plane_strain, plane_stress, solve, stress
 
 YOUNG, POISSON, EXPANSION = 200.0, 0.3, 0.1
@@ -35,8 +36,9 @@ def test_stress_satisfies_the_law_of_hooke_in_three_dimensions(case):
 def test_patch(degree, case):
     """On any mesh, a displacement at a temperature is reproduced if the space contains both.
 
-    Along x the displacement is given on the left side and along y at the bottom. Elsewhere the
-    traction is given.
+    The stress is then the best approximation of the exact one by polynomials with the degree of the
+    strain. Along x the displacement is given on the left side and along y at the bottom. Elsewhere
+    the traction is given.
     """
     q, (lam, mu, beta) = degree - 1, MATERIALS[case]  # q switches the quadratic terms on
 
@@ -66,12 +68,17 @@ def test_patch(degree, case):
     heat = temperature(*space.nodes.T)
     u = solve(space, MATERIALS[case], heat, force, exact, traction, edges)
     assert np.allclose(u, np.column_stack(exact(*space.nodes.T)), rtol=0, atol=1e-12)
-    xx, yy, xy = exact_stress(*np.moveaxis(MESH.map(POINTS), 2, 0))
-    expected = np.moveaxis([[xx, xy], [xy, yy]], (0, 1), (2, 3))
-    computed = stress(space, u, MATERIALS[case], heat, POINTS)
-    assert np.allclose(computed, expected, rtol=0, atol=1e-10)
-    some = stress(space, u, MATERIALS[case], heat, POINTS, slice(3, 5))
-    assert np.allclose(some, expected[3:5], rtol=0, atol=1e-10)
+
+    points, weights = triangle_rule(2 * degree)
+    lower = np.column_stack([np.ones(len(points)), points])[:, : 1 + 2 * q]
+    computed = stress(space, u, MATERIALS[case], heat, points)
+    fit = np.einsum("pq,tqij->tpij", lower @ np.linalg.pinv(lower), computed)
+    assert np.allclose(computed, fit, rtol=0, atol=1e-10)
+    xx, yy, xy = exact_stress(*np.moveaxis(MESH.map(points), 2, 0))
+    errors = computed - np.moveaxis([[xx, xy], [xy, yy]], (0, 1), (2, 3))
+    assert np.allclose(np.einsum("tqij,ql,q->tlij", errors, lower, weights), 0, atol=1e-10)
+    some = stress(space, u, MATERIALS[case], heat, points, slice(3, 5))
+    assert np.allclose(some, computed[3:5], rtol=0, atol=1e-10)
 
 
 @pytest.mark.parametrize(

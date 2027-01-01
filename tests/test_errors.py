@@ -41,14 +41,17 @@ def test_energy_and_stress_of_a_known_difference(k):
 
 @pytest.mark.parametrize("k", [1, 2])
 def test_a_wrong_temperature_counts_as_an_error_of_the_stress(k):
-    """The displacement is exact, and the exact temperature differs by x y from the given one."""
+    """The displacement is exact, and the exact temperature differs by x y from the given one.
+
+    The given temperature has the degree of the strain, so the stress uses all of it.
+    """
     space = Space(unit_square(3, jitter=0.25, seed=1), k)
     lam, mu, beta = material = 5.0, 2.0, 3.0
     x, y = space.nodes.T
-    u, temperature = np.column_stack([2 * x, y]), x**k
+    u, temperature = np.column_stack([2 * x, y]), x ** (k - 1)
 
     def exact_stress(x, y):
-        normal = 3 * lam - beta * (x**k + x * y)
+        normal = 3 * lam - beta * (x ** (k - 1) + x * y)
         return normal + 4 * mu, normal + 2 * mu, 0
 
     # The error is the pressure beta x y in both directions. It compresses the body by the strain
