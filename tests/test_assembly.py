@@ -1,6 +1,7 @@
+import numpy as np
 import pytest
 
-from adaptfem.assembly import boundary_load, load, mass, stiffness
+from adaptfem.assembly import boundary_load, load, mass, pressure_load, stiffness
 from adaptfem.lagrange import Space
 from adaptfem.mesh import unit_square
 
@@ -40,6 +41,16 @@ def test_load_gives_the_integral_of_source_and_polynomial(space):
 
 def test_load_accepts_a_constant_source(space):
     assert load(space, lambda x, y: 3.0).sum() == pytest.approx(3, rel=1e-12)
+
+
+def test_pressure_load_gives_the_integral_of_pressure_and_divergence(space):
+    pressure = polynomial(space, lambda x, y: 1 + x, lambda x, y: x * y)
+    u_x = polynomial(space, lambda x, y: 2 * x + y, lambda x, y: x**2 + y**2)
+    u_y = polynomial(space, lambda x, y: x - 5 * y, lambda x, y: 3 * x * y)
+    # The divergence is -3 for the linear displacement and 5x for the quadratic one.
+    vector = pressure_load(space, pressure)
+    expected = -9 / 2 if space.degree == 1 else 5 / 6
+    assert np.sum(vector * np.column_stack([u_x, u_y])) == pytest.approx(expected, rel=1e-12)
 
 
 def test_boundary_load_gives_the_integral_along_a_side(space):
