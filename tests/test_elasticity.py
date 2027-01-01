@@ -9,6 +9,7 @@ from adaptfem.elasticity import (
     stiffness,
     stress,
 )
+from adaptfem.estimator import estimate_elastic
 from adaptfem.lagrange import Space
 from adaptfem.mesh import unit_square
 
@@ -74,7 +75,10 @@ SIDES = {
 @pytest.mark.parametrize("case", MATERIALS)
 @pytest.mark.parametrize("degree", [1, 2])
 def test_patch(degree, case, sides):
-    """On any mesh, P1 has to reproduce a linear and P2 a quadratic displacement."""
+    """On any mesh, P1 has to reproduce a linear and P2 a quadratic displacement.
+
+    The estimated error of these solutions is then zero.
+    """
     q, (lam, mu) = degree - 1, MATERIALS[case]  # q switches the quadratic terms on
 
     def exact(x, y):
@@ -101,6 +105,8 @@ def test_patch(degree, case, sides):
     space = Space(MESH, degree)
     u = solve(space, (lam, mu), force, exact, traction, edges)
     assert np.allclose(u, np.column_stack(exact(*space.nodes.T)), rtol=0, atol=1e-12)
+    indicators = estimate_elastic(space, u, (lam, mu), force, exact, traction, edges)
+    assert np.allclose(indicators, 0, atol=1e-20)
 
 
 @pytest.mark.parametrize(

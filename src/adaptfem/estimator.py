@@ -1,9 +1,9 @@
-"""The residual a posteriori error estimator for the Poisson equation.
+"""Residual a posteriori error estimators for the Poisson equation and for linear elasticity.
 
 Source: R. Verfürth, Adaptive Finite Element Methods, lecture notes, Ruhr-Universität Bochum,
-winter term 2018/19, section II.1.9 for degree 1 and II.3.1.3 for higher degrees. The notes replace
-the source and the flux by their mean values on each triangle and edge, and add the difference to
-the bound. Here both are integrated as given.
+winter term 2018/19, section II.1.9 for degree 1, II.3.1.3 for higher degrees and II.3.3.3 for
+elasticity. The notes replace the source and the flux by their mean values on each triangle and
+edge, and add the difference to the bound. Here both are integrated as given.
 
 The boundary values are zero in the notes. Source of the term for other values: M. Feischl, M. Page
 and D. Praetorius, Convergence and Quasi-Optimality of Adaptive FEM with Inhomogeneous Dirichlet
@@ -12,6 +12,7 @@ Data, arXiv:1306.5100, equation (31) and proposition 2, for degree 1.
 
 import numpy as np
 
+from adaptfem.elasticity import component, stress
 from adaptfem.lagrange import edge_basis
 from adaptfem.mesh import EDGE_VERTICES
 from adaptfem.quadrature import interval_rule, triangle_rule
@@ -29,6 +30,30 @@ def estimate(space, u, source, boundary_value, flux=None, flux_edges=()):
     fixed_edges = space.mesh.boundary_edges_except(flux_edges)
     residuals = residual_terms(space, space.gradient(u, VERTICES), source, flux, flux_edges)
     return residuals + boundary_value_terms(space, u, boundary_value, fixed_edges)
+
+
+def estimate_elastic(
+    space, u, material, force, displacement, traction=None, traction_edges=((), ())
+):
+    """The same for the energy norm of the error in elasticity.
+
+    The arguments are those of elasticity.solve. The unknown constant depends on the angles of the
+    triangles and on the domain, but not on the material.
+    """
+    lam, mu = material
+    stresses = stress(space, u, material, VERTICES)
+    indicators = np.zeros(len(space.mesh.triangles))
+    for c in (0, 1):
+        # Each row of the stress has its own equation and its own conditions on the boundary.
+        row, edges = stresses[:, :, c], traction_edges[c]
+        residuals = residual_terms(space, row, component(force, c), component(traction, c), edges)
+        fixed_edges = space.mesh.boundary_edges_except(edges)
+        gaps = boundary_value_terms(space, u[:, c], component(displacement, c), fixed_edges)
+        # The energy of a strain e is at least 2 mu e : e, which turns the bound by the residuals
+        # into one for the energy norm. It is at most 2 (lam + mu) e : e, and this is used for the
+        # error that starts from the boundary values.
+        indicators += residuals / (2 * mu) + 2 * (lam + mu) * gaps
+    return indicators
 
 
 def residual_terms(space, field, source, flux=None, flux_edges=()):

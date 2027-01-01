@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from adaptfem.estimator import estimate
+from adaptfem.estimator import estimate, estimate_elastic
 from adaptfem.lagrange import Space
 from adaptfem.mesh import Mesh, unit_square
 from adaptfem.quadrature import interval_rule, triangle_rule
@@ -93,3 +93,42 @@ def test_indicators_against_a_slow_sum(degree):
     assert estimate(space, u, source, boundary_value, flux, top) == pytest.approx(
         expected, rel=1e-10
     )
+
+
+@pytest.mark.parametrize("degree", [1, 2])
+def test_elastic_indicators_against_a_slow_sum(degree):
+    """Here each direction has its own side with a given traction."""
+    space = Space(unit_square(3, jitter=0.25, seed=1), degree)
+    u = np.random.default_rng(0).uniform(-1, 1, space.nodes.shape)
+    sides = [
+        space.mesh.boundary_edges_where(lambda x, y: y == 1),
+        space.mesh.boundary_edges_where(lambda x, y: x == 1),
+    ]
+    lam, mu = 5.0, 2.0
+
+    def force(x, y):
+        return 30 * x * y, x - 20 * y
+
+    def traction(x, y):
+        return 4 * x - y, 7 * x * y
+
+    def displacement(x, y):
+        return x**3, x * y**2
+
+    gradients = (lambda x, y: (3 * x**2, 0 * y)), (lambda x, y: (y**2, 2 * x * y))
+    slopes = np.array([slopes_of(space, u[:, c]) for c in (0, 1)])
+    stresses = mu * (slopes + slopes.swapaxes(0, 1))
+    stresses[[0, 1], [0, 1]] += lam * (slopes[0, 0] + slopes[1, 1])
+    expected = 0
+    for c, edges in enumerate(sides):
+        residuals = slow_residual_terms(
+            space.mesh,
+            stresses[c],
+            lambda x, y, c=c: force(x, y)[c],
+            lambda x, y, c=c: traction(x, y)[c],
+            edges,
+        )
+        gaps = slow_boundary_terms(space.mesh, slopes[c], gradients[c], edges)
+        expected = expected + residuals / (2 * mu) + 2 * (lam + mu) * gaps
+    indicators = estimate_elastic(space, u, (lam, mu), force, displacement, traction, sides)
+    assert indicators == pytest.approx(expected, rel=1e-10)
