@@ -1,5 +1,7 @@
 # Results
 
-Every data file in this directory is written by a script in `validation/`, never by hand. Each one records the seed, the library versions and the hardware it was produced with.
+Every data file in this directory is written by a script in `validation/`, never by hand. Each one records the seed, the library versions and the hardware it was produced with. The seed is null where nothing is random.
 
 - `poisson_convergence.json`: true and estimated errors of P1 and P2 for a smooth solution of the Poisson equation, written by `validation/poisson_convergence.py`
+- `corner_singularity.json`: true and estimated errors of P1 and P2 on uniform and adaptive meshes of the L-shaped domain, written by `validation/corner_singularity.py`
+- `corner_meshes.json`: two of the adapted meshes, written by the same script

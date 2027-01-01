@@ -1,6 +1,7 @@
 import numpy as np
 import pytest
-from corner_singularity import CORNER, gradient, solution
+import records
+from corner_singularity import CORNER, RATES, gradient, meshes, rate, solution, study
 
 from adaptfem.assembly import boundary_load, stiffness
 from adaptfem.errors import h1_seminorm_error
@@ -69,3 +70,36 @@ def test_integrated_error_against_boundary_integrals(steps, degree):
     mixed = boundary_load(space, flux, outside) @ u
     expected = np.sqrt(energy - 2 * mixed + u @ (stiffness(space) @ u))
     assert h1_seminorm_error(space, u, gradient, CORNER) == pytest.approx(expected, rel=1e-5)
+
+
+@pytest.fixture(scope="module")
+def results():
+    return study()
+
+
+@pytest.mark.parametrize("refinement", RATES)
+@pytest.mark.parametrize("element", ["P1", "P2"])
+def test_rate(results, refinement, element):
+    expected = RATES[refinement][element]
+    assert rate(results[refinement][element]) == pytest.approx(expected, abs=0.02)
+
+
+@pytest.mark.parametrize("refinement", RATES)
+@pytest.mark.parametrize("element", ["P1", "P2"])
+def test_effectivity_index_stays_bounded(results, refinement, element):
+    """The index stays within a factor of 1.6, while the error falls by a factor of 10 or more."""
+    index = [row["estimate"] / row["h1_error"] for row in results[refinement][element]]
+    assert max(index) < 1.6 * min(index)
+
+
+def test_stored_results_are_reproduced(results):
+    stored = records.read("corner_singularity")["data"]
+    for refinement, elements in results.items():
+        for element, rows in elements.items():
+            for new, old in zip(rows, stored[refinement][element], strict=True):
+                # Round-off differs between platforms, but changes the errors by less than this.
+                assert new == pytest.approx(old, rel=1e-6)
+
+
+def test_stored_meshes_are_reproduced():
+    assert records.read("corner_meshes")["data"] == meshes()
