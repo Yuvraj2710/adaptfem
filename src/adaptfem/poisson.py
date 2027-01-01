@@ -28,9 +28,5 @@ def solve(space, source, boundary_value, flux=None, flux_edges=()):
     free = np.setdiff1d(np.arange(len(space.nodes)), fixed)
     u = np.zeros(len(space.nodes))
     u[fixed] = boundary_value(*space.nodes[fixed].T)
-    # The default ordering ignores that the matrix is symmetric and took about three times as long
-    # on large P2 meshes.
-    u[free] = spsolve(
-        matrix[free][:, free], (right_side - matrix @ u)[free], permc_spec="MMD_AT_PLUS_A"
-    )
+    u[free] = spsolve(matrix[free][:, free], (right_side - matrix @ u)[free])
     return u
