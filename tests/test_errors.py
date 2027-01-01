@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from adaptfem.errors import h1_seminorm_error, l2_error
+from adaptfem.errors import energy_error, h1_seminorm_error, l2_error
 from adaptfem.lagrange import Space
 from adaptfem.mesh import Mesh, unit_square
 from adaptfem.quadrature import interval_rule
@@ -17,6 +17,23 @@ def test_errors_of_a_known_difference(k):
     h1 = h1_seminorm_error(space, u, lambda x, y: (k * x ** (k - 1) + y, 2 + x))
     assert l2 == pytest.approx(1 / 3, rel=1e-12)
     assert h1 == pytest.approx((2 / 3) ** 0.5, rel=1e-12)
+
+
+@pytest.mark.parametrize("k", [1, 2])
+def test_energy_of_a_known_difference(k):
+    """The exact displacement differs from u by (x y, 0), whose strain is ((y, x/2), (x/2, 0))."""
+    space, lam, mu = Space(unit_square(3, jitter=0.25, seed=1), k), 5.0, 2.0
+    x, y = space.nodes.T
+    u = np.column_stack([x**k, 2 * y])
+
+    def exact_stress(x, y):
+        slope = k * x ** (k - 1) + y
+        dilation = lam * (slope + 2)
+        return dilation + 2 * mu * slope, dilation + 4 * mu, mu * x
+
+    # The squares of y, and of the strain with y^2 + x^2 / 2, integrate to 1/3 and 1/2.
+    expected = (lam / 3 + 2 * mu / 2) ** 0.5
+    assert energy_error(space, u, (lam, mu), exact_stress) == pytest.approx(expected, rel=1e-12)
 
 
 @pytest.mark.parametrize("vertex", [0, 1, 2])

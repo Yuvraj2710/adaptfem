@@ -6,8 +6,12 @@ given as singular_point. Otherwise the error near it is underestimated.
 
 import numpy as np
 
+from adaptfem.elasticity import stress
 from adaptfem.lagrange import basis
 from adaptfem.quadrature import corner_rule, triangle_rule
+
+# Where the components xx, yy and xy stand in a matrix.
+COMPONENTS = (0, 0), (1, 1), (0, 1)
 
 
 def l2_error(space, u, exact, singular_point=None):
@@ -29,6 +33,24 @@ def h1_seminorm_error(space, u, exact_gradient, singular_point=None):
         exact_x, exact_y = exact_gradient(*np.moveaxis(space.mesh.map(points, triangles), 2, 0))
         squares = (u_x - exact_x) ** 2 + (u_y - exact_y) ** 2
         total += np.sum(2 * space.mesh.areas[triangles] * (squares @ weights))
+    return np.sqrt(total)
+
+
+def energy_error(space, u, material, exact_stress, singular_point=None):
+    """The energy norm of the error of a displacement.
+
+    Its square is the integral of stress : strain for the error. exact_stress(x, y) returns the
+    components xx, yy and xy.
+    """
+    lam, mu = material
+    total = 0.0
+    for triangles, points, weights in error_rules(space, singular_point):
+        computed = stress(space, u, material, points, triangles)
+        exact = exact_stress(*np.moveaxis(space.mesh.map(points, triangles), 2, 0))
+        xx, yy, xy = (computed[:, :, *at] - s for at, s in zip(COMPONENTS, exact, strict=True))
+        # The strain of a stress s is (s - lambda / (2 lambda + 2 mu) trace(s) I) / (2 mu).
+        squares = xx**2 + yy**2 + 2 * xy**2 - lam / (2 * lam + 2 * mu) * (xx + yy) ** 2
+        total += np.sum(2 * space.mesh.areas[triangles] * (squares @ weights)) / (2 * mu)
     return np.sqrt(total)
 
 
