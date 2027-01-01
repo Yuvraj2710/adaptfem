@@ -49,18 +49,21 @@ def stiffness(space, material):
     return add_up(local.transpose(0, 3, 1, 4, 2).reshape(-1, n, n), unknowns.reshape(-1, n))
 
 
-def solve(space, material, force, displacement, traction=None, traction_edges=((), ())):
+def solve(
+    space, material, force, displacement, traction=None, traction_edges=((), ()), extra_load=0.0
+):
     """Nodal displacements of the solution of -div(stress(u)) = force.
 
     Each direction has its own conditions on the boundary. On the edges listed in traction_edges[c],
     the component c of the traction, which is the stress times the outward normal, equals that of
     traction(x, y). On all other boundary edges, the component c of u equals that of
     displacement(x, y). The functions force, displacement and traction return two components.
+    An extra_load (n_nodes, 2) is added to the load vector of force and traction.
     """
-    fixed, values, right_side = [], [], np.zeros((len(space.nodes), 2))
+    fixed, values, right_side = [], [], np.zeros((len(space.nodes), 2)) + extra_load
     for c in (0, 1):
         edges = np.unique(np.asarray(traction_edges[c], dtype=int))
-        right_side[:, c] = load(space, component(force, c))
+        right_side[:, c] += load(space, component(force, c))
         if len(edges) > 0:
             right_side[:, c] += boundary_load(space, component(traction, c), edges)
         nodes = np.unique(space.edge_nodes[space.mesh.boundary_edges_except(edges)])
