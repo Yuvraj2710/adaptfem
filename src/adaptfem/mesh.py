@@ -49,6 +49,15 @@ class Mesh:
         self.boundary_edges = np.flatnonzero(count == 1)
 
 
+def refine_uniformly(mesh):
+    """Split every triangle into four similar ones by joining the midpoints of its edges."""
+    points = np.vstack([mesh.points, mesh.points[mesh.edges].mean(axis=1)])
+    a, b, c = mesh.triangles.T
+    d, e, f = len(mesh.points) + mesh.triangle_edges.T
+    children = (a, f, e), (b, d, f), (c, e, d), (d, e, f)
+    return Mesh(points, np.vstack([np.column_stack(child) for child in children]))
+
+
 def unit_square(n, jitter=0.0, seed=0):
     """A mesh of n by n squares, each cut into two triangles.
 
