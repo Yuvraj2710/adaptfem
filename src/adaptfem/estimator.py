@@ -23,7 +23,7 @@ def estimate(space, u, source, boundary_value, flux=None, flux_edges=()):
     The square root of their sum bounds the H1 seminorm of the error up to an unknown constant that
     depends on the angles of the triangles.
     """
-    fixed_edges = np.setdiff1d(space.mesh.boundary_edges, flux_edges)
+    fixed_edges = space.mesh.boundary_edges_except(flux_edges)
     return residual_terms(space, u, source, flux, flux_edges) + boundary_value_terms(
         space, u, boundary_value, fixed_edges
     )

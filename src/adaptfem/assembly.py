@@ -2,6 +2,7 @@
 
 import numpy as np
 from scipy import sparse
+from scipy.sparse.linalg import spsolve
 
 from adaptfem.lagrange import basis, edge_basis
 from adaptfem.quadrature import interval_rule, triangle_rule
@@ -62,3 +63,12 @@ def add_up(local, unknowns):
     rows = np.broadcast_to(unknowns[:, :, None], local.shape)
     columns = np.broadcast_to(unknowns[:, None, :], local.shape)
     return sparse.coo_array((local.ravel(), (rows.ravel(), columns.ravel()))).tocsr()
+
+
+def solve_system(matrix, right_side, fixed, values):
+    """The solution of matrix @ u = right_side whose unknowns number fixed have the given values."""
+    free = np.setdiff1d(np.arange(len(right_side)), fixed)
+    u = np.zeros(len(right_side))
+    u[fixed] = values
+    u[free] = spsolve(matrix[free][:, free], (right_side - matrix @ u)[free])
+    return u

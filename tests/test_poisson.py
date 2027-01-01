@@ -59,5 +59,5 @@ def test_pure_neumann_problem_is_rejected():
 
 def test_flux_on_an_interior_edge_is_rejected():
     interior = np.setdiff1d(np.arange(len(MESH.edges)), MESH.boundary_edges)
-    with pytest.raises(ValueError, match="not on the boundary"):
+    with pytest.raises(ValueError, match="is not on the boundary"):
         solve(Space(MESH, 1), lambda x, y: 0, lambda x, y: 0 * x, lambda x, y: 0, interior[:1])

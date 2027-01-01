@@ -65,6 +65,12 @@ class Mesh:
         x, y = self.points[self.edges[self.boundary_edges]].mean(axis=1).T
         return self.boundary_edges[condition(x, y)]
 
+    def boundary_edges_except(self, edges):
+        """Numbers of the boundary edges that are not among the given ones."""
+        if not np.all(np.isin(edges, self.boundary_edges)):
+            raise ValueError("an edge with a flux or traction is not on the boundary")
+        return np.setdiff1d(self.boundary_edges, edges)
+
 
 def refine_uniformly(mesh):
     """Split every triangle into four similar ones by joining the midpoints of its edges.
