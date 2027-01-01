@@ -3,7 +3,7 @@ from collections import defaultdict
 import numpy as np
 import pytest
 
-from adaptfem.mesh import Mesh, bisect, refine_uniformly, unit_square
+from adaptfem.mesh import Mesh, bisect, l_shape, refine_uniformly, unit_square
 
 
 def bisect_at_random(mesh, rounds):
@@ -119,6 +119,18 @@ def test_right_angled_triangles_stay_similar():
 def test_perturbed_mesh_depends_only_on_the_seed():
     assert np.array_equal(unit_square(4, 0.25, 7).points, unit_square(4, 0.25, 7).points)
     assert not np.array_equal(unit_square(4, 0.25, 7).points, unit_square(4, 0.25, 8).points)
+
+
+# In floating point 49 * (1 / 49) is not 1, so a side at the corner could miss the axis.
+@pytest.mark.parametrize("n", [1, 3, 49])
+def test_l_shape(n):
+    mesh = l_shape(n)
+    assert mesh.areas.sum() == pytest.approx(3, rel=1e-12)
+    x, y = mesh.points[mesh.edges[mesh.boundary_edges]].mean(axis=1).T
+    at_corner = ((x > 0) & (y == 0)) | ((x == 0) & (y < 0))
+    outside = np.maximum(abs(x), abs(y)) == 1
+    assert np.array_equal(at_corner, ~outside)
+    assert at_corner.sum() == 2 * n and outside.sum() == 6 * n
 
 
 @pytest.mark.parametrize(
