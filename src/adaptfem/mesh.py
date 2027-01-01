@@ -1,0 +1,49 @@
+"""Conforming triangle meshes with edge adjacency."""
+
+import numpy as np
+
+# The vertices of the three local edges. Edge i lies opposite vertex i.
+EDGE_VERTICES = np.array([[1, 2], [2, 0], [0, 1]])
+
+
+class Mesh:
+    """A conforming mesh of triangles whose vertices are listed counterclockwise.
+
+    points          (n_points, 2) coordinates
+    triangles       (n_triangles, 3) point numbers
+    jacobians       (n_triangles, 2, 2) derivative of the map from the reference triangle
+    areas           (n_triangles,)
+    edges           (n_edges, 2) point numbers, the smaller one first
+    triangle_edges  (n_triangles, 3) edge numbers, edge i opposite vertex i
+    edge_triangles  (n_edges, 2) the triangles that share the edge, -1 where there is no second one
+    boundary_edges  numbers of the edges that belong to only one triangle
+    """
+
+    def __init__(self, points, triangles):
+        self.points = np.asarray(points, dtype=float)
+        # On large meshes the edge keys below do not fit in 32 bits.
+        self.triangles = np.asarray(triangles, dtype=np.int64)
+        if not np.array_equal(np.unique(self.triangles), np.arange(len(self.points))):
+            raise ValueError("the triangles have to use every point, and only points that exist")
+
+        a, b, c = np.moveaxis(self.points[self.triangles], 1, 0)
+        self.jacobians = np.stack([b - a, c - a], axis=2)
+        self.areas = np.linalg.det(self.jacobians) / 2
+        if not np.all(self.areas > 0):
+            raise ValueError("every triangle needs counterclockwise vertices and a positive area")
+
+        # Each edge becomes one integer, because sorting integers is much faster than sorting pairs.
+        pairs = np.sort(self.triangles[:, EDGE_VERTICES], axis=2)
+        keys = pairs[:, :, 0] * len(self.points) + pairs[:, :, 1]
+        keys, numbers, count = np.unique(keys, return_inverse=True, return_counts=True)
+        if count.max() > 2:
+            raise ValueError("an edge belongs to more than two triangles")
+        self.edges = np.column_stack(np.divmod(keys, len(self.points)))
+        self.triangle_edges = numbers.reshape(-1, 3)
+
+        # After sorting by edge, the triangles of each edge stand next to each other.
+        owners = np.argsort(self.triangle_edges, axis=None, kind="stable") // 3
+        last = np.cumsum(count) - 1
+        self.edge_triangles = np.column_stack([owners[last - count + 1], owners[last]])
+        self.edge_triangles[count == 1, 1] = -1
+        self.boundary_edges = np.flatnonzero(count == 1)

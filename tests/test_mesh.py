@@ -1,0 +1,63 @@
+from collections import defaultdict
+
+import numpy as np
+import pytest
+
+from adaptfem.mesh import Mesh
+
+MESHES = {
+    "two triangles": lambda: Mesh([(0, 0), (1, 0), (1, 1), (0, 1)], [(0, 1, 2), (0, 2, 3)]),
+}
+
+
+@pytest.fixture(params=MESHES)
+def mesh(request):
+    return MESHES[request.param]()
+
+
+def test_euler_formula(mesh):
+    # The outer face is not counted, so the formula gives 1 for a domain without holes.
+    assert len(mesh.points) - len(mesh.edges) + len(mesh.triangles) == 1
+
+
+def test_areas_add_up_to_the_domain(mesh):
+    assert mesh.areas.sum() == pytest.approx(1, rel=1e-12)
+
+
+def test_edge_adjacency_against_a_slow_search(mesh):
+    neighbours = defaultdict(list)
+    for number, triangle in enumerate(mesh.triangles.tolist()):
+        for i in range(3):
+            edge = tuple(sorted(triangle[:i] + triangle[i + 1 :]))
+            neighbours[edge].append(number)
+            assert tuple(mesh.edges[mesh.triangle_edges[number, i]]) == edge
+
+    assert len(neighbours) == len(mesh.edges)
+    for edge, triangles in zip(mesh.edges.tolist(), mesh.edge_triangles.tolist(), strict=True):
+        assert sorted(t for t in triangles if t >= 0) == neighbours[tuple(edge)]
+
+
+def test_only_edges_on_the_boundary_have_one_triangle(mesh):
+    x, y = mesh.points[mesh.edges].mean(axis=1).T
+    on_boundary = np.isclose(x * (1 - x) * y * (1 - y), 0)
+    assert np.array_equal(np.flatnonzero(on_boundary), mesh.boundary_edges)
+    assert np.all(mesh.edge_triangles[~on_boundary] >= 0)
+
+
+@pytest.mark.parametrize(
+    ("points", "triangles", "message"),
+    [
+        ([(0, 0), (1, 0), (0, 1)], [(0, 2, 1)], "counterclockwise"),
+        ([(0, 0), (1, 0), (2, 0)], [(0, 1, 2)], "positive area"),
+        ([(0, 0), (1, 0), (0, 1), (5, 5)], [(0, 1, 2)], "every point"),
+        ([(0, 0), (1, 0), (0, 1)], [(0, 1, -1)], "points that exist"),
+        (
+            [(0, 0), (1, 0), (0, 1), (0, 2), (0, 3)],
+            [(0, 1, 2), (0, 1, 3), (0, 1, 4)],
+            "more than two",
+        ),
+    ],
+)
+def test_invalid_meshes_are_rejected(points, triangles, message):
+    with pytest.raises(ValueError, match=message):
+        Mesh(points, triangles)
