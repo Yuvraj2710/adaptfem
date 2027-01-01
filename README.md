@@ -2,7 +2,7 @@
 
 A finite element code written from scratch in Python. The goal is adaptive mesh refinement driven by an a posteriori error estimator, checked on Poisson, linear elasticity and thermo-elastic problems.
 
-So far it solves the Poisson equation with P1 and P2 elements on triangles, with Dirichlet and Neumann conditions. It estimates the error of the solution from its residuals, marks the triangles with the largest estimates, and refines them by newest-vertex bisection. Elasticity and thermo-elasticity are not implemented yet. [docs/limitations.md](docs/limitations.md) lists what the code does not do.
+So far it solves the Poisson equation and linear elasticity in the plane with P1 and P2 elements on triangles, with Dirichlet and Neumann conditions. For the Poisson equation it estimates the error of the solution from its residuals, marks the triangles with the largest estimates, and refines them by newest-vertex bisection. Thermo-elasticity is not implemented yet. [docs/limitations.md](docs/limitations.md) lists what the code does not do.
 
 ## Poisson equation
 
@@ -145,6 +145,16 @@ No random numbers, Python 3.15.2, NumPy 2.6.0, SciPy 1.18.1, Apple M3.
 
 - Patch test: on a mesh with moved points, P1 reproduces a linear solution and P2 a quadratic one up to round-off, with Dirichlet conditions alone and with Neumann conditions on one or three sides ([tests/test_poisson.py](tests/test_poisson.py)).
 - Assembly and estimator: the stiffness matrix, the mass matrix, the load vector and the error indicators agree with [scikit-fem](https://github.com/kinnala/scikit-fem) on the same mesh up to round-off ([validation/test_scikit_fem.py](validation/test_scikit_fem.py)).
+
+## Linear elasticity
+
+The displacement $u$ of an elastic body solves $-\nabla \cdot \sigma = f$ with the stress $\sigma = \lambda (\nabla \cdot u) I + \mu (\nabla u + \nabla u^T)$. In plane strain, $\lambda$ and $\mu$ are the Lamé parameters of the material. In plane stress, $\lambda$ is replaced by $2 \lambda \mu / (\lambda + 2 \mu)$. On every boundary edge either the displacement or the traction is given, separately for the directions x and y. A line of symmetry along one of the axes therefore needs no special treatment.
+
+### Other checks
+
+- Material: in both cases, the stress agrees with Hooke's law in three dimensions ([tests/test_elasticity.py](tests/test_elasticity.py)).
+- Patch test: on a mesh with moved points, P1 reproduces a linear displacement and P2 a quadratic one up to round-off. This is tested in plane strain and in plane stress, with displacements alone, with tractions on one or three sides, and with symmetry conditions.
+- Assembly: the stiffness matrix agrees with scikit-fem on the same mesh up to round-off ([validation/test_scikit_fem.py](validation/test_scikit_fem.py)).
 
 ## Install and test
 

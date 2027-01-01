@@ -6,7 +6,7 @@ of Lamé parameters lambda and mu.
 
 import numpy as np
 
-from adaptfem.assembly import add_up, products_of_slopes
+from adaptfem.assembly import add_up, boundary_load, load, products_of_slopes, solve_system
 
 
 def plane_strain(young, poisson):
@@ -47,3 +47,41 @@ def stiffness(space, material):
     unknowns = 2 * space.triangle_nodes[:, :, None] + np.arange(2)
     n = 2 * space.triangle_nodes.shape[1]
     return add_up(local.transpose(0, 3, 1, 4, 2).reshape(-1, n, n), unknowns.reshape(-1, n))
+
+
+def solve(space, material, force, displacement, traction=None, traction_edges=((), ())):
+    """Nodal displacements of the solution of -div(stress(u)) = force.
+
+    Each direction has its own conditions on the boundary. On the edges listed in traction_edges[c],
+    the component c of the traction, which is the stress times the outward normal, equals that of
+    traction(x, y). On all other boundary edges, the component c of u equals that of
+    displacement(x, y). The functions force, displacement and traction return two components.
+    """
+    fixed, values, right_side = [], [], np.zeros((len(space.nodes), 2))
+    for c in (0, 1):
+        edges = np.unique(np.asarray(traction_edges[c], dtype=int))
+        right_side[:, c] = load(space, component(force, c))
+        if len(edges) > 0:
+            right_side[:, c] += boundary_load(space, component(traction, c), edges)
+        nodes = np.unique(space.edge_nodes[space.mesh.boundary_edges_except(edges)])
+        fixed.append(2 * nodes + c)
+        values.append(np.broadcast_to(displacement(*space.nodes[nodes].T)[c], len(nodes)))
+
+    fixed = np.concatenate(fixed)
+    if np.linalg.matrix_rank(rigid_motions(space)[fixed]) < 3:
+        raise ValueError("the body can still move, because too few displacements are given")
+    matrix = stiffness(space, material)
+    return solve_system(matrix, right_side.ravel(), fixed, np.concatenate(values)).reshape(-1, 2)
+
+
+def component(function, c):
+    return lambda x, y: function(x, y)[c]
+
+
+def rigid_motions(space):
+    """A matrix whose columns are two translations and a rotation around the center."""
+    x, y = (space.nodes - space.nodes.mean(axis=0)).T
+    motions = np.zeros((len(x), 2, 3))
+    motions[:, 0, 0] = motions[:, 1, 1] = 1
+    motions[:, 0, 2], motions[:, 1, 2] = -y, x
+    return motions.reshape(-1, 3)
