@@ -7,7 +7,7 @@ python -m pip install -e ".[test,plot,validation]"
 python -m pytest validation
 ```
 
-- `test_scikit_fem.py`: matrices and load vectors against scikit-fem on the same mesh
+- `test_scikit_fem.py`: matrices, load vectors and error indicators against scikit-fem on the same mesh
 - `poisson_convergence.py`: errors of P1 and P2 for a smooth solution on a sequence of meshes
 - `corner_singularity.py`: the L-shaped domain, with a solution whose gradient is unbounded at the corner
 - `records.py`: reads and writes results files, and rejects a file without its seed, library versions or hardware
