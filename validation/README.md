@@ -8,3 +8,4 @@ python -m pytest validation
 ```
 
 - `test_scikit_fem.py`: matrices and load vectors against scikit-fem on the same mesh
+- `records.py`: reads and writes results files, and rejects a file without its seed, library versions or hardware
