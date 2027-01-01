@@ -13,3 +13,4 @@ Every data file in this directory is written by a script in `validation/`, never
 - `hole_meshes.json`: two of the adapted meshes, written by the same script
 - `elastic_corner.json`: true and estimated errors of P1 and P2 for elasticity on uniform and adaptive meshes of the L-shaped domain, written by `validation/elastic_corner.py`
 - `thermoelastic_convergence.json`: errors of P1 and P2 for a smooth displacement at a smooth temperature in plane strain and plane stress, written by `validation/thermoelastic_convergence.py`
+- `free_expansion.json`: the stress that P1 and P2 find in a body that expands freely, written by `validation/free_expansion.py`
