@@ -5,7 +5,9 @@ import pytest
 import skfem
 from scipy.spatial import KDTree
 from skfem.helpers import div, dot, grad
+from skfem.models.elasticity import linear_elasticity
 
+from adaptfem import elasticity
 from adaptfem.assembly import load, mass, stiffness
 from adaptfem.estimator import estimate
 from adaptfem.lagrange import Space
@@ -39,6 +41,16 @@ def test_matrices_agree(spaces, assemble, integrand):
     ours, theirs, numbers = spaces
     expected = skfem.BilinearForm(integrand).assemble(theirs)[numbers][:, numbers]
     assert relative_difference(assemble(ours), expected) < 1e-12
+
+
+def test_elastic_stiffness_matrices_agree(spaces):
+    ours, theirs, numbers = spaces
+    material = elasticity.plane_strain(200, 0.3)
+    vectors = skfem.Basis(theirs.mesh, skfem.ElementVector(theirs.elem), intorder=8)
+    # For each direction, this lists the unknowns in the order of the element with one component.
+    order = np.column_stack(vectors.split_indices())[numbers].ravel()
+    expected = linear_elasticity(*material).assemble(vectors)[order][:, order]
+    assert relative_difference(elasticity.stiffness(ours, material), expected) < 1e-12
 
 
 def test_loads_of_a_polynomial_source_agree(spaces):
