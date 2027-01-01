@@ -52,26 +52,41 @@ Seed 0, Python 3.15.2, NumPy 2.6.0, SciPy 1.18.1, Apple M3.
 
 The estimator is the residual estimator from section II.1.9 of R. Verfürth's lecture notes [Adaptive Finite Element Methods](https://www.ruhr-uni-bochum.de/num1/files/lectures/AdaptiveFEM.pdf). For every triangle it adds up the residual of the equation inside, the jumps of the normal derivative across the edges, and the residual of the flux on the boundary.
 
-It bounds the $H^1$ seminorm of the error from above and below, up to constants that depend on the angles of the triangles and up to terms that measure how well the mesh resolves the source and the flux. Its ratio to the true error, the effectivity index, is therefore not 1. What matters is that the ratio stays within fixed bounds under refinement, because then the estimate falls as fast as the error. Three cases in which the estimate cannot be trusted are listed [below](#where-the-estimator-is-unreliable).
+The notes assume that the solution is zero on the Dirichlet boundary. Here it can have any values there, which are interpolated at the nodes, and a fourth term measures the error of this interpolation. It is the length of each edge times the squared $L^2$ norm of the derivative of the difference along the edge ([Feischl, Page and Praetorius, 2013](https://arxiv.org/abs/1306.5100), equation 31). The paper treats P1. For P2 the upper bound follows in the same way, because the difference is again zero at both ends of every edge, so it can be continued into the triangle at that edge alone.
+
+Together, the terms bound the $H^1$ seminorm of the error from above and below, up to constants that depend on the angles of the triangles and up to terms that measure how well the mesh resolves the source, the flux and the boundary values. The ratio of the estimate to the true error, the effectivity index, is therefore not 1. What matters is that the ratio stays within fixed bounds under refinement, because then the estimate falls as fast as the error. Two cases in which the estimate cannot be trusted are listed [below](#where-the-estimator-is-unreliable).
 
 <!-- begin effectivity_index -->
 
 | | P1, first mesh | P1, last mesh | P2, first mesh | P2, last mesh |
 |---|---:|---:|---:|---:|
-| Smooth solution, moved points | 5.19 | 5.32 | 10.14 | 10.16 |
-| Smooth solution, structured mesh | 5.17 | 5.23 | 10.50 | 10.42 |
-| Singular solution, uniform refinement | 3.20 | 3.31 | 7.50 | 7.48 |
-| Singular solution, adaptive refinement | 3.20 | 3.46 | 7.50 | 8.90 |
+| Smooth solution, moved points | 5.24 | 5.32 | 10.16 | 10.16 |
+| Smooth solution, structured mesh | 5.21 | 5.24 | 10.52 | 10.42 |
+| Singular solution, uniform refinement | 3.21 | 3.31 | 7.50 | 7.48 |
+| Singular solution, adaptive refinement | 3.21 | 3.46 | 7.50 | 8.90 |
 
 <!-- end effectivity_index -->
 
 The index depends on the degree, on the solution and on the mesh, so a value measured for one problem cannot be carried over to another. For P2 on adaptive meshes it still rises slowly on the finest meshes of the study below.
 
+The term for the boundary values is needed. The solution $u = e^{-8 \pi y} \sin(8 \pi x)$ of the Laplace equation on the unit square is zero at every node of the coarsest meshes. The computed solution is then zero too, and so are the other three terms, although the error is as large as the exact solution. An adaptive computation with a tolerance for the estimate would stop at once. These are the effectivity indices for this problem with and without the term:
+
+<!-- begin boundary_values -->
+
+| Squares per side | 4 | 8 | 16 | 32 | 64 |
+|---|---:|---:|---:|---:|---:|
+| P1 | 3.41 | 1.90 | 3.24 | 3.61 | 3.81 |
+| P1 without the term | 0.00 | 0.00 | 3.14 | 3.57 | 3.79 |
+| P2 | 2.90 | 11.02 | 9.65 | 9.53 | 9.48 |
+| P2 without the term | 0.00 | 11.02 | 9.63 | 9.52 | 9.47 |
+
+<!-- end boundary_values -->
+
 ### Adaptive refinement for a singular solution
 
 The test problem is the Laplace equation on the L-shaped domain, which is the square $(-1, 1)^2$ without its quarter $x > 0$, $y < 0$. In polar coordinates around the inner corner the exact solution is $u = r^{2/3} \sin(2 \theta / 3)$, with the angle from 0 to $3 \pi / 2$. The formula comes from section 2.2 of [NISTIR 7668](https://nvlpubs.nist.gov/nistpubs/Legacy/IR/nistir7668.pdf), and [validation/test_corner_singularity.py](validation/test_corner_singularity.py) checks it. The values of $u$ are given on the whole boundary.
 
-The gradient of $u$ grows like $r^{-1/3}$ towards the corner. On uniform meshes this limits the error in the $H^1$ seminorm to the order $h^{2/3}$, which is $N^{-1/3}$ for $N$ unknowns, whatever the degree of the elements. Bisection can produce meshes that are fine enough at the corner to restore the rate for smooth solutions, which is $N^{-k/2}$ for degree $k$ ([Gaspoz and Morin, 2008](https://arxiv.org/abs/0803.3824), theorem 2.1). The adaptive loop should find such meshes without knowing the solution. That is proved for zero boundary values and a small enough marking fraction ([Carstensen, Feischl, Page and Praetorius, 2013](https://arxiv.org/abs/1312.1171), section 5.1). Here the boundary values are not zero, so the rate is measured and not guaranteed.
+The gradient of $u$ grows like $r^{-1/3}$ towards the corner. On uniform meshes this limits the error in the $H^1$ seminorm to the order $h^{2/3}$, which is $N^{-1/3}$ for $N$ unknowns, whatever the degree of the elements. Bisection can produce meshes that are fine enough at the corner to restore the rate for smooth solutions, which is $N^{-k/2}$ for degree $k$ ([Gaspoz and Morin, 2008](https://arxiv.org/abs/0803.3824), theorem 2.1). The adaptive loop should find such meshes without knowing the solution. For an estimator with the same four terms this is proved if the marking fraction is small enough and the boundary values are approximated by the Scott-Zhang projection ([Carstensen, Feischl, Page and Praetorius, 2013](https://arxiv.org/abs/1312.1171), section 11). Here they are interpolated at the nodes, so the rate is measured and not guaranteed.
 
 In every round, the triangles with the largest indicators are marked until they hold half of the sum of the squared indicators (Doerfler marking). Newest-vertex bisection then splits them into four. It also splits other triangles as far as this is needed to keep the mesh conforming.
 
@@ -84,7 +99,7 @@ The errors are relative to the $H^1$ seminorm of $u$. The measured rate is the s
 | Element | Refinement | Rate expected | Rate measured | Unknowns, last mesh | H1 error, last mesh | Unknowns for an H1 error of 2 % |
 |---|---|---:|---:|---:|---:|---:|
 | P1 | uniform | 1/3 | 0.326 | 48641 | 1.49 % | 48641 |
-| P1 | adaptive | 1/2 | 0.497 | 57103 | 0.285 % | 1538 |
+| P1 | adaptive | 1/2 | 0.497 | 59255 | 0.279 % | 1547 |
 | P2 | uniform | 1/3 | 0.330 | 48641 | 0.987 % | 12033 |
 | P2 | adaptive | 1 | 0.998 | 48139 | 0.0079 % | 247 |
 
@@ -98,38 +113,29 @@ These are two of the adapted meshes, with a similar number of unknowns. P2 needs
 
 ### Where the estimator is unreliable
 
-Section II.1.9 of the lecture notes proves the bounds for solutions that are zero on the Dirichlet boundary. Their constants depend on the angles of the triangles, and the upper bound holds for the error in the whole domain, not in a part of it. Going beyond each of these limits has consequences. The tables below list effectivity indices. An index below 1 means that the estimate is smaller than the error.
+The constants in the bounds depend on the angles of the triangles, and the upper bound holds for the error in the whole domain, not in a part of it. Going beyond each of these limits has consequences. The tables below list effectivity indices. An index below 1 means that the estimate is smaller than the error.
 
-The first case has boundary values that the mesh does not see. The solution $u = e^{-8 \pi y} \sin(8 \pi x)$ of the Laplace equation on the unit square is zero at every node of the coarsest meshes. The computed solution is then zero too, and so is the estimate, although the error is as large as the exact solution. An adaptive computation with a tolerance for the estimate would stop at once. Another term, for the error of the boundary values, would repair this ([Aurada, Feischl, Kemetmüller, Page and Praetorius, 2013](https://arxiv.org/abs/1306.5115), proposition 3). The estimator here does not have it.
+In the first case the unit square is compressed in the direction of $y$, so that one leg of its right-angled triangles is longer than the other by the given ratio. The normal derivative is prescribed on the two long sides, because on a mesh as coarse as this one the term for boundary values would hide how small the others get. For P1 and $u = x^2 - y^2$, the index falls like one over the square root of this ratio. For P2 no such solution was found among the harmonic polynomials of degree 3. If $u$ changes only in the direction in which the triangles are thin, the estimate is far too large for both degrees.
 
-In the second case the unit square is compressed in the direction of $y$, so that one leg of its right-angled triangles is longer than the other by the given ratio. For P1 and $u = x^2 - y^2$, the index falls like one over the square root of this ratio. For P2 no such solution was found among the harmonic polynomials of degree 3. If $u$ changes only in the direction in which the triangles are thin, the estimate is far too large for both degrees.
-
-The third case is the L-shaped domain again, but error and indicators are added up only outside the square $|x| < 1/2$, $|y| < 1/2$ around the corner. For P2 on uniform meshes this index falls with every refinement. The solution is smooth there, and the indicators become small quickly. The error does not, because the corner also disturbs the computed solution far away from it, which is known as pollution. Small indicators in one part of the domain therefore do not prove that the solution is accurate there.
+The second case is the L-shaped domain again, but error and indicators are added up only outside the square $|x| < 1/2$, $|y| < 1/2$ around the corner. For P2 on uniform meshes this index falls with every refinement. The solution is smooth there, and the indicators become small quickly. The error does not, because the corner also disturbs the computed solution far away from it, which is known as pollution. Small indicators in one part of the domain therefore do not prove that the solution is accurate there.
 
 <!-- begin estimator_limits -->
-
-Boundary values that are zero at every node of the coarsest meshes:
-
-| Squares per side | 4 | 8 | 16 | 32 | 64 |
-|---|---:|---:|---:|---:|---:|
-| P1 | 0.00 | 0.00 | 3.14 | 3.57 | 3.79 |
-| P2 | 0.00 | 11.02 | 9.63 | 9.52 | 9.47 |
 
 Stretched triangles:
 
 | Aspect ratio | 1 | 3 | 10 | 30 | 100 |
 |---|---:|---:|---:|---:|---:|
-| P1, $u = x^2 - y^2$ | 3.35 | 2.60 | 1.49 | 0.87 | 0.47 |
-| P1, $u = y^2$ | 5.94 | 12.40 | 36.39 | 105.59 | 348.05 |
-| P2, $u = x^3 - 3 x y^2$ | 9.47 | 12.76 | 13.42 | 13.44 | 13.43 |
-| P2, $u = y^3$ | 10.95 | 24.49 | 77.85 | 232.51 | 774.64 |
+| P1, $u = x^2 - y^2$ | 3.39 | 2.62 | 1.50 | 0.87 | 0.48 |
+| P1, $u = y^2$ | 5.98 | 12.45 | 36.45 | 105.64 | 348.10 |
+| P2, $u = x^3 - 3 x y^2$ | 9.49 | 12.77 | 13.43 | 13.44 | 13.43 |
+| P2, $u = y^3$ | 11.03 | 24.66 | 78.90 | 240.39 | 812.73 |
 
 L-shaped domain without the square at the corner, uniform meshes:
 
 | Triangles | 24 | 96 | 384 | 1536 | 6144 |
 |---|---:|---:|---:|---:|---:|
-| P1 | 3.62 | 3.69 | 3.79 | 3.86 | 3.91 |
-| P2 | 8.32 | 6.65 | 4.99 | 3.47 | 2.30 |
+| P1 | 3.63 | 3.69 | 3.79 | 3.86 | 3.91 |
+| P2 | 8.33 | 6.65 | 4.99 | 3.47 | 2.30 |
 
 No random numbers, Python 3.15.2, NumPy 2.6.0, SciPy 1.18.1, Apple M3.
 

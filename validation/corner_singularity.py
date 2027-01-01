@@ -40,7 +40,7 @@ def gradient(x, y):
 
 def solve_and_estimate(space):
     u = solve(space, lambda x, y: 0, solution)
-    return u, estimate(space, u, lambda x, y: 0)
+    return u, estimate(space, u, lambda x, y: 0, solution)
 
 
 def refine_everywhere(space, solve):

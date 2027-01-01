@@ -33,7 +33,7 @@ def test_patch(degree, side):
     space, flux_edges = Space(MESH, degree), MESH.boundary_edges_where(side)
     u = solve(space, source, exact, flux, flux_edges)
     assert np.allclose(u, exact(*space.nodes.T), rtol=0, atol=1e-12)
-    assert np.allclose(estimate(space, u, source, flux, flux_edges), 0, atol=1e-20)
+    assert np.allclose(estimate(space, u, source, exact, flux, flux_edges), 0, atol=1e-20)
 
 
 def test_mesh_without_free_nodes():

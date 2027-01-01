@@ -4,19 +4,33 @@ Source: R. Verfürth, Adaptive Finite Element Methods, lecture notes, Ruhr-Unive
 winter term 2018/19, section II.1.9 for degree 1 and II.3.1.3 for higher degrees. The notes replace
 the source and the flux by their mean values on each triangle and edge, and add the difference to
 the bound. Here both are integrated as given.
+
+The boundary values are zero in the notes. Source of the term for other values: M. Feischl, M. Page
+and D. Praetorius, Convergence and Quasi-Optimality of Adaptive FEM with Inhomogeneous Dirichlet
+Data, arXiv:1306.5100, equation (31) and proposition 2, for degree 1.
 """
 
 import numpy as np
 
+from adaptfem.lagrange import edge_basis
 from adaptfem.mesh import EDGE_VERTICES
 from adaptfem.quadrature import interval_rule, triangle_rule
 
 
-def estimate(space, u, source, flux=None, flux_edges=()):
+def estimate(space, u, source, boundary_value, flux=None, flux_edges=()):
     """The squared error indicator of every triangle. The arguments are those of poisson.solve.
 
     The square root of their sum bounds the H1 seminorm of the error up to an unknown constant that
-    depends on the angles of the triangles. An indicator consists of
+    depends on the angles of the triangles.
+    """
+    fixed_edges = np.setdiff1d(space.mesh.boundary_edges, flux_edges)
+    return residual_terms(space, u, source, flux, flux_edges) + boundary_value_terms(
+        space, u, boundary_value, fixed_edges
+    )
+
+
+def residual_terms(space, u, source, flux=None, flux_edges=()):
+    """How far u is from satisfying the equation and the flux condition. Every triangle gets
 
     - h^2 times the squared L2 norm of source + div(grad(u)), with the longest edge h,
     - for every interior edge, half of its length times the squared L2 norm of the jump of the
@@ -58,3 +72,25 @@ def estimate(space, u, source, flux=None, flux_edges=()):
     # The residuals contain the length of the edge, so this is the length times the squared norm.
     along = share * (residuals**2 @ weights)
     return inside + along[mesh.triangle_edges].sum(axis=1)
+
+
+def boundary_value_terms(space, u, boundary_value, edges):
+    """How far u is from its boundary values on the given edges.
+
+    The triangle at each of them gets the length of the edge times the squared L2 norm of the
+    derivative of boundary_value - u along the edge.
+    """
+    # Exact for boundary values of degree k + 2, like the integrals of the source in the solver.
+    points, weights = interval_rule(2 * space.degree + 4)
+    x, y = np.moveaxis(space.mesh.map_edges(points, edges), 2, 0)
+    nodal_values = u[space.edge_nodes[edges]]
+    gaps = boundary_value(x, y) - nodal_values @ edge_basis(space.degree, points)
+    # There is no formula for the derivative of boundary_value. The matrix takes the gaps at the
+    # points to the derivative there of the polynomial through them.
+    powers = np.arange(len(points))
+    slopes = powers * points[:, None] ** np.maximum(powers - 1, 0)
+    derivative = slopes @ np.linalg.inv(points[:, None] ** powers)
+    # It refers to points between 0 and 1, and this cancels the length of the edge.
+    along = np.zeros(len(space.mesh.edges))
+    along[edges] = (gaps @ derivative.T) ** 2 @ weights
+    return along[space.mesh.triangle_edges].sum(axis=1)

@@ -76,4 +76,20 @@ def test_error_indicators_agree(spaces):
         first, first=first.interpolate(u), second=second.interpolate(u)
     )
     expected += (lengths * squares)[mesh.t2f].sum(axis=0) / 2
-    assert estimate(ours, u[numbers], source) == pytest.approx(expected, rel=1e-12)
+
+    # On the boundary the normal turned by a right angle is the direction of the edge.
+    sides = skfem.FacetBasis(mesh, theirs.elem, **options)
+    gap = skfem.Functional(
+        lambda w: (
+            (
+                (3 * w.x[0] ** 2 * w.x[1] - w["u"].grad[0]) * w.n[1]
+                - (w.x[0] ** 3 - w["u"].grad[1]) * w.n[0]
+            )
+            ** 2
+        )
+    )
+    squares = np.zeros(len(lengths))
+    squares[sides.find] = gap.elemental(sides, u=sides.interpolate(u))
+    expected += (lengths * squares)[mesh.t2f].sum(axis=0)
+    indicators = estimate(ours, u[numbers], source, lambda x, y: x**3 * y)
+    assert indicators == pytest.approx(expected, rel=1e-12)
