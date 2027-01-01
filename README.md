@@ -513,6 +513,35 @@ The reason is that the edges are straight. Their ends lie on the circle, but the
 
 With the exact temperature, the temperature gets its full orders back, and with the exact traction the displacement does. The stress has order 2 in all three cases. It depends on the temperature itself and not on its gradient, so order 2 in the $L^2$ norm is enough.
 
+### Thermal stress of nearly incompressible materials
+
+In plane strain, $\beta$ grows without bound as Poisson's ratio $\nu$ approaches 1/2, but the exact stress of the heated cylinder stays bounded. The next table is made like the one for [elasticity without a temperature](#nearly-incompressible-materials). It belongs to the long cylinder on the finest mesh. The hoop stress is again the one at the inner surface that is farthest from the exact value, and is divided by it.
+
+<!-- begin thermal_incompressible -->
+
+| Poisson's ratio | 0.3 | 0.49 | 0.499 | 0.4999 | 0.49999 |
+|---|---:|---:|---:|---:|---:|
+| P1, energy norm | 0.0402 | 0.127 | 0.347 | 0.655 | 0.774 |
+| P1, energy norm, order | 1.00 | 0.93 | 0.66 | 0.20 | 0.03 |
+| P1, stress | 0.0440 | 0.606 | 4.82 | 18.1 | 26.1 |
+| P1, stress at the centers | 0.0348 | 0.605 | 4.83 | 18.1 | 26.1 |
+| P1, hoop stress | 0.9707 | 1.139 | 2.407 | 6.488 | 8.580 |
+| P1, hoop stress, whole temperature | 1.018 | 1.783 | 8.803 | 70.33 | 646.9 |
+| P2, energy norm | 0.000442 | 0.00122 | 0.00322 | 0.00657 | 0.00827 |
+| P2, energy norm, order | 1.99 | 1.92 | 1.71 | 1.27 | 1.04 |
+| P2, stress | 0.000463 | 0.00563 | 0.0452 | 0.207 | 0.341 |
+| P2, stress at the centers | 0.000249 | 0.000286 | 0.000839 | 0.00299 | 0.00472 |
+| P2, hoop stress | 0.9998 | 0.9997 | 1.001 | 1.001 | 1.002 |
+| P2, hoop stress, whole temperature | 1.000 | 1.003 | 1.024 | 1.237 | 3.366 |
+
+No random numbers, Python 3.15.2, NumPy 2.6.0, SciPy 1.18.1, Apple M3.
+
+<!-- end thermal_incompressible -->
+
+The rows "whole temperature" show the hoop stress if the temperature itself entered the stress, and not only its part with the degree of the strain. The displacement is the same in both cases. At $\nu = 0.3$ there is little difference, and for P1 this value is even the better one. Close to 1/2, the rest of the temperature causes a false stress that is larger than the exact stress, for P2 as well. This is why the code leaves it out.
+
+Apart from this, both elements behave as they do without a temperature. P1 locks, and its stress is not usable. The stress of P2 oscillates inside the triangles, but it is accurate at their centers. It is also accurate at the surface, where the value at a point is the mean over the triangles around it.
+
 ### Other checks
 
 - Material: in both cases, the stress agrees with Hooke's law with thermal strain in three dimensions ([tests/test_thermoelasticity.py](tests/test_thermoelasticity.py)).
@@ -548,6 +577,7 @@ python validation/elastic_corner.py
 python validation/thermoelastic_convergence.py
 python validation/free_expansion.py
 python validation/hollow_cylinder.py
+python validation/thermal_incompressible.py
 python validation/report.py
 python -m pytest validation
 ```
