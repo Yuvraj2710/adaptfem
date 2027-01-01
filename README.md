@@ -2,7 +2,7 @@
 
 A finite element code written from scratch in Python. The goal is adaptive mesh refinement driven by an a posteriori error estimator, checked on Poisson, linear elasticity and thermo-elastic problems.
 
-So far it solves the Poisson equation with P1 and P2 elements on triangles, with Dirichlet and Neumann conditions. A mesh can be refined uniformly, or locally by newest-vertex bisection. The error estimator, the adaptive loop, elasticity and thermo-elasticity are not implemented yet. [docs/limitations.md](docs/limitations.md) lists what the code does not do.
+So far it solves the Poisson equation with P1 and P2 elements on triangles, with Dirichlet and Neumann conditions, and estimates the error of the solution from its residuals. A mesh can be refined uniformly, or locally by newest-vertex bisection. The adaptive loop, elasticity and thermo-elasticity are not implemented yet. [docs/limitations.md](docs/limitations.md) lists what the code does not do.
 
 ## Poisson equation
 
@@ -48,10 +48,25 @@ Seed 0, Python 3.15.2, NumPy 2.6.0, SciPy 1.18.1, Apple M3.
 
 <!-- end poisson_convergence -->
 
+### Error estimator
+
+The estimator is the residual estimator from section II.1.9 of R. Verfürth's lecture notes [Adaptive Finite Element Methods](https://www.ruhr-uni-bochum.de/num1/files/lectures/AdaptiveFEM.pdf). For every triangle it adds up the residual of the equation inside, the jumps of the normal derivative across the edges, and the residual of the flux on the boundary.
+
+It bounds the $H^1$ seminorm of the error from above and below, up to constants that depend on the angles of the triangles and up to terms that measure how well the mesh resolves the source and the flux. Its ratio to the true error, the effectivity index, is therefore not 1. What matters is that the ratio stays the same under refinement.
+
+<!-- begin effectivity_index -->
+
+| | P1, first mesh | P1, last mesh | P2, first mesh | P2, last mesh |
+|---|---:|---:|---:|---:|
+| Smooth solution, moved points | 5.19 | 5.32 | 10.14 | 10.16 |
+| Smooth solution, structured mesh | 5.17 | 5.23 | 10.50 | 10.42 |
+
+<!-- end effectivity_index -->
+
 ### Other checks
 
 - Patch test: on a mesh with moved points, P1 reproduces a linear solution and P2 a quadratic one up to round-off, with Dirichlet conditions alone and with Neumann conditions on one or three sides ([tests/test_poisson.py](tests/test_poisson.py)).
-- Assembly: the stiffness matrix, the mass matrix and the load vector agree with those of [scikit-fem](https://github.com/kinnala/scikit-fem) on the same mesh up to round-off ([validation/test_scikit_fem.py](validation/test_scikit_fem.py)).
+- Assembly and estimator: the stiffness matrix, the mass matrix, the load vector and the error indicators agree with [scikit-fem](https://github.com/kinnala/scikit-fem) on the same mesh up to round-off ([validation/test_scikit_fem.py](validation/test_scikit_fem.py)).
 
 ## Install and test
 

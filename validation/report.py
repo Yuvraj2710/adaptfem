@@ -61,6 +61,22 @@ def poisson_tables():
     return "\n".join([*lines, origin(record)])
 
 
+def index_table():
+    """The estimated error divided by the true one, on the first and the last mesh of a study."""
+    data = records.read("poisson_convergence")["data"]
+    studies = {
+        "Smooth solution, moved points": data["perturbed"],
+        "Smooth solution, structured mesh": data["structured"],
+    }
+    lines = ["| | P1, first mesh | P1, last mesh | P2, first mesh | P2, last mesh |"]
+    lines += ["|---|" + "---:|" * 4]
+    for name, study in studies.items():
+        rows = [study[element][i] for element in ("P1", "P2") for i in (0, -1)]
+        index = [f"{row['estimate'] / row['h1_error']:.2f}" for row in rows]
+        lines.append(f"| {name} | " + " | ".join(index) + " |")
+    return "\n".join(lines)
+
+
 def poisson_figure(path):
     data = records.read("poisson_convergence")["data"]
     norms = {"l2_error": "$L^2$ norm of the error", "h1_error": "$H^1$ seminorm of the error"}
@@ -97,7 +113,8 @@ def fingerprint(name):
 
 def fill_in(text):
     """Replace what stands between the markers of each table."""
-    for name, tables in {"poisson_convergence": poisson_tables}.items():
+    tables_of = {"poisson_convergence": poisson_tables, "effectivity_index": index_table}
+    for name, tables in tables_of.items():
         begin, end = f"<!-- begin {name} -->", f"<!-- end {name} -->"
         before, rest = text.split(begin)
         _, after = rest.split(end)
