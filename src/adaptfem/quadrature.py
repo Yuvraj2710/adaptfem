@@ -21,3 +21,16 @@ def triangle_rule(degree):
     t, weights_t = interval_rule(degree)
     points = np.column_stack([np.repeat(x, len(t)), np.outer(1 - x, t).ravel()])
     return points, np.outer(weights_x, weights_t).ravel()
+
+
+def corner_rule():
+    """Points and weights on the same triangle for functions that are singular at (0, 0).
+
+    Along a ray from the vertex such a function behaves like a power of the distance. The distance
+    is replaced by q^3, which turns powers of its cube root into polynomials in q and makes other
+    powers smoother.
+    """
+    q, weights = interval_rule(39)
+    distance, t = q**3, q
+    points = np.column_stack([np.outer(distance, 1 - t).ravel(), np.outer(distance, t).ravel()])
+    return points, np.outer(3 * q**5 * weights, weights).ravel()

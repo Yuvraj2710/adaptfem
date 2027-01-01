@@ -50,9 +50,10 @@ class Mesh:
         self.edge_triangles[count == 1, 1] = -1
         self.boundary_edges = np.flatnonzero(count == 1)
 
-    def map(self, points):
-        """Coordinates (n_triangles, n_points, 2) of reference points in every triangle."""
-        return self.points[self.triangles[:, :1]] + points @ self.jacobians.transpose(0, 2, 1)
+    def map(self, points, triangles=slice(None)):
+        """Coordinates (n_triangles, n_points, 2) of reference points in all or some triangles."""
+        first = self.points[self.triangles[triangles, :1]]
+        return first + points @ self.jacobians[triangles].transpose(0, 2, 1)
 
     def boundary_edges_where(self, condition):
         """Numbers of the boundary edges whose midpoint satisfies condition(x, y)."""
