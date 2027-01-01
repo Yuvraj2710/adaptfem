@@ -126,6 +126,29 @@ def energy_cells(rows):
     return [f"{100 * row['relative_energy_error']:.3g} %" for row in rows]
 
 
+def stress_columns(rows):
+    for point in ("top", "side"):
+        yield f"stress at the {point}", [f"{row[f'stress_at_{point}']:.3f}" for row in rows]
+
+
+def hole_table():
+    record = records.read("plate_with_hole")
+    results = record["data"]["circle"]
+    columns = [("Edges at the hole", [str(row["edges_at_hole"]) for row in results["P1"]])]
+    for element, rows in results.items():
+        columns.append((f"{element}, energy error", energy_cells(rows)))
+        columns += [order_column(rows, "relative_energy_error"), *stress_columns(rows)]
+    return "\n".join([*table(columns), "", origin(record)])
+
+
+def polygon_table():
+    """The same for a polygon that does not change while the mesh is refined."""
+    rows = records.read("plate_with_hole")["data"]["polygon"]["P2"]
+    edges = [str(row["edges_at_hole"]) for row in rows]
+    columns = [("Edges at the hole", edges), ("P2, energy error", energy_cells(rows))]
+    return "\n".join(table([*columns, *stress_columns(rows)]))
+
+
 def incompressible_table():
     """Errors on the finest mesh for each value of Poisson's ratio, in plane strain."""
     record = records.read("incompressible")
@@ -313,6 +336,8 @@ def fill_in(text):
         "cantilever": cantilever_tables,
         "refined_beam": refined_beam_table,
         "incompressible": incompressible_table,
+        "plate_with_hole": hole_table,
+        "polygon": polygon_table,
     }
     for name, tables in tables_of.items():
         begin, end = f"<!-- begin {name} -->", f"<!-- end {name} -->"

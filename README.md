@@ -223,6 +223,43 @@ If the mesh is refined, both elements converge. This table is for $L / D = 8$ an
 
 <!-- end refined_beam -->
 
+### Plate with a circular hole
+
+A plate with a hole of radius 1 is under the tension 1 along x, with $E = 1$, $\nu = 0.3$ and plane stress. For a plate without end the stress was found by G. Kirsch. It is taken here from equation (19) in D. Roylance, [Closed-Form Solutions](https://web.mit.edu/course/3/3.11/www/modules/airy.pdf). One quarter of a square around the hole is computed, with conditions of symmetry on the lines $x = 0$ and $y = 0$ and with the exact traction on the outer sides $x = 4$ and $y = 4$. The solution is then the same as in the infinite plate. The tension is concentrated at the top of the hole, at the point $(0, 1)$, where the exact stress along x is 3. At the side of the hole, at $(1, 0)$, the stress along y is -1.
+
+In the mesh the hole is a polygon with its corners on the circle. Refinement puts new points in the middle of its edges, and these are then moved out onto the circle.
+
+<!-- begin plate_with_hole -->
+
+| Edges at the hole | P1, energy error | order | stress at the top | stress at the side | P2, energy error | order | stress at the top | stress at the side |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 4 | 16 % |  | 2.484 | -0.280 | 4.71 % |  | 3.063 | -0.735 |
+| 8 | 9.78 % | 0.708 | 2.852 | -0.542 | 1.49 % | 1.661 | 3.027 | -0.927 |
+| 16 | 5.37 % | 0.865 | 2.971 | -0.780 | 0.415 % | 1.843 | 3.008 | -0.983 |
+| 32 | 2.78 % | 0.951 | 2.996 | -0.907 | 0.109 % | 1.933 | 3.002 | -0.996 |
+| 64 | 1.4 % | 0.984 | 3.000 | -0.961 | 0.0278 % | 1.970 | 3.001 | -0.999 |
+
+No random numbers, Python 3.15.2, NumPy 2.6.0, SciPy 1.18.1, Apple M3.
+
+<!-- end plate_with_hole -->
+
+In the energy norm the orders approach 1 and 2, so the straight edges do not cost P2 its order here. The stress at a point is the mean over the triangles that meet there. It approaches the exact values. That P1 comes so close to 3 at the top is partly luck, because its error changes sign there. At the side its error is much larger, and falls by about half with every refinement, as expected for a stress that is constant on every triangle.
+
+The points have to be moved onto the circle. In the next table the polygon of the second mesh is kept, and only the triangles get smaller:
+
+<!-- begin polygon -->
+
+| Edges at the hole | P2, energy error | stress at the top | stress at the side |
+|---:|---:|---:|---:|
+| 8 | 1.49 % | 3.027 | -0.927 |
+| 16 | 0.651 % | 3.220 | -1.006 |
+| 32 | 0.648 % | 3.488 | -1.082 |
+| 64 | 0.693 % | 3.771 | -1.169 |
+
+<!-- end polygon -->
+
+The results now approach the solution for the polygon. The energy error stops falling, and the stress at the top grows without bound, because every corner of the polygon is a re-entrant corner of the plate.
+
 ### Nearly incompressible materials
 
 In plane strain, $\lambda$ grows without bound as Poisson's ratio $\nu$ approaches 1/2, and elements that compute only the displacement are known to break down (section II.3.4 of the lecture notes cited [above](#error-estimator)). The test problem is the unit square with the displacement $u = (\sin^2(\pi x) \sin(2 \pi y), -\sin(2 \pi x) \sin^2(\pi y))$, which is zero on the boundary. Its divergence is zero, so the exact stress does not depend on $\lambda$ and stays bounded.
@@ -278,6 +315,7 @@ python validation/corner_singularity.py
 python validation/estimator_limits.py
 python validation/elasticity_convergence.py
 python validation/cantilever.py
+python validation/plate_with_hole.py
 python validation/incompressible.py
 python validation/report.py
 python -m pytest validation
