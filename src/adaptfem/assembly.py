@@ -47,8 +47,7 @@ def boundary_load(space, flux, edges):
     values = values[[0, 1, 5][: space.degree + 1]]
     start, end = np.moveaxis(space.mesh.points[space.mesh.edges[edges]], 1, 0)
     x, y = (start[:, :, None] + (end - start)[:, :, None] * points).transpose(1, 0, 2)
-    lengths = np.linalg.norm(end - start, axis=1)
-    local = lengths[:, None] * (weights * flux(x, y)) @ values.T
+    local = space.mesh.edge_lengths[edges][:, None] * (weights * flux(x, y)) @ values.T
     return np.bincount(space.edge_nodes[edges].ravel(), local.ravel(), len(space.nodes))
 
 
