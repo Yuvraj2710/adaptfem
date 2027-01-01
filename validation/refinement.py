@@ -32,7 +32,7 @@ def last_mesh(spaces_and_rows):
     }
 
 
-def rate(rows, error):
-    """The exponent r of an error ~ N^-r, fitted to all meshes with more than 1000 unknowns."""
-    n, size = np.array([(r["unknowns"], r[error]) for r in rows if r["unknowns"] > 1000]).T
+def rate(rows, error, least=1000):
+    """The exponent r of an error ~ N^-r, fitted to all meshes with more unknowns than the least."""
+    n, size = np.array([(r["unknowns"], r[error]) for r in rows if r["unknowns"] > least]).T
     return -np.polyfit(np.log(n), np.log(size), 1)[0]

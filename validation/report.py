@@ -3,10 +3,11 @@
 import hashlib
 from fractions import Fraction
 
+import corner_singularity
+import elastic_corner
 import matplotlib
 import numpy as np
 import records
-from corner_singularity import RATES
 from matplotlib.figure import Figure
 from poisson_convergence import orders
 from refinement import rate
@@ -187,19 +188,18 @@ def index_table():
 def elastic_index_table():
     smooth = records.read("elasticity_convergence")["data"]
     hole = records.read("plate_with_hole")["data"]["circle"]
-    return first_and_last_index(
-        {
-            "Smooth displacement, plane strain": (
-                smooth["plane strain"]["perturbed"],
-                "energy_error",
-            ),
-            "Smooth displacement, plane stress": (
-                smooth["plane stress"]["perturbed"],
-                "energy_error",
-            ),
-            "Plate with a hole": (hole, "relative_energy_error"),
-        }
-    )
+    singular = with_usual_marking(records.read("elastic_corner")["data"])
+    studies = {
+        f"Smooth displacement, {name}": (study["perturbed"], "energy_error")
+        for name, study in smooth.items()
+    }
+    for name, study in {
+        "Plate with a hole": hole,
+        "Singular stress, uniform refinement": singular["uniform"],
+        "Singular stress, adaptive refinement": singular["adaptive"],
+    }.items():
+        studies[name] = study, "relative_energy_error"
+    return first_and_last_index(studies)
 
 
 def first_and_last_index(studies):
@@ -213,9 +213,10 @@ def first_and_last_index(studies):
 
 
 def index(row, error):
-    """The effectivity index. A relative error is compared with an estimate that is relative too."""
-    estimate = "relative_estimate" if error.startswith("relative") else "estimate"
-    return row[estimate] / row[error]
+    """The effectivity index. Both the error and the estimate are relative, or none of them is."""
+    if "relative_estimate" in row:
+        return row["relative_estimate"] / row[error]
+    return row["estimate"] / row[error.removeprefix("relative_")]
 
 
 def incompressible_index_table():
@@ -231,21 +232,57 @@ def incompressible_index_table():
 
 def corner_table():
     record = records.read("corner_singularity")
+    rates = corner_singularity.RATES
+    lines = rate_lines(record["data"], rates, "relative_h1_error", "H1 error", 0.02)
+    return "\n".join([*lines, "", origin(record)])
+
+
+def elastic_corner_table():
+    record = records.read("elastic_corner")
+    data, rates = with_usual_marking(record["data"]), elastic_corner.RATES
+    lines = rate_lines(data, rates, "relative_energy_error", "energy error", 0.05)
+    return "\n".join([*lines, "", origin(record)])
+
+
+def with_usual_marking(data):
+    return {"uniform": data["uniform"], "adaptive": data["adaptive, 0.5"]}
+
+
+def rate_lines(data, rates, error, name, goal):
+    """Measured rates, last meshes, and the unknowns that bring the error below a goal."""
+    title = name[0].upper() + name[1:]
     lines = [
         "| Element | Refinement | Rate expected | Rate measured | Unknowns, last mesh "
-        "| H1 error, last mesh | Unknowns for an H1 error of 2 % |",
+        f"| {title}, last mesh | Unknowns for an {name} of {100 * goal:.0f} % |",
         "|---|---|" + "---:|" * 5,
     ]
     for element in ("P1", "P2"):
-        for refinement in ("uniform", "adaptive"):
-            rows = record["data"][refinement][element]
-            expected = Fraction(RATES[refinement][element]).limit_denominator(9)
-            enough = next(row["unknowns"] for row in rows if row["relative_h1_error"] < 0.02)
-            measured = f"{rate(rows, 'h1_error'):.3f}"
-            cells = element, refinement, expected, measured, rows[-1]["unknowns"]
-            cells += f"{100 * rows[-1]['relative_h1_error']:.3g} %", enough
-            lines.append("| " + " | ".join(map(str, cells)) + " |")
-    return "\n".join([*lines, "", origin(record)])
+        for refinement, elements in data.items():
+            rows = elements[element]
+            last, enough = rows[-1], next(row for row in rows if row[error] < goal)
+            cells = [element, refinement, written(rates[refinement][element])]
+            cells += [f"{rate(rows, error):.3f}", str(last["unknowns"])]
+            cells += [f"{100 * last[error]:.3g} %", str(enough["unknowns"])]
+            lines.append("| " + " | ".join(cells) + " |")
+    return lines
+
+
+def written(power):
+    """A rate as a simple fraction, if it is one."""
+    fraction = Fraction(power).limit_denominator(9)
+    return str(fraction) if abs(fraction - power) < 1e-9 else f"{power:.3f}"
+
+
+def marking_table():
+    """The measured rates for the singular stress with each marking fraction."""
+    data, fractions = records.read("elastic_corner")["data"], elastic_corner.FRACTIONS
+    lines = ["| Marking fraction | " + " | ".join(map(str, fractions)) + " |"]
+    lines += ["|---|" + "---:|" * len(fractions)]
+    for element, least in (("P1", 1000), ("P2", 1000), ("P2", 10_000)):
+        runs = [data[f"adaptive, {fraction}"][element] for fraction in fractions]
+        rates = [f"{rate(rows, 'relative_energy_error', least):.3f}" for rows in runs]
+        lines.append(f"| {element}, more than {least} unknowns | " + " | ".join(rates) + " |")
+    return "\n".join(lines)
 
 
 def index_lines(studies):
@@ -301,9 +338,19 @@ def poisson_figure(data):
 
 
 def corner_figure(data):
+    title = "Relative error in the $H^1$ seminorm"
+    return rate_figure(data, corner_singularity.RATES, "relative_h1_error", title)
+
+
+def elastic_corner_figure(data):
+    data, title = with_usual_marking(data), "Relative error in the energy norm"
+    return rate_figure(data, elastic_corner.RATES, "relative_energy_error", title)
+
+
+def rate_figure(data, rates, error, title):
     figure = Figure(figsize=(8, 3.8), layout="constrained")
     left, right = figure.subplots(1, 2, sharex=True)
-    left.set(title="Relative error in the $H^1$ seminorm", yscale="log")
+    left.set(title=title, yscale="log")
     right.set(title="Effectivity index", ylim=(0, 10))
     for panel in (left, right):
         panel.set(xscale="log", xlabel="unknowns N")
@@ -312,12 +359,12 @@ def corner_figure(data):
     for refinement, filled in {"uniform": False, "adaptive": True}.items():
         for k, color in COLORS.items():
             rows, name = data[refinement][f"P{k}"], f"P{k}, {refinement}"
-            n, error = np.array([(row["unknowns"], row["relative_h1_error"]) for row in rows]).T
-            ratios = [index(row, "h1_error") for row in rows]
+            n, errors = np.array([(row["unknowns"], row[error]) for row in rows]).T
+            ratios = [index(row, error) for row in rows]
             inside, edge = (color, "white") if filled else ("white", color)
             marks = MARKS | {"markersize": 6, "markerfacecolor": inside, "markeredgecolor": edge}
-            left.plot(n, error, "o-", color=color, **marks)
-            left.annotate(name, (n[-1], error[-1]), (8, 0), **BESIDE)
+            left.plot(n, errors, "o-", color=color, **marks)
+            left.annotate(name, (n[-1], errors[-1]), (8, 0), **BESIDE)
             right.plot(n, ratios, "o-", color=color, **marks)
             # The two lines for P1 almost coincide, so their labels move apart.
             right.annotate(name, (n[-1], ratios[-1]), (8, 5 if filled else -5), **BESIDE)
@@ -328,11 +375,11 @@ def corner_figure(data):
         ("adaptive", 1, 0.6, -9),
         ("adaptive", 2, 0.4, -9),
     ):
-        row, power = data[refinement][f"P{k}"][-1], RATES[refinement][f"P{k}"]
+        row, power = data[refinement][f"P{k}"][-1], rates[refinement][f"P{k}"]
         n = row["unknowns"] * np.array([1 / 20, 20**-0.5, 1])
-        line = gap * row["relative_h1_error"] * (n / n[-1]) ** -power
+        line = gap * row[error] * (n / n[-1]) ** -power
         left.plot(n, line, "--", color=MUTED, linewidth=1.5)
-        label = f"$N^{{-{Fraction(power).limit_denominator(9)}}}$"
+        label = f"$N^{{-{written(power)}}}$"
         left.annotate(label, (n[1], line[1]), (shift, shift), color=MUTED, ha="center", **BESIDE)
     return figure
 
@@ -354,6 +401,7 @@ DRAWINGS = {
     "poisson_convergence": poisson_figure,
     "corner_singularity": corner_figure,
     "corner_meshes": mesh_figure,
+    "elastic_corner": elastic_corner_figure,
 }
 
 
@@ -385,6 +433,8 @@ def fill_in(text):
         "polygon": polygon_table,
         "elastic_index": elastic_index_table,
         "incompressible_index": incompressible_index_table,
+        "elastic_corner": elastic_corner_table,
+        "marking": marking_table,
     }
     for name, tables in tables_of.items():
         begin, end = f"<!-- begin {name} -->", f"<!-- end {name} -->"
