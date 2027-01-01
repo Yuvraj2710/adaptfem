@@ -12,7 +12,7 @@ import numpy as np
 import records
 
 from adaptfem.errors import h1_seminorm_error
-from adaptfem.estimator import estimate, residual_terms
+from adaptfem.estimator import VERTICES, estimate, residual_terms
 from adaptfem.lagrange import Space
 from adaptfem.mesh import Mesh, l_shape, unit_square
 from adaptfem.poisson import solve
@@ -51,7 +51,7 @@ def measure_without_boundary_term(space, source, solution, gradient):
     u = solve(space, source, solution)
     return {
         "h1_error": h1_seminorm_error(space, u, gradient),
-        "estimate": np.sqrt(residual_terms(space, u, source).sum()),
+        "estimate": np.sqrt(residual_terms(space, space.gradient(u, VERTICES), source).sum()),
     }
 
 

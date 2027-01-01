@@ -16,6 +16,9 @@ from adaptfem.lagrange import edge_basis
 from adaptfem.mesh import EDGE_VERTICES
 from adaptfem.quadrature import interval_rule, triangle_rule
 
+# The vertices of the reference triangle. The values there describe any linear function on it.
+VERTICES = np.array([(0, 0), (1, 0), (0, 1)])
+
 
 def estimate(space, u, source, boundary_value, flux=None, flux_edges=()):
     """The squared error indicator of every triangle. The arguments are those of poisson.solve.
@@ -24,35 +27,35 @@ def estimate(space, u, source, boundary_value, flux=None, flux_edges=()):
     depends on the angles of the triangles.
     """
     fixed_edges = space.mesh.boundary_edges_except(flux_edges)
-    return residual_terms(space, u, source, flux, flux_edges) + boundary_value_terms(
-        space, u, boundary_value, fixed_edges
-    )
+    residuals = residual_terms(space, space.gradient(u, VERTICES), source, flux, flux_edges)
+    return residuals + boundary_value_terms(space, u, boundary_value, fixed_edges)
 
 
-def residual_terms(space, u, source, flux=None, flux_edges=()):
-    """How far u is from satisfying the equation and the flux condition. Every triangle gets
+def residual_terms(space, field, source, flux=None, flux_edges=()):
+    """How far a vector field, such as the gradient of u, is from -div(field) = source.
 
-    - h^2 times the squared L2 norm of source + div(grad(u)), with the longest edge h,
+    The field is linear on every triangle, and field (n_triangles, 3, 2) holds its values at the
+    three vertices. Every triangle gets
+
+    - h^2 times the squared L2 norm of source + div(field), with the longest edge h,
     - for every interior edge, half of its length times the squared L2 norm of the jump of the
-      normal derivative of u, so that each of the two triangles gets one half,
+      normal component, so that each of the two triangles gets one half,
     - for every edge with a flux, its length times the squared L2 norm of flux minus the normal
-      derivative of u.
+      component.
     """
     mesh, flux_edges = space.mesh, np.asarray(flux_edges, dtype=int)
-    # The gradient is linear on every triangle, so its values at the three vertices describe it.
-    gradients = space.gradient(u, np.array([(0, 0), (1, 0), (0, 1)]))
     ends = mesh.triangles[:, EDGE_VERTICES]
     sides = np.diff(mesh.points[ends], axis=2)[:, :, 0]
     normals = np.stack([sides[:, :, 1], -sides[:, :, 0]], axis=2)
-    # The normals point outward and are as long as the edge. This gives the normal derivative
-    # times the length at both ends of every edge.
-    outflow = np.einsum("tied,tid->tie", gradients[:, EDGE_VERTICES], normals)
+    # The normals point outward and are as long as the edge. This gives the normal component times
+    # the length at both ends of every edge.
+    outflow = np.einsum("tied,tid->tie", field[:, EDGE_VERTICES], normals)
 
     points, weights = triangle_rule(2 * space.degree + 2)
     x, y = np.moveaxis(mesh.map(points), 2, 0)
     # By the divergence theorem, which needs only the mean along each edge.
-    laplacian = outflow.mean(axis=2).sum(axis=1) / mesh.areas
-    squares = np.sum(weights * (source(x, y) + laplacian[:, None]) ** 2, axis=1)
+    divergence = outflow.mean(axis=2).sum(axis=1) / mesh.areas
+    squares = np.sum(weights * (source(x, y) + divergence[:, None]) ** 2, axis=1)
     diameters = mesh.edge_lengths[mesh.triangle_edges].max(axis=1)
     inside = diameters**2 * 2 * mesh.areas * squares
 
