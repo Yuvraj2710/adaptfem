@@ -47,6 +47,11 @@ def test_only_edges_on_the_boundary_have_one_triangle(mesh):
     assert np.all(mesh.edge_triangles[~on_boundary] >= 0)
 
 
+def test_map_takes_the_reference_vertices_to_the_vertices(mesh):
+    corners = mesh.map(np.array([(0, 0), (1, 0), (0, 1)]))
+    assert np.allclose(corners, mesh.points[mesh.triangles], rtol=0, atol=1e-15)
+
+
 def test_uniform_refinement_halves_every_triangle():
     coarse = unit_square(3, jitter=0.25, seed=3)
     fine = refine_uniformly(coarse)

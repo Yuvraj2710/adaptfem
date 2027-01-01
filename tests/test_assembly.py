@@ -1,6 +1,6 @@
 import pytest
 
-from adaptfem.assembly import mass, stiffness
+from adaptfem.assembly import load, mass, stiffness
 from adaptfem.lagrange import Space
 from adaptfem.mesh import unit_square
 
@@ -29,3 +29,14 @@ def test_mass_gives_the_integral_of_a_product(space):
     v = polynomial(space, lambda x, y: y, lambda x, y: y**2)
     integral = 1 / 4 if space.degree == 1 else 1 / 9
     assert u @ (mass(space) @ v) == pytest.approx(integral, rel=1e-12)
+
+
+def test_load_gives_the_integral_of_source_and_polynomial(space):
+    k = space.degree
+    u = polynomial(space, lambda x, y: x, lambda x, y: x**2)
+    vector = load(space, lambda x, y: x ** (k + 1) * y)
+    assert vector @ u == pytest.approx(1 / (2 * k + 2) / 2, rel=1e-12)
+
+
+def test_load_accepts_a_constant_source(space):
+    assert load(space, lambda x, y: 3.0).sum() == pytest.approx(3, rel=1e-12)

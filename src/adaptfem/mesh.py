@@ -48,6 +48,10 @@ class Mesh:
         self.edge_triangles[count == 1, 1] = -1
         self.boundary_edges = np.flatnonzero(count == 1)
 
+    def map(self, points):
+        """Coordinates (n_triangles, n_points, 2) of reference points in every triangle."""
+        return self.points[self.triangles[:, :1]] + points @ self.jacobians.transpose(0, 2, 1)
+
 
 def refine_uniformly(mesh):
     """Split every triangle into four similar ones by joining the midpoints of its edges."""
