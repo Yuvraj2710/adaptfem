@@ -88,6 +88,32 @@ def elasticity_tables():
     return "\n".join([*lines, "", origin(record)])
 
 
+def cantilever_tables():
+    record = records.read("cantilever")
+    lengths, deflections = record["data"]["slender_beams"].values()
+    lines = ["| L / D | " + " | ".join(map(str, lengths)) + " |", "|---|" + "---:|" * len(lengths)]
+    for name, values in deflections.items():
+        lines.append(f"| {name} | " + " | ".join(f"{value:.4f}" for value in values) + " |")
+    return "\n".join([*lines, "", origin(record)])
+
+
+def refined_beam_table():
+    """The deflection and the energy error on finer and finer meshes of one beam."""
+    results = records.read("cantilever")["data"]["refinement"]
+    heads, columns = ["Squares over the depth"], []
+    columns.append([str(row["rectangles_over_depth"]) for row in results["P1"]])
+    for element, rows in results.items():
+        heads += [f"{element}, unknowns", "deflection too small by", "energy error", "order"]
+        columns.append([str(row["unknowns"]) for row in rows])
+        columns.append([f"{100 * (1 - row['deflection']):.2g} %" for row in rows])
+        columns.append([f"{100 * row['relative_energy_error']:.3g} %" for row in rows])
+        measured = orders(rows, "relative_energy_error")
+        columns.append(["", *(f"{order:.3f}" for order in measured)])
+    lines = ["| " + " | ".join(heads) + " |", "|" + "---:|" * len(columns)]
+    lines += ["| " + " | ".join(cells) + " |" for cells in zip(*columns, strict=True)]
+    return "\n".join(lines)
+
+
 def index_table():
     """The estimated error divided by the true one, on the first and the last mesh of a study."""
     smooth = records.read("poisson_convergence")["data"]
@@ -254,6 +280,8 @@ def fill_in(text):
         "corner_singularity": corner_table,
         "estimator_limits": limits_tables,
         "elasticity_convergence": elasticity_tables,
+        "cantilever": cantilever_tables,
+        "refined_beam": refined_beam_table,
     }
     for name, tables in tables_of.items():
         begin, end = f"<!-- begin {name} -->", f"<!-- end {name} -->"

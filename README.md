@@ -181,6 +181,48 @@ Seed 0, Python 3.15.2, NumPy 2.6.0, SciPy 1.18.1, Apple M3.
 
 <!-- end elasticity_convergence -->
 
+### Cantilever beam and shear locking
+
+A thin beam of length $L$ and depth $D$ is held at $x = 0$ and bent by a force $P$ at $x = L$, with $E = 1$, $\nu = 0.3$ and plane stress. Beam theory gives the deflection $P L^3 / (3 E I)$ of the loaded end, where $I = D^3 / 12$. The exact solution for a plane elastic body is that of Timoshenko and Goodier, Theory of Elasticity, as printed in equations (40) and (41) of [this paper](https://arxiv.org/abs/1308.0802). Its deflection is larger by the factor $1 + (4 + 5 \nu) D^2 / (8 L^2)$, so beam theory holds for slender beams. The displacement of this solution is prescribed at $x = 0$. If it were zero there, this solution would not hold, and the stress would be unbounded at the two corners.
+
+The table lists the deflection of the loaded end divided by the exact one. The meshes consist of rectangles that are cut into two triangles each. Their number stays the same while the beam gets longer.
+
+<!-- begin cantilever -->
+
+| L / D | 2 | 4 | 8 | 16 | 32 | 64 |
+|---|---:|---:|---:|---:|---:|---:|
+| Beam theory | 0.8533 | 0.9588 | 0.9894 | 0.9973 | 0.9993 | 0.9998 |
+| P2, 16 by 2 rectangles | 0.9996 | 0.9999 | 0.9999 | 0.9998 | 0.9996 | 0.9993 |
+| P1, 16 by 2 rectangles | 0.6913 | 0.6269 | 0.5437 | 0.3697 | 0.1629 | 0.0503 |
+| P1, 16 by 2 rectangles, estimated | 0.6281 | 0.6074 | 0.5369 | 0.3666 | 0.1616 | 0.0499 |
+| P1, 16 by 4 rectangles | 0.8820 | 0.8303 | 0.7026 | 0.4384 | 0.1752 | 0.0515 |
+| P1, 32 by 2 rectangles | 0.6960 | 0.6466 | 0.6130 | 0.5391 | 0.3678 | 0.1621 |
+
+No random numbers, Python 3.15.2, NumPy 2.6.0, SciPy 1.18.1, Apple M3.
+
+<!-- end cantilever -->
+
+P1 is too stiff, and the more so the longer its triangles are compared with the depth of the beam. This is known as shear locking. It is a property of the element and not an error in the code. The strain of P1 is constant on every triangle. If the corners of the triangles move as they should in a bent beam, each triangle therefore gets a shear strain that does not exist in the beam. Bending then needs
+
+$$s = 1 + \frac{3}{2 (1 + \nu)} \frac{a^2}{D^2} + \left( \frac{3}{1 - \nu^2} - 1 \right) \frac{b^2}{D^2}$$
+
+times the exact energy, where $a$ and $b$ are the sides of the rectangles along the beam and over its depth. The row "estimated" is $1 / s$, and it agrees with the computed deflection of slender beams. The term with $a^2$ is the energy of the false shear strain. It does not contain $b$, so more triangles over the depth do not remove the locking. Only shorter triangles do.
+
+P2 contains all quadratic displacements, among them pure bending, and does not lock.
+
+If the mesh is refined, both elements converge. This table is for $L / D = 8$ and rectangles that are squares. The energy error is the energy norm of the error divided by that of the exact solution, and should fall with order 1 for P1 and with order 2 for P2.
+
+<!-- begin refined_beam -->
+
+| Squares over the depth | P1, unknowns | deflection too small by | energy error | order | P2, unknowns | deflection too small by | energy error | order |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2 | 96 | 46 % | 67.9 % |  | 320 | 0.013 % | 1.6 % |  |
+| 4 | 320 | 18 % | 42 % | 0.694 | 1152 | 0.001 % | 0.423 % | 1.920 |
+| 8 | 1152 | 5.1 % | 22.5 % | 0.898 | 4352 | 7.3e-05 % | 0.109 % | 1.962 |
+| 16 | 4352 | 1.3 % | 11.5 % | 0.972 | 16896 | 5.2e-06 % | 0.0275 % | 1.982 |
+
+<!-- end refined_beam -->
+
 ### Other checks
 
 - Material: in both cases, the stress agrees with Hooke's law in three dimensions ([tests/test_elasticity.py](tests/test_elasticity.py)).
@@ -208,6 +250,7 @@ python validation/poisson_convergence.py
 python validation/corner_singularity.py
 python validation/estimator_limits.py
 python validation/elasticity_convergence.py
+python validation/cantilever.py
 python validation/report.py
 python -m pytest validation
 ```
