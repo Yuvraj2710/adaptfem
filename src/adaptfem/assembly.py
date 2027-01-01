@@ -4,7 +4,7 @@ import numpy as np
 from scipy import sparse
 
 from adaptfem.lagrange import basis
-from adaptfem.quadrature import triangle_rule
+from adaptfem.quadrature import interval_rule, triangle_rule
 
 
 def stiffness(space):
@@ -36,6 +36,20 @@ def load(space, source):
     x, y = np.moveaxis(space.mesh.map(points), 2, 0)
     local = 2 * space.mesh.areas[:, None] * (weights * source(x, y)) @ values.T
     return np.bincount(space.triangle_nodes.ravel(), local.ravel(), len(space.nodes))
+
+
+def boundary_load(space, flux, edges):
+    """The vector of the integrals of flux(x, y) phi_i along the given edges."""
+    points, weights = interval_rule(2 * space.degree + 2)
+    # The edge from (0, 0) to (1, 0) of the reference triangle stands for every edge. Apart from
+    # the functions of its two vertices and its midpoint, all others are zero along it.
+    values, _ = basis(space.degree, np.column_stack([points, 0 * points]))
+    values = values[[0, 1, 5][: space.degree + 1]]
+    start, end = np.moveaxis(space.mesh.points[space.mesh.edges[edges]], 1, 0)
+    x, y = (start[:, :, None] + (end - start)[:, :, None] * points).transpose(1, 0, 2)
+    lengths = np.linalg.norm(end - start, axis=1)
+    local = lengths[:, None] * (weights * flux(x, y)) @ values.T
+    return np.bincount(space.edge_nodes[edges].ravel(), local.ravel(), len(space.nodes))
 
 
 def add_up(space, local):

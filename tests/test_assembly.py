@@ -1,6 +1,6 @@
 import pytest
 
-from adaptfem.assembly import load, mass, stiffness
+from adaptfem.assembly import boundary_load, load, mass, stiffness
 from adaptfem.lagrange import Space
 from adaptfem.mesh import unit_square
 
@@ -40,3 +40,9 @@ def test_load_gives_the_integral_of_source_and_polynomial(space):
 
 def test_load_accepts_a_constant_source(space):
     assert load(space, lambda x, y: 3.0).sum() == pytest.approx(3, rel=1e-12)
+
+
+def test_boundary_load_gives_the_integral_along_a_side(space):
+    k, right = space.degree, space.mesh.boundary_edges_where(lambda x, y: x == 1)
+    vector = boundary_load(space, lambda x, y: x * y**3, right)
+    assert vector @ space.nodes[:, 1] ** k == pytest.approx(1 / (k + 4), rel=1e-12)
