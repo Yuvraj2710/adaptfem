@@ -61,16 +61,19 @@ class Mesh:
 
 
 def refine_uniformly(mesh):
-    """Split every triangle into four similar ones by joining the midpoints of its edges."""
+    """Split every triangle into four similar ones by joining the midpoints of its edges.
+
+    Each of them lists its vertices in the same order as the triangle it came from.
+    """
     points = np.vstack([mesh.points, mesh.points[mesh.edges].mean(axis=1)])
     a, b, c = mesh.triangles.T
     d, e, f = len(mesh.points) + mesh.triangle_edges.T
-    children = (a, f, e), (b, d, f), (c, e, d), (d, e, f)
+    children = (a, f, e), (f, b, d), (e, d, c), (d, e, f)
     return Mesh(points, np.vstack([np.column_stack(child) for child in children]))
 
 
 def unit_square(n, jitter=0.0, seed=0):
-    """A mesh of n by n squares, each cut into two triangles.
+    """A mesh of n by n squares, each cut into two triangles that list their right angle first.
 
     With jitter, every interior point moves by up to that fraction of the square size in x and y.
     """
@@ -83,5 +86,5 @@ def unit_square(n, jitter=0.0, seed=0):
 
     low = np.add.outer((n + 1) * np.arange(n), np.arange(n)).ravel()
     right, top, opposite = low + n + 1, low + 1, low + n + 2
-    lower, upper = np.column_stack([low, right, opposite]), np.column_stack([low, opposite, top])
+    lower, upper = np.column_stack([right, opposite, low]), np.column_stack([top, low, opposite])
     return Mesh(points, np.vstack([lower, upper]))
