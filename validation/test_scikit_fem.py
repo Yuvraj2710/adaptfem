@@ -36,7 +36,8 @@ def spaces(request):
     """Our space, theirs, and for each of our nodes the number that scikit-fem gives it."""
     name, degree = request.param
     ours = Space(MESHES[name], degree)
-    their_mesh = skfem.MeshTri(ours.mesh.points.T, ours.mesh.triangles.T)
+    # By default it sorts the vertices, and then a reference point is not the same point in both.
+    their_mesh = skfem.MeshTri(ours.mesh.points.T, ours.mesh.triangles.T, sort_t=False)
     theirs = skfem.Basis(their_mesh, ELEMENTS[degree], intorder=8)
     distance, numbers = KDTree(theirs.doflocs.T).query(ours.nodes)
     assert distance.max() < 1e-14 and len(np.unique(numbers)) == theirs.N == len(ours.nodes)
@@ -126,7 +127,7 @@ def test_thermal_stresses_agree(spaces):
 
     young, ratio, expansion = 200, 0.3, 0.1
     ours, theirs, numbers = spaces
-    top, center = side_where(theirs.mesh, 1), np.full((1, 2), 1 / 3)
+    top, points = side_where(theirs.mesh, 1), np.array([(0.2, 0.3), (0.6, 0.1), (0.1, 0.8)])
     others = np.setdiff1d(theirs.mesh.boundary_facets(), top)
 
     def solved(basis, matrix, load, along_top, values):
@@ -136,8 +137,8 @@ def test_thermal_stresses_agree(spaces):
         fixed = basis.get_dofs(others).flatten()
         return skfem.solve(*skfem.condense(matrix, load, x=values, D=fixed))
 
-    def at_centers(basis, values):
-        rule = center.T, np.array([0.5])
+    def at_points(basis, values):
+        rule = points.T, np.ones(len(points))
         return skfem.Basis(basis.mesh, basis.elem, quadrature=rule).interpolate(values)
 
     temperature = solved(
@@ -167,16 +168,16 @@ def test_thermal_stresses_agree(spaces):
         lambda v, w: dot(traction(*w.x), v),
         given,
     )
-    strain = np.array(eye(-expansion * at_centers(theirs, temperature), 3))
-    strain[:2, :2] += sym_grad(at_centers(vectors, u))
-    stress = np.moveaxis(hooke(strain)[:2, :2, :, 0], 2, 0)
+    strain = np.array(eye(-expansion * at_points(theirs, temperature), 3))
+    strain[:2, :2] += sym_grad(at_points(vectors, u))
+    stress = np.moveaxis(hooke(strain)[:2, :2], (2, 3), (0, 1))
 
     edges = ours.mesh.boundary_edges_where(lambda x, y: y == 1)
     material = thermoelasticity.plane_strain(young, ratio, expansion)
     heat = poisson.solve(ours, source, wall, flux, edges)
     data = material, heat, force, displacement, traction, (edges, edges)
     our_u = thermoelasticity.solve(ours, *data)
-    our_stress = thermoelasticity.stress(ours, our_u, material, heat, center)[:, 0]
+    our_stress = thermoelasticity.stress(ours, our_u, material, heat, points)
     assert relative_difference(heat, temperature[numbers]) < 1e-12
     assert relative_difference(our_u, u[order]) < 1e-12
     assert relative_difference(our_stress, stress) < 1e-12
