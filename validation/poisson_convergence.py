@@ -43,7 +43,7 @@ def measure(mesh, degree):
         "nodes": len(space.nodes),
         "l2_error": l2_error(space, u, solution),
         "h1_error": h1_seminorm_error(space, u, gradient),
-        "estimate": np.sqrt(estimate(space, u, source, flux, right_side).sum()),
+        "estimate": np.sqrt(estimate(space, u, source, solution, flux, right_side).sum()),
     }
 
 

@@ -1,8 +1,8 @@
 """Cases in which the estimated error is too small or far too large.
 
-The theory of the estimator assumes that the solution is zero on the Dirichlet boundary. Its
-constants depend on the angles of the triangles, and its upper bound holds only for the error in the
-whole domain. Each of the three cases goes beyond one of these limits.
+The constants of the estimator depend on the angles of the triangles, and its upper bound holds only
+for the error in the whole domain. Two of the cases go beyond these limits. The other one leaves out
+the term for the boundary values, to show why it is needed.
 """
 
 from itertools import islice
@@ -12,7 +12,7 @@ import numpy as np
 import records
 
 from adaptfem.errors import h1_seminorm_error
-from adaptfem.estimator import estimate
+from adaptfem.estimator import estimate, residual_terms
 from adaptfem.lagrange import Space
 from adaptfem.mesh import Mesh, l_shape, unit_square
 from adaptfem.poisson import solve
@@ -39,11 +39,19 @@ STRETCHED = {
 }
 
 
-def measure(space, source, solution, gradient):
+def measure(space, source, solution, gradient, flux=None, flux_edges=()):
+    u = solve(space, source, solution, flux, flux_edges)
+    return {
+        "h1_error": h1_seminorm_error(space, u, gradient),
+        "estimate": np.sqrt(estimate(space, u, source, solution, flux, flux_edges).sum()),
+    }
+
+
+def measure_without_boundary_term(space, source, solution, gradient):
     u = solve(space, source, solution)
     return {
         "h1_error": h1_seminorm_error(space, u, gradient),
-        "estimate": np.sqrt(estimate(space, u, source).sum()),
+        "estimate": np.sqrt(residual_terms(space, u, source).sum()),
     }
 
 
@@ -58,24 +66,44 @@ def boundary_values():
         return w * np.cos(w * x) * np.exp(-w * y), -w * solution(x, y)
 
     return {
-        f"P{degree}": [
+        f"P{degree}{name}": [
             {"squares_per_side": n}
-            | measure(Space(unit_square(n), degree), lambda x, y: 0, solution, gradient)
+            | measured(Space(unit_square(n), degree), lambda x, y: 0, solution, gradient)
             for n in (4, 8, 16, 32, 64)
         ]
         for degree in (1, 2)
+        for name, measured in {
+            "": measure,
+            " without the term": measure_without_boundary_term,
+        }.items()
     }
 
 
 def stretched_triangles():
-    """The unit square with 16 by 16 squares, compressed in y by the aspect ratio."""
-    mesh, results = unit_square(16), {}
-    for name, (degree, *problem) in STRETCHED.items():
-        results[name] = []
-        for ratio in (1, 3, 10, 30, 100):
-            space = Space(Mesh(mesh.points * (1, 1 / ratio), mesh.triangles), degree)
-            results[name].append({"aspect_ratio": ratio} | measure(space, *problem))
-    return results
+    """The problems above on triangles that get thinner and thinner."""
+    return {
+        name: [
+            {"aspect_ratio": ratio} | measure_compressed(16, ratio, *problem)
+            for ratio in (1, 3, 10, 30, 100)
+        ]
+        for name, problem in STRETCHED.items()
+    }
+
+
+def measure_compressed(n, ratio, degree, source, solution, gradient):
+    """The unit square with n by n squares, compressed in y by the aspect ratio.
+
+    The flux is given on the two long sides. With boundary values there, the term for their error
+    would hide on a coarse mesh how small the other terms get.
+    """
+    mesh = unit_square(n)
+    space = Space(Mesh(mesh.points * (1, 1 / ratio), mesh.triangles), degree)
+    long_sides = space.mesh.boundary_edges_where(lambda x, y: (x > 0) & (x < 1))
+
+    def flux(x, y):
+        return np.where(y > 0, 1, -1) * gradient(x, y)[1]
+
+    return measure(space, source, solution, gradient, flux, long_sides)
 
 
 def part_of_the_domain():

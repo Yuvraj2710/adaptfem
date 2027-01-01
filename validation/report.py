@@ -104,25 +104,31 @@ def corner_table():
     return "\n".join([*lines, "", origin(record)])
 
 
-def limits_tables():
+def index_lines(studies):
     """The effectivity index for each value of the parameter that comes first in every row."""
+    first = next(iter(studies.values()))
+    parameter = next(iter(first[0]))
+    heads = [parameter.replace("_", " ").capitalize(), *(str(row[parameter]) for row in first)]
+    lines = ["| " + " | ".join(heads) + " |", "|---|" + "---:|" * len(first)]
+    for name, rows in studies.items():
+        index = [f"{row['estimate'] / row['h1_error']:.2f}" for row in rows]
+        lines.append(f"| {name} | " + " | ".join(index) + " |")
+    return lines
+
+
+def boundary_table():
+    return "\n".join(index_lines(records.read("estimator_limits")["data"]["boundary_values"]))
+
+
+def limits_tables():
     record = records.read("estimator_limits")
     titles = {
-        "boundary_values": "Boundary values that are zero at every node of the coarsest meshes:",
         "stretched_triangles": "Stretched triangles:",
         "part_of_the_domain": "L-shaped domain without the square at the corner, uniform meshes:",
     }
     lines = []
     for case, title in titles.items():
-        studies = record["data"][case]
-        first = next(iter(studies.values()))
-        parameter = next(iter(first[0]))
-        heads = [parameter.replace("_", " ").capitalize(), *(str(row[parameter]) for row in first)]
-        lines += [title, "", "| " + " | ".join(heads) + " |", "|---|" + "---:|" * len(first)]
-        for name, rows in studies.items():
-            index = [f"{row['estimate'] / row['h1_error']:.2f}" for row in rows]
-            lines.append(f"| {name} | " + " | ".join(index) + " |")
-        lines.append("")
+        lines += [title, "", *index_lines(record["data"][case]), ""]
     return "\n".join([*lines, origin(record)])
 
 
@@ -223,6 +229,7 @@ def fill_in(text):
     tables_of = {
         "poisson_convergence": poisson_tables,
         "effectivity_index": index_table,
+        "boundary_values": boundary_table,
         "corner_singularity": corner_table,
         "estimator_limits": limits_tables,
     }
