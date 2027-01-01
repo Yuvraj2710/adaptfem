@@ -39,6 +39,25 @@ def test_energy_and_stress_of_a_known_difference(k):
     assert stress_error(space, u, (lam, mu), exact_stress) == pytest.approx(expected, rel=1e-12)
 
 
+@pytest.mark.parametrize("k", [1, 2])
+def test_a_wrong_temperature_counts_as_an_error_of_the_stress(k):
+    """The displacement is exact, and the exact temperature differs by x y from the given one."""
+    space = Space(unit_square(3, jitter=0.25, seed=1), k)
+    lam, mu, beta = material = 5.0, 2.0, 3.0
+    x, y = space.nodes.T
+    u, temperature = np.column_stack([2 * x, y]), x**k
+
+    def exact_stress(x, y):
+        normal = 3 * lam - beta * (x**k + x * y)
+        return normal + 4 * mu, normal + 2 * mu, 0
+
+    # The error is the pressure beta x y in both directions. It compresses the body by the strain
+    # beta x y / (2 lam + 2 mu) in both, and the square of x y integrates to 1/9.
+    arguments = space, u, material, exact_stress, None, temperature
+    assert energy_error(*arguments) == pytest.approx(beta / 3 / (lam + mu) ** 0.5, rel=1e-12)
+    assert stress_error(*arguments) == pytest.approx(beta / 3 * 2**0.5, rel=1e-12)
+
+
 @pytest.mark.parametrize("vertex", [0, 1, 2])
 def test_errors_at_a_singular_point(vertex):
     points = np.array([(0.1, 0.2), (1, 0.4), (0.4, 1)])
