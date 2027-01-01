@@ -6,6 +6,7 @@ What the code does not do. This list is updated with every stage.
 - Thermo-elasticity is steady and coupled one way. The deformation does not change the temperature, nothing depends on time, and the constants of the material do not depend on the temperature.
 - Temperature and displacement are computed on the same mesh and with the same degree.
 - In plane strain the code does not return the stress normal to the plane. In a heated body this can be the largest stress.
+- Where the temperature varies, P1 finds a false stress even in a body that is free to expand. The README shows [measured values](../README.md#false-stress-of-p1-in-free-expansion). P2 finds none if the temperature is linear.
 - There is no error estimator for the thermal stress. The estimators are for the temperature on its own, and for elasticity without thermal strain.
 - A displacement or traction can be prescribed along x and along y, but not normal to an inclined edge.
 - Elements are triangles with straight edges and degree 1 or 2. A curved boundary can only be approximated by straight edges. The code does not know the curve, so new points have to be moved onto it after every refinement. Otherwise the results approach the solution for a polygon, whose stress can be [unbounded at the corners](../README.md#plate-with-a-circular-hole).

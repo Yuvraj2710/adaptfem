@@ -103,6 +103,22 @@ def thermoelastic_tables():
     return elasticity_tables("thermoelastic_convergence")
 
 
+def free_expansion_table():
+    """The false stress on the mesh with moved points, in units of E alpha times Delta T."""
+    record = records.read("free_expansion")
+    results = {case: meshes["perturbed"] for case, meshes in record["data"].items()}
+
+    def percent(rows, form):
+        return [f"{100 * row['stress']:{form}} %" for row in rows]
+
+    columns = [("h", [f"{row['h']:.4f}" for row in results["plane strain"]["P1"]])]
+    for case, elements in results.items():
+        columns.append((f"P1, {case}", percent(elements["P1"], ".3g")))
+        columns.append(order_column(elements["P1"], "stress"))
+    columns.append(("P2, plane strain", percent(results["plane strain"]["P2"], ".0e")))
+    return "\n".join([*table(columns), "", origin(record)])
+
+
 def cantilever_tables():
     record = records.read("cantilever")
     lengths, deflections = record["data"]["slender_beams"].values()
@@ -462,6 +478,7 @@ def fill_in(text):
         "marking": marking_table,
         "adaptive_hole": adaptive_hole_table,
         "thermoelastic_convergence": thermoelastic_tables,
+        "free_expansion": free_expansion_table,
     }
     for name, tables in tables_of.items():
         begin, end = f"<!-- begin {name} -->", f"<!-- end {name} -->"

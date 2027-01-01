@@ -438,6 +438,28 @@ Seed 0, Python 3.15.2, NumPy 2.6.0, SciPy 1.18.1, Apple M3.
 
 The errors of the stress are a little larger than those [without a temperature](#convergence-for-a-smooth-displacement). This is the price for using only a part of the temperature in the stress. It does not change the orders.
 
+### False stress of P1 in free expansion
+
+Under a linear temperature, a body has no stress if nothing hinders its expansion. Its displacement is then quadratic, so P2 contains it, but P1 does not. Every triangle of P1 has a single strain, and would be free of stress if it expanded according to its mean temperature. But two neighbors with different mean temperatures would then stretch their common edge by different amounts. The displacement is continuous, so they cannot, and the difference appears as stress.
+
+The test is the unit square with the temperature $T = x$. The exact displacement is given on the side $x = 0$ to hold the body, and the other three sides are free. The table lists the root mean square of the stress on the mesh with randomly moved points, as a percentage of $E \alpha \Delta T$. This is the stress in a bar that is heated by $\Delta T$ and cannot expand. Here $\Delta T = 1$ is the difference between the highest and the lowest temperature.
+
+<!-- begin free_expansion -->
+
+| h | P1, plane strain | order | P1, plane stress | order | P2, plane strain |
+|---:|---:|---:|---:|---:|---:|
+| 0.4266 | 14.4 % |  | 10.5 % |  | 3e-13 % |
+| 0.2133 | 7.66 % | 0.911 | 5.52 % | 0.931 | 3e-12 % |
+| 0.1066 | 3.93 % | 0.963 | 2.81 % | 0.973 | 7e-12 % |
+| 0.0533 | 1.98 % | 0.988 | 1.42 % | 0.991 | 2e-11 % |
+| 0.0267 | 0.994 % | 0.996 | 0.709 % | 0.997 | 2e-10 % |
+
+Seed 0, Python 3.15.2, NumPy 2.6.0, SciPy 1.18.1, Apple M3.
+
+<!-- end free_expansion -->
+
+The false stress of P1 falls with order 1, like the error of its stress for the smooth solutions above. The stress of P2 is round-off.
+
 ### Other checks
 
 - Material: in both cases, the stress agrees with Hooke's law with thermal strain in three dimensions ([tests/test_thermoelasticity.py](tests/test_thermoelasticity.py)).
@@ -471,6 +493,7 @@ python validation/plate_with_hole.py
 python validation/incompressible.py
 python validation/elastic_corner.py
 python validation/thermoelastic_convergence.py
+python validation/free_expansion.py
 python validation/report.py
 python -m pytest validation
 ```
