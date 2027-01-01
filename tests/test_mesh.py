@@ -67,10 +67,11 @@ def test_boundary_edges_are_selected_by_their_midpoint():
 def test_uniform_refinement_halves_every_triangle():
     coarse = unit_square(3, jitter=0.25, seed=3)
     fine = refine_uniformly(coarse)
-    assert len(fine.triangles) == 4 * len(coarse.triangles)
     assert len(fine.points) == len(coarse.points) + len(coarse.edges)
-    assert np.allclose(fine.areas, np.tile(coarse.areas / 4, 4), rtol=1e-12)
-    assert fine.edge_lengths.max() == pytest.approx(coarse.edge_lengths.max() / 2, rel=1e-12)
+    # The columns of a jacobian are the two edges that start at the first vertex. In the triangle
+    # between the three midpoints they point the other way.
+    halves = np.concatenate([coarse.jacobians / 2] * 3 + [-coarse.jacobians / 2])
+    assert np.allclose(fine.jacobians, halves, rtol=0, atol=1e-15)
 
 
 def test_perturbed_mesh_depends_only_on_the_seed():
