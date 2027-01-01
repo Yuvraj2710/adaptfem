@@ -9,14 +9,21 @@ from adaptfem.quadrature import interval_rule, triangle_rule
 
 def stiffness(space):
     """The sparse matrix of the integrals of grad(phi_i) . grad(phi_j)."""
-    points, weights = triangle_rule(2 * space.degree - 2)
-    _, slopes = basis(space.degree, points)
-    # The map from the reference triangle has a constant derivative, which can leave the integral.
-    # The integral that remains is the same for every triangle.
-    reference = np.einsum("q,iqa,jqb->abij", weights, slopes, slopes)
     inverse = np.linalg.inv(space.mesh.jacobians)
     metric = 2 * space.mesh.areas[:, None, None] * (inverse @ inverse.transpose(0, 2, 1))
-    return add_up(space, np.tensordot(metric, reference, axes=2))
+    local = np.tensordot(metric, products_of_slopes(space.degree), axes=2)
+    return add_up(local, space.triangle_nodes)
+
+
+def products_of_slopes(degree):
+    """The integrals (2, 2, n_basis, n_basis) of d_a phi_i d_b phi_j over the reference triangle.
+
+    The map from there to another triangle has a constant derivative, which can leave the integral.
+    The integrals that remain are therefore the same for every triangle.
+    """
+    points, weights = triangle_rule(2 * degree - 2)
+    _, slopes = basis(degree, points)
+    return np.einsum("q,iqa,jqb->abij", weights, slopes, slopes)
 
 
 def mass(space):
@@ -24,7 +31,7 @@ def mass(space):
     points, weights = triangle_rule(2 * space.degree)
     values, _ = basis(space.degree, points)
     reference = (weights * values) @ values.T
-    return add_up(space, 2 * space.mesh.areas[:, None, None] * reference)
+    return add_up(2 * space.mesh.areas[:, None, None] * reference, space.triangle_nodes)
 
 
 def load(space, source):
@@ -47,9 +54,11 @@ def boundary_load(space, flux, edges):
     return np.bincount(space.edge_nodes[edges].ravel(), local.ravel(), len(space.nodes))
 
 
-def add_up(space, local):
-    """Add the matrices (n_triangles, n_basis, n_basis) of all triangles into one sparse matrix."""
-    rows = np.broadcast_to(space.triangle_nodes[:, :, None], local.shape)
-    columns = np.broadcast_to(space.triangle_nodes[:, None, :], local.shape)
-    shape = len(space.nodes), len(space.nodes)
-    return sparse.coo_array((local.ravel(), (rows.ravel(), columns.ravel())), shape).tocsr()
+def add_up(local, unknowns):
+    """Add the matrices (n_triangles, n, n) of all triangles into one sparse matrix.
+
+    The array unknowns (n_triangles, n) holds the numbers of their rows and columns.
+    """
+    rows = np.broadcast_to(unknowns[:, :, None], local.shape)
+    columns = np.broadcast_to(unknowns[:, None, :], local.shape)
+    return sparse.coo_array((local.ravel(), (rows.ravel(), columns.ravel()))).tocsr()
