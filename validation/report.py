@@ -373,7 +373,7 @@ def elastic_corner_table():
     return "\n".join([*lines, "", origin(record)])
 
 
-def heated_corner_table():
+def heated_corner_tables():
     """The measured rates of both errors, and their size on the last mesh."""
     record = records.read("heated_corner")
     runs = {
@@ -381,18 +381,20 @@ def heated_corner_table():
         for element in ("P1", "P2")
         for name in heated_corner.RUNS
     }
-    columns = [("Refinement", list(runs))]
-    for error, rates in heated_corner.RATES.items():
+    measured, errors = [("Refinement", list(runs))], [("Refinement", list(runs))]
+    last = [rows[-1] for *_, rows in runs.values()]
+    errors.append(("unknowns", [str(row["unknowns"]) for row in last]))
+    for error, field in FIELDS.items():
+        rates = heated_corner.RATES[error]
         expected = [
             written(rates[name][k]) if name in rates else "" for name, k, _ in runs.values()
         ]
-        columns.append((f"rate of the {FIELDS[error]}, expected", expected))
-        columns.append(("measured", [f"{rate(rows, error):.3f}" for *_, rows in runs.values()]))
-    last = [rows[-1] for *_, rows in runs.values()]
-    columns.append(("unknowns, last mesh", [str(row["unknowns"]) for row in last]))
-    for error, field in FIELDS.items():
-        columns.append((f"error of the {field}", [f"{100 * row[error]:.3g} %" for row in last]))
-    return "\n".join([*table(columns), "", origin(record)])
+        measured.append((f"{field}, expected", expected))
+        measured.append(("measured", [f"{rate(rows, error):.3f}" for *_, rows in runs.values()]))
+        errors.append((f"error of the {field}", [f"{100 * row[error]:.3g} %" for row in last]))
+    lines = ["Rates at which the two errors fall:", "", *table(measured), ""]
+    lines += ["Errors on the last mesh of every run:", "", *table(errors), ""]
+    return "\n".join([*lines, origin(record)])
 
 
 def expansion_table():
@@ -651,7 +653,7 @@ TABLES = {
     "thermal_index": thermal_index_table,
     "cylinder_index": cylinder_index_table,
     "thermal_incompressible_index": thermal_incompressible_index_table,
-    "heated_corner": heated_corner_table,
+    "heated_corner": heated_corner_tables,
     "free_expansion_index": expansion_table,
 }
 MARKED = re.compile(r"(<!-- begin (\w+) -->).*?(<!-- end \2 -->)", re.DOTALL)

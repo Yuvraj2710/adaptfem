@@ -224,14 +224,27 @@ The unknowns are those of the displacement and of the temperature together.
 
 <!-- begin heated_corner -->
 
-| Refinement | rate of the stress, expected | measured | rate of the temperature, expected | measured | unknowns, last mesh | error of the stress | error of the temperature |
-|---:|---:|---:|---:|---:|---:|---:|---:|
-| P1, uniform | 0.272 | 0.269 | 1/6 | 0.169 | 146560 | 4.11 % | 15.6 % |
-| P1, adaptive | 1/2 | 0.494 | 1/2 | 0.492 | 54960 | 1.19 % | 2.05 % |
-| P1, adaptive, stress only |  | 0.500 |  | 0.397 | 44895 | 1.32 % | 4.4 % |
-| P2, uniform | 0.272 | 0.272 | 1/6 | 0.168 | 146560 | 3.01 % | 13.4 % |
-| P2, adaptive | 1 | 1.021 | 1 | 1.027 | 42475 | 0.104 % | 0.245 % |
-| P2, adaptive, stress only |  | 0.955 |  | 0.638 | 49781 | 0.0938 % | 1.22 % |
+Rates at which the two errors fall:
+
+| Refinement | stress, expected | measured | temperature, expected | measured |
+|---:|---:|---:|---:|---:|
+| P1, uniform | 0.272 | 0.269 | 1/6 | 0.169 |
+| P1, adaptive | 1/2 | 0.494 | 1/2 | 0.492 |
+| P1, adaptive, stress only |  | 0.500 |  | 0.397 |
+| P2, uniform | 0.272 | 0.272 | 1/6 | 0.168 |
+| P2, adaptive | 1 | 1.021 | 1 | 1.027 |
+| P2, adaptive, stress only |  | 0.955 |  | 0.638 |
+
+Errors on the last mesh of every run:
+
+| Refinement | unknowns | error of the stress | error of the temperature |
+|---:|---:|---:|---:|
+| P1, uniform | 146560 | 4.11 % | 15.6 % |
+| P1, adaptive | 54960 | 1.19 % | 2.05 % |
+| P1, adaptive, stress only | 44895 | 1.32 % | 4.4 % |
+| P2, uniform | 146560 | 3.01 % | 13.4 % |
+| P2, adaptive | 42475 | 0.104 % | 0.245 % |
+| P2, adaptive, stress only | 49781 | 0.0938 % | 1.22 % |
 
 No random numbers, Python 3.15.2, NumPy 2.6.0, SciPy 1.18.1, Apple M3.
 
