@@ -62,4 +62,4 @@ class Space:
         """Gradients (n_triangles, n_points, 2) at reference points in all or some triangles."""
         _, slopes = basis(self.degree, points)
         local = np.tensordot(u[self.triangle_nodes[triangles]], slopes, axes=1)
-        return local @ np.linalg.inv(self.mesh.jacobians[triangles])
+        return local @ self.mesh.inverses[triangles]

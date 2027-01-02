@@ -10,7 +10,7 @@ from adaptfem.quadrature import interval_rule, triangle_rule
 
 def stiffness(space):
     """The sparse matrix of the integrals of grad(phi_i) . grad(phi_j)."""
-    inverse = np.linalg.inv(space.mesh.jacobians)
+    inverse = space.mesh.inverses
     metric = 2 * space.mesh.areas[:, None, None] * (inverse @ inverse.transpose(0, 2, 1))
     local = np.tensordot(metric, products_of_slopes(space.degree), axes=2)
     return add_up(local, space.triangle_nodes)
@@ -53,7 +53,7 @@ def pressure_load(space, pressure):
     values, slopes = basis(space.degree, points)
     reference = np.einsum("q,jq,iqa->jia", weights, values, slopes)
     local = np.tensordot(pressure[space.triangle_nodes], reference, axes=1)
-    local = 2 * space.mesh.areas[:, None, None] * (local @ np.linalg.inv(space.mesh.jacobians))
+    local = 2 * space.mesh.areas[:, None, None] * (local @ space.mesh.inverses)
     nodes, n = space.triangle_nodes.ravel(), len(space.nodes)
     return np.stack([np.bincount(nodes, local[:, :, c].ravel(), n) for c in (0, 1)], axis=1)
 
@@ -67,8 +67,7 @@ def divergence(space):
     points, weights = triangle_rule(2 * space.degree - 1)
     values, slopes = basis(space.degree, points)
     reference = np.einsum("q,iq,jqa->ija", weights, values, slopes)
-    inverse = np.linalg.inv(space.mesh.jacobians)
-    local = 2 * space.mesh.areas[:, None, None, None] * (reference @ inverse[:, None])
+    local = 2 * space.mesh.areas[:, None, None, None] * (reference @ space.mesh.inverses[:, None])
     nodes = space.triangle_nodes
     unknowns = (2 * nodes[:, :, None] + np.arange(2)).reshape(len(nodes), -1)
     return add_up(local.reshape(*nodes.shape, -1), nodes, unknowns)

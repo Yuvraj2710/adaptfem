@@ -37,7 +37,7 @@ def stiffness(space, material):
     Unknown number 2 n + c is the component c of the displacement at node n.
     """
     lam, mu = material
-    inverse = np.linalg.inv(space.mesh.jacobians)
+    inverse = space.mesh.inverses
     metric = np.einsum("t,tac,tbd->tcdab", 2 * space.mesh.areas, inverse, inverse)
     # The integrals of d_c phi_i d_d phi_j, with the indices triangle, c, d, i, j. In the product of
     # two vector-valued functions, c and d are the directions in which phi_i and phi_j point.
