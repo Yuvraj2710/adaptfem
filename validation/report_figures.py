@@ -130,6 +130,8 @@ def mesh_figure(data):
         panel.set_title(f"{element}, {mesh['unknowns']} unknowns, {len(triangles)} triangles")
         panel.set_aspect("equal")
         panel.set_axis_off()
+    # With a fixed aspect ratio, the first layout cuts off the titles. This makes a second one.
+    figure.draw_without_rendering()
     return figure
 
 
