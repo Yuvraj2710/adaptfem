@@ -7,7 +7,7 @@ python -m pip install -e ".[test,plot,validation]"
 python -m pytest validation
 ```
 
-- `test_scikit_fem.py`: matrices, load vectors, error indicators and a complete thermo-elastic solution against scikit-fem on the same mesh
+- `test_scikit_fem.py`: matrices, load vectors, error indicators, a complete thermo-elastic solution and coupled steps in time against scikit-fem on the same mesh
 - `poisson_convergence.py`: true and estimated errors of P1 and P2 for a smooth solution on a sequence of meshes
 - `corner_singularity.py`: true and estimated errors on uniform and adaptive meshes of the L-shaped domain, where the gradient of the solution is unbounded at the corner
 - `estimator_limits.py`: cases in which the estimated error is too small or far too large

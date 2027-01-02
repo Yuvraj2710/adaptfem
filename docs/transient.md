@@ -94,6 +94,7 @@ The mesh gives the orders of the steady problems, for both fields and both eleme
 
 - Patch test: on a mesh with moved points and with steps of different length, P1 reproduces a linear displacement and temperature, and P2 quadratic ones, up to round-off. Both change linearly in time. Forces, tractions, heat sources and fluxes are not zero, in plane strain and in plane stress ([tests/test_transient.py](../tests/test_transient.py)).
 - Sudden load: the first state after a sudden pull agrees with Hooke's law and with the balance of the heat content in three dimensions. In plane stress this is Kelvin's formula.
+- Comparison: displacement and temperature agree with [scikit-fem](https://github.com/kinnala/scikit-fem) on the same mesh up to round-off, after steps of different length under loads, heat sources and given values that change over time. scikit-fem uses the laws in three dimensions and also solves for the strain normal to the plane, which confirms the change of the capacity in plane stress ([validation/test_scikit_fem.py](../validation/test_scikit_fem.py)).
 - Energy: the balance above holds up to round-off, for steps from 0.001 to 50.
 - Steady state: after a very long step under constant loads, temperature and displacement are those of the [one-way coupling](thermoelasticity.md).
 - Units: the results are the same in scaled units and in SI units, in which the entries of the matrix differ by many orders of magnitude.
