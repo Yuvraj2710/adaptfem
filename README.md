@@ -583,6 +583,32 @@ The table lists the estimate for the [smooth problem](#convergence-for-a-smooth-
 
 For a smooth solution all errors fall with the same order, so both ratios stay the same. The heated corner is the problem of the next section. On uniform meshes the error of its temperature falls more slowly than that of its stress. The estimate follows the temperature, so the ratio for the stress alone keeps growing there.
 
+There are two more cases in which the estimate says little about the stress:
+
+- P2 on curved boundaries. For the [hollow cylinder](#hollow-cylinder-with-a-warm-inside), the constant temperature on straight edges costs P2 half an order for the gradient of the temperature, but nothing for the stress. The ratio of the estimate to the error of the stress therefore grows with every refinement. If the temperature along the edges is that of the exact solution, it rises only slowly, and if the traction is too, it stays about the same. These are the ratios in plane strain:
+
+<!-- begin cylinder_index -->
+
+| Edges inside | 4 | 8 | 16 | 32 | 64 |
+|---|---:|---:|---:|---:|---:|
+| P1, constant temperature, no traction | 8.17 | 8.67 | 8.92 | 9.05 | 9.12 |
+| P2, constant temperature, no traction | 52.34 | 69.68 | 94.81 | 131.15 | 183.30 |
+| P2, exact temperature, no traction | 21.83 | 21.24 | 21.31 | 21.69 | 22.53 |
+| P2, exact temperature and traction | 27.22 | 25.87 | 25.43 | 25.23 | 25.14 |
+
+<!-- end cylinder_index -->
+
+- Nearly incompressible materials. The factor $\beta^2 / (\lambda + \mu)$ grows without bound as $\nu$ approaches 1/2, and the terms for elasticity are [far too large](#error-estimator-for-elasticity) there on their own. The estimate is never too small, but these are its ratios for the same cylinder on the finest mesh:
+
+<!-- begin thermal_incompressible_index -->
+
+| Poisson's ratio | 0.3 | 0.49 | 0.499 | 0.4999 | 0.49999 |
+|---|---:|---:|---:|---:|---:|
+| P1 | 9.12 | 21.73 | 56.93 | 112.50 | 144.46 |
+| P2 | 183.30 | 257.07 | 325.07 | 541.97 | 1222.30 |
+
+<!-- end thermal_incompressible_index -->
+
 ### Adaptive refinement for a heated body
 
 The L-shaped body with the [singular stress](#adaptive-refinement-for-a-singular-stress) is now heated, with $\alpha = 1$. Of the two sides at the inner corner, the one along $y = 0$ has the temperature zero, and no heat flows through the one along $x = 0$. There is no heat source, and the temperature given on the other sides is that of the exact solution $T = r^{1/3} \sin(\theta / 3)$. It causes no stress, because its thermal strain is the strain of a displacement, which the body takes if it can expand freely. Adding this displacement to the one of the elastic problem leaves the exact stress as it was. [validation/test_heated_corner.py](validation/test_heated_corner.py) checks the solution.
