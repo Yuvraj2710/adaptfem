@@ -496,9 +496,29 @@ def smooth_summary():
     return "\n".join(named_rows(["", "P1, L2", "P1, energy", "P2, L2", "P2, energy"], rows))
 
 
+def corner_summary():
+    """The measured rates, with the expected ones in parentheses."""
+    poisson = records.read("corner_singularity")["data"]
+    elastic = with_usual_marking(records.read("elastic_corner")["data"])
+    heated = records.read("heated_corner")["data"]
+    studies = {
+        "Poisson equation": (poisson, "relative_h1_error", corner_singularity.RATES),
+        "Elasticity": (elastic, "relative_energy_error", elastic_corner.RATES),
+    }
+    for error, field in FIELDS.items():
+        studies[f"Thermo-elasticity, {field}"] = heated, error, heated_corner.RATES[error]
+    runs = [(k, name) for k in ("P1", "P2") for name in ("uniform", "adaptive")]
+    rows = {
+        study: [f"{rate(data[name][k], error):.3f} ({written(rates[name][k])})" for k, name in runs]
+        for study, (data, error, rates) in studies.items()
+    }
+    return "\n".join(named_rows(["", *(f"{k}, {name}" for k, name in runs)], rows))
+
+
 # Each name stands on one of the pages, between a marker for its beginning and one for its end.
 TABLES = {
     "smooth_summary": smooth_summary,
+    "corner_summary": corner_summary,
     "poisson_convergence": poisson_tables,
     "effectivity_index": index_table,
     "boundary_values": boundary_table,
