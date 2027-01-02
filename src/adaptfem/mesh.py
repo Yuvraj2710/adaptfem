@@ -12,6 +12,7 @@ class Mesh:
     points          (n_points, 2) coordinates
     triangles       (n_triangles, 3) point numbers
     jacobians       (n_triangles, 2, 2) derivative of the map from the reference triangle
+    inverses        (n_triangles, 2, 2) the inverse matrices of the jacobians
     areas           (n_triangles,)
     edges           (n_edges, 2) point numbers, the smaller one first
     edge_lengths    (n_edges,)
@@ -32,6 +33,7 @@ class Mesh:
         self.areas = np.linalg.det(self.jacobians) / 2
         if not np.all(self.areas > 0):
             raise ValueError("every triangle needs counterclockwise vertices and a positive area")
+        self.inverses = np.linalg.inv(self.jacobians)
 
         # Each edge becomes one integer, because sorting integers is much faster than sorting pairs.
         pairs = np.sort(self.triangles[:, EDGE_VERTICES], axis=2)
