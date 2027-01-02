@@ -241,7 +241,7 @@ Errors on the last mesh of every run:
 |---:|---:|---:|---:|
 | P1, uniform | 146560 | 4.11 % | 15.6 % |
 | P1, adaptive | 54960 | 1.19 % | 2.05 % |
-| P1, adaptive, stress only | 44895 | 1.32 % | 4.4 % |
+| P1, adaptive, stress only | 44895 | 1.32 % | 4.40 % |
 | P2, uniform | 146560 | 3.01 % | 13.4 % |
 | P2, adaptive | 42475 | 0.104 % | 0.245 % |
 | P2, adaptive, stress only | 49781 | 0.0938 % | 1.22 % |

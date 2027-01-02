@@ -59,6 +59,11 @@ def table(columns):
     return lines + ["| " + " | ".join(row) + " |" for row in zip(*cells, strict=True)]
 
 
+def percentages(rows, error="relative_energy_error"):
+    """Three digits each, also if the last ones are zero."""
+    return [f"{100 * row[error]:#.3g} %" for row in rows]
+
+
 def order_column(rows, error):
     return "order", ["", *(f"{order:.3f}" for order in orders(rows, error))]
 
@@ -113,14 +118,12 @@ def free_expansion_table():
     record = records.read("free_expansion")
     results = {case: meshes["perturbed"] for case, meshes in record["data"].items()}
 
-    def percent(rows, form):
-        return [f"{100 * row['stress']:{form}} %" for row in rows]
-
     columns = [("h", [f"{row['h']:.4f}" for row in results["plane strain"]["P1"]])]
     for case, elements in results.items():
-        columns.append((f"P1, {case}", percent(elements["P1"], ".3g")))
+        columns.append((f"P1, {case}", percentages(elements["P1"], "stress")))
         columns.append(order_column(elements["P1"], "stress"))
-    columns.append(("P2, plane strain", percent(results["plane strain"]["P2"], ".0e")))
+    round_off = [f"{100 * row['stress']:.0e} %" for row in results["plane strain"]["P2"]]
+    columns.append(("P2, plane strain", round_off))
     return "\n".join([*table(columns), "", origin(record)])
 
 
@@ -138,7 +141,7 @@ def cylinder_table():
     for element in ("P1", "P2"):
         rows = results[element]
         _, measured = order_column(rows, "relative_energy_error")
-        columns.append((f"{element}, energy error", [*energy_cells(rows), ""]))
+        columns.append((f"{element}, energy error", [*percentages(rows), ""]))
         columns += [("order", [*measured, ""]), *hoop_columns([*rows, results["exact"]])]
     return "\n".join([*table(columns), "", origin(record)])
 
@@ -175,7 +178,7 @@ def disk_table():
     measured = [order_column(results[element], "relative_energy_error") for element in ("P1", "P2")]
     columns = [
         ("", ["P1", "P2", "exact"]),
-        ("energy error", [*energy_cells(last), ""]),
+        ("energy error", [*percentages(last), ""]),
         ("order", [*(cells[-1] for _, cells in measured), ""]),
         *hoop_columns([*last, results["exact"]]),
     ]
@@ -201,14 +204,10 @@ def refined_beam_table():
         columns += [
             (f"{element}, unknowns", [str(row["unknowns"]) for row in rows]),
             ("deflection too small by", missing),
-            ("energy error", energy_cells(rows)),
+            ("energy error", percentages(rows)),
             order_column(rows, "relative_energy_error"),
         ]
     return "\n".join(table(columns))
-
-
-def energy_cells(rows):
-    return [f"{100 * row['relative_energy_error']:.3g} %" for row in rows]
 
 
 def stress_columns(rows):
@@ -221,7 +220,7 @@ def hole_table():
     results = record["data"]["circle"]
     columns = [("Edges at the hole", [str(row["edges_at_hole"]) for row in results["P1"]])]
     for element, rows in results.items():
-        columns.append((f"{element}, energy error", energy_cells(rows)))
+        columns.append((f"{element}, energy error", percentages(rows)))
         columns += [order_column(rows, "relative_energy_error"), *stress_columns(rows)]
     return "\n".join([*table(columns), "", origin(record)])
 
@@ -231,8 +230,8 @@ def polygon_table():
     rows = records.read("plate_with_hole")["data"]["polygon"]["P2"]
     columns = [
         ("Edges at the hole", [str(row["edges_at_hole"]) for row in rows]),
-        ("P2, energy error", energy_cells(rows)),
-        ("estimated error", [f"{100 * row['relative_estimate']:.3g} %" for row in rows]),
+        ("P2, energy error", percentages(rows)),
+        ("estimated error", percentages(rows, "relative_estimate")),
     ]
     return "\n".join(table([*columns, *stress_columns(rows)]))
 
@@ -391,7 +390,7 @@ def heated_corner_tables():
         ]
         measured.append((f"{field}, expected", expected))
         measured.append(("measured", [f"{rate(rows, error):.3f}" for *_, rows in runs.values()]))
-        errors.append((f"error of the {field}", [f"{100 * row[error]:.3g} %" for row in last]))
+        errors.append((f"error of the {field}", percentages(last, error)))
     lines = ["Rates at which the two errors fall:", "", *table(measured), ""]
     lines += ["Errors on the last mesh of every run:", "", *table(errors), ""]
     return "\n".join([*lines, origin(record)])
@@ -427,7 +426,7 @@ def rate_lines(data, rates, error, name, goal):
             last, enough = rows[-1], next(row for row in rows if row[error] < goal)
             cells = [element, refinement, written(rates[refinement][element])]
             cells += [f"{rate(rows, error):.3f}", str(last["unknowns"])]
-            cells += [f"{100 * last[error]:.3g} %", str(enough["unknowns"])]
+            cells += [*percentages([last], error), str(enough["unknowns"])]
             lines.append("| " + " | ".join(cells) + " |")
     return lines
 
@@ -463,7 +462,7 @@ def adaptive_hole_table():
         ("Refinement", list(runs)),
         ("rate", [f"{rate(run, 'relative_energy_error'):.3f}" for run in runs.values()]),
         ("unknowns", [str(row["unknowns"]) for row in rows]),
-        ("energy error", energy_cells(rows)),
+        ("energy error", percentages(rows)),
         *stress_columns(rows),
     ]
     return "\n".join(table(columns))

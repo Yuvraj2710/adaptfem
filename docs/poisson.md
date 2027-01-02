@@ -99,7 +99,7 @@ The errors are relative to the $H^1$ seminorm of $u$. The measured rate is the s
 | P1 | uniform | 1/3 | 0.326 | 48641 | 1.49 % | 48641 |
 | P1 | adaptive | 1/2 | 0.497 | 59255 | 0.279 % | 1547 |
 | P2 | uniform | 1/3 | 0.330 | 48641 | 0.987 % | 12033 |
-| P2 | adaptive | 1 | 0.998 | 48139 | 0.0079 % | 247 |
+| P2 | adaptive | 1 | 0.998 | 48139 | 0.00790 % | 247 |
 
 No random numbers, Python 3.15.2, NumPy 2.6.0, SciPy 1.18.1, Apple M3.
 
