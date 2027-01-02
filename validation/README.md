@@ -18,8 +18,8 @@ python -m pytest validation
 - `elastic_corner.py`: true and estimated errors on uniform and adaptive meshes of the L-shaped domain, where the stress is unbounded at the corner, for three marking fractions
 - `thermoelastic_convergence.py`: true and estimated errors of P1 and P2 for a smooth displacement at a smooth temperature, which is computed first, in plane strain and plane stress on a sequence of meshes
 - `free_expansion.py`: the false stress of P1 in a body that expands freely, and the stress of P2, which is zero
-- `hollow_cylinder.py`: temperature, displacement and stress of a hollow cylinder and of a thin disk that are warmer inside than outside, against the exact solution
-- `thermal_incompressible.py`: the stress of the heated cylinder as Poisson's ratio approaches 1/2, with the whole temperature and with the part of it that the code uses
+- `hollow_cylinder.py`: temperature, displacement and stress of a hollow cylinder and of a thin disk that are warmer inside than outside, against the exact solution, and the estimated error of the stress
+- `thermal_incompressible.py`: the stress of the heated cylinder and its estimated error as Poisson's ratio approaches 1/2, with the whole temperature and with the part of it that the code uses
 - `heated_corner.py`: true and estimated errors on uniform and adaptive meshes of a heated L-shaped body, where the stress and the gradient of the temperature are unbounded at the corner, and the same with other factors for the error of the temperature in the estimate
 - `refinement.py`: runs with uniform or adaptive refinement, and the rate at which their errors fall
 - `differences.py`: derivatives by differences, with which the tests check exact solutions

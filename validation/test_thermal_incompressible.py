@@ -41,6 +41,15 @@ def test_p1_locks(results):
     assert last(results, "P1", "relative_stress_error_at_centers")[-1] > 20
 
 
+def test_estimate_is_far_too_large_close_to_one_half(results):
+    for element, least in (("P1", 100), ("P2", 1000)):
+        estimates, errors = (
+            last(results, element, key) for key in ("relative_estimate", "relative_energy_error")
+        )
+        assert np.all(np.diff(estimates / errors) > 0)
+        assert estimates[-1] > least * errors[-1]
+
+
 def test_stored_results_are_reproduced(results):
     stored = records.read("thermal_incompressible")
     assert stored["seed"] is None
