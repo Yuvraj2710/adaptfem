@@ -570,14 +570,64 @@ The table lists the estimate for the [smooth problem](#convergence-for-a-smooth-
 
 | | P1, first mesh | P1, last mesh | P2, first mesh | P2, last mesh |
 |---|---:|---:|---:|---:|
-| Plane strain, stress | 11.94 | 12.11 | 23.50 | 23.10 |
-| Plane strain, stress and temperature | 5.83 | 5.93 | 11.13 | 11.15 |
-| Plane stress, stress | 9.53 | 9.64 | 18.64 | 18.32 |
-| Plane stress, stress and temperature | 5.69 | 5.79 | 10.92 | 10.94 |
+| Smooth problem, plane strain, stress | 11.94 | 12.11 | 23.50 | 23.10 |
+| Smooth problem, plane strain, stress and temperature | 5.83 | 5.93 | 11.13 | 11.15 |
+| Smooth problem, plane stress, stress | 9.53 | 9.64 | 18.64 | 18.32 |
+| Smooth problem, plane stress, stress and temperature | 5.69 | 5.79 | 10.92 | 10.94 |
+| Heated corner, uniform meshes, stress | 6.44 | 12.35 | 16.12 | 30.15 |
+| Heated corner, uniform meshes, stress and temperature | 2.47 | 2.26 | 5.01 | 4.74 |
+| Heated corner, adaptive meshes, stress | 6.44 | 7.34 | 16.12 | 20.74 |
+| Heated corner, adaptive meshes, stress and temperature | 2.47 | 2.79 | 5.01 | 6.00 |
 
 <!-- end thermal_index -->
 
-For a smooth solution all errors fall with the same order, so both ratios stay the same.
+For a smooth solution all errors fall with the same order, so both ratios stay the same. The heated corner is the problem of the next section. On uniform meshes the error of its temperature falls more slowly than that of its stress. The estimate follows the temperature, so the ratio for the stress alone keeps growing there.
+
+### Adaptive refinement for a heated body
+
+The L-shaped body with the [singular stress](#adaptive-refinement-for-a-singular-stress) is now heated, with $\alpha = 1$. Of the two sides at the inner corner, the one along $y = 0$ has the temperature zero, and no heat flows through the one along $x = 0$. There is no heat source, and the temperature given on the other sides is that of the exact solution $T = r^{1/3} \sin(\theta / 3)$. It causes no stress, because its thermal strain is the strain of a displacement, which the body takes if it can expand freely. Adding this displacement to the one of the elastic problem leaves the exact stress as it was. [validation/test_heated_corner.py](validation/test_heated_corner.py) checks the solution.
+
+Two different singularities now meet at the corner. The stress grows like $r^{a - 1}$ with $a \approx 0.544$, and the gradient of the temperature like $r^{-2/3}$. On uniform meshes, this limits the rates to $N^{-a/2}$ for the stress in the energy norm and to $N^{-1/6}$ for the temperature in the $H^1$ seminorm. The adaptive loop uses the estimator of the last section and the marking fraction 0.5. It should restore the rates for smooth solutions for both errors.
+
+![Relative errors of the stress and of the temperature against the number of unknowns. On uniform meshes the errors of the stress follow a line of slope -0.272, and those of the temperature a line of slope -1/6. On adaptive meshes both errors follow a line of slope -1/2 for P1 and a line of slope -1 for P2.](docs/figures/heated_corner.svg)
+
+The unknowns are those of the displacement and of the temperature together.
+
+<!-- begin heated_corner -->
+
+| Refinement | rate of the stress, expected | measured | rate of the temperature, expected | measured | unknowns, last mesh | error of the stress | error of the temperature |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| P1, uniform | 0.272 | 0.269 | 1/6 | 0.169 | 146560 | 4.11 % | 15.6 % |
+| P1, adaptive | 1/2 | 0.494 | 1/2 | 0.492 | 54960 | 1.19 % | 2.05 % |
+| P1, adaptive, stress only |  | 0.500 |  | 0.397 | 44895 | 1.32 % | 4.4 % |
+| P2, uniform | 0.272 | 0.272 | 1/6 | 0.168 | 146560 | 3.01 % | 13.4 % |
+| P2, adaptive | 1 | 1.021 | 1 | 1.027 | 42475 | 0.104 % | 0.245 % |
+| P2, adaptive, stress only |  | 0.955 |  | 0.638 | 49781 | 0.0938 % | 1.22 % |
+
+No random numbers, Python 3.15.2, NumPy 2.6.0, SciPy 1.18.1, Apple M3.
+
+<!-- end heated_corner -->
+
+With both elements, adaptive refinement reaches the expected rates for both errors. Those of P2 are measured slightly above 1, because the fit includes coarser meshes on which the errors still fall faster, as the figure shows.
+
+In the rows "stress only", the estimate leaves out the error of the temperature. The temperature then loses its rate. The error of the stress is about as large as before with a similar number of unknowns, so for the stress alone this part of the estimate is not needed in this problem.
+
+Without it, however, the estimate is no upper bound. This shows in the same problem without the elastic part. The body then expands freely, and the exact stress is zero. The table lists the estimate divided by the error of the stress on uniform meshes, for three factors of the squared indicators of the temperature. Each of them is multiplied by $\beta^2 / (\lambda + \mu)$.
+
+<!-- begin free_expansion_index -->
+
+| Triangles | 24 | 96 | 384 | 1536 | 6144 | 24576 |
+|---|---:|---:|---:|---:|---:|---:|
+| P1, area of the domain | 20.13 | 27.04 | 36.89 | 49.95 | 66.74 | 87.91 |
+| P1, squared longest edge | 8.61 | 6.10 | 4.46 | 3.31 | 2.49 | 1.90 |
+| P1, zero | 2.83 | 2.66 | 2.41 | 2.12 | 1.82 | 1.54 |
+| P2, area of the domain | 85.73 | 114.01 | 146.84 | 186.67 | 236.04 | 297.82 |
+| P2, squared longest edge | 35.10 | 23.35 | 15.04 | 9.56 | 6.04 | 3.81 |
+| P2, zero | 2.87 | 1.88 | 1.21 | 0.77 | 0.49 | 0.31 |
+
+<!-- end free_expansion_index -->
+
+If the error of the temperature is left out (factor zero), the ratio falls with every refinement, and for P2 the estimate is soon smaller than the error. The squared longest edge of the triangle is the usual factor for estimates in the $L^2$ norm, which are known for convex domains ([Wihler, 2007](https://global-sci.com/ijnam/article/view/9811)). This domain is not convex, and the ratio falls with this factor too. With the area of the domain the estimate is an upper bound, but a poor one in this case. It follows the gradient of the temperature, whose error falls more slowly than that of the stress.
 
 ### Other checks
 
@@ -616,6 +666,7 @@ python validation/thermoelastic_convergence.py
 python validation/free_expansion.py
 python validation/hollow_cylinder.py
 python validation/thermal_incompressible.py
+python validation/heated_corner.py
 python validation/report.py
 python -m pytest validation
 ```
