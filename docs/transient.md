@@ -45,6 +45,51 @@ The coupling does not appear, because both equations contain the same integral a
 
 At the first time, the loads act suddenly on the state from before. In an instant no heat can flow, so the heat content of every part of the body stays the same while displacement and temperature jump. The code computes this jump with a step of length zero. It leaves the temperature free at every point of the boundary, because a warm or cold wall needs time to have an effect too. A state in balance with its loads does not change in this step.
 
+## Orders for a smooth solution
+
+The error comes from the mesh and from the steps. Two solutions on the unit square show one part at a time. The traction is given on the side $y = 1$, the heat flux on the side $x = 1$, and the displacement and the temperature elsewhere. Young's modulus, the coefficient of thermal expansion, the heat capacity and the conductivity are 1, Poisson's ratio is 0.3 and $T_0 = 0.1$.
+
+The first solution is that of the [steady problem](thermoelasticity.md) multiplied by $1 + t$. The backward Euler method reproduces what is linear in time, so its error comes from the mesh alone. It is measured at the last of three steps of different length.
+
+The second solution is $u = e^{-t} (x^2, x y)$ and $T = e^{-t} (x^2 + x y)$. P2 reproduces quadratic functions, so the error comes from the steps alone. It is measured over the whole time $[0, 1]$ in the norm
+
+$$\Vert (u, T) \Vert^2 = 2 \max_n E(u^n, T^n) + \int_0^1 \int \frac{k}{T_0} \vert \nabla T \vert^2$$
+
+with the energy from above, where $n$ counts the times and $T$ is linear between them. [Ern and Meunier (2009)](https://www.numdam.org/item/10.1051/m2an:2008048.pdf) bound the error in almost the same norm (equation (2.3) there). They take the largest values of the two parts of the energy separately.
+
+<!-- begin transient_convergence -->
+
+Orders between the last two meshes, without an error from the steps:
+
+|  | displacement, L2 | displacement, energy | temperature, L2 | temperature, H1 |
+|---|---:|---:|---:|---:|
+| P1, expected | 2 | 1 | 2 | 1 |
+| P1, plane strain, structured mesh | 1.986 | 0.998 | 1.999 | 0.999 |
+| P1, plane strain, perturbed mesh | 1.975 | 0.997 | 1.994 | 0.998 |
+| P1, plane stress, structured mesh | 1.987 | 0.998 | 1.999 | 0.999 |
+| P1, plane stress, perturbed mesh | 1.979 | 0.997 | 1.995 | 0.998 |
+| P2, expected | 3 | 2 | 3 | 2 |
+| P2, plane strain, structured mesh | 2.995 | 1.993 | 3.000 | 1.999 |
+| P2, plane strain, perturbed mesh | 3.008 | 1.985 | 3.006 | 1.993 |
+| P2, plane stress, structured mesh | 2.995 | 1.992 | 3.000 | 1.999 |
+| P2, plane stress, perturbed mesh | 3.006 | 1.986 | 3.006 | 1.993 |
+
+Error over the whole time, without an error from the mesh:
+
+| Steps | plane strain | order | plane stress | order |
+|---:|---:|---:|---:|---:|
+| 4 | 7.386e-02 |  | 8.167e-02 |  |
+| 8 | 3.727e-02 | 0.987 | 4.158e-02 | 0.974 |
+| 16 | 1.885e-02 | 0.983 | 2.110e-02 | 0.979 |
+| 32 | 9.499e-03 | 0.989 | 1.065e-02 | 0.986 |
+| 64 | 4.772e-03 | 0.993 | 5.357e-03 | 0.992 |
+
+Seed 0, Python 3.15.2, NumPy 2.6.0, SciPy 1.18.1, Apple M3.
+
+<!-- end transient_convergence -->
+
+The mesh gives the orders of the steady problems, for both fields and both elements. The steps give order 1.
+
 ## Other checks
 
 - Patch test: on a mesh with moved points and with steps of different length, P1 reproduces a linear displacement and temperature, and P2 quadratic ones, up to round-off. Both change linearly in time. Forces, tractions, heat sources and fluxes are not zero, in plane strain and in plane stress ([tests/test_transient.py](../tests/test_transient.py)).

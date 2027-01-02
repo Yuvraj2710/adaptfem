@@ -43,8 +43,8 @@ def percentages(rows, error="relative_energy_error"):
     return [f"{100 * row[error]:#.3g}%" for row in rows]
 
 
-def order_column(rows, error):
-    return "order", ["", *(f"{order:.3f}" for order in orders(rows, error))]
+def order_column(rows, error, size="h"):
+    return "order", ["", *(f"{order:.3f}" for order in orders(rows, error, size))]
 
 
 def order_lines(results, errors):
@@ -91,6 +91,33 @@ def elasticity_tables(name="elasticity_convergence"):
 
 def thermoelastic_tables():
     return elasticity_tables("thermoelastic_convergence")
+
+
+def transient_tables():
+    """The last orders in space, and the errors in time for shorter and shorter steps."""
+    record = records.read("transient_convergence")
+    errors = {
+        "displacement_l2_error": "displacement, L2",
+        "displacement_energy_error": "displacement, energy",
+        "temperature_l2_error": "temperature, L2",
+        "temperature_h1_error": "temperature, H1",
+    }
+    rows = {}
+    for k in (1, 2):
+        rows[f"P{k}, expected"] = [str(order) for order in (k + 1, k, k + 1, k)]
+        for case, meshes in record["data"]["space"].items():
+            for mesh, results in meshes.items():
+                last = [orders(results[f"P{k}"], error)[-1] for error in errors]
+                rows[f"P{k}, {case}, {mesh} mesh"] = [f"{order:.3f}" for order in last]
+    lines = ["Orders between the last two meshes, without an error from the steps:", ""]
+    lines += [*named_rows(["", *errors.values()], rows), ""]
+    lines += ["Error over the whole time, without an error from the mesh:", ""]
+    cases = record["data"]["time"]
+    columns = [("Steps", [str(row["steps"]) for row in cases["plane strain"]])]
+    for case, results in cases.items():
+        columns.append((case, [f"{row['error']:.3e}" for row in results]))
+        columns.append(order_column(results, "error", "step"))
+    return "\n".join([*lines, *table(columns), "", origin(record)])
 
 
 def free_expansion_table():
@@ -627,4 +654,5 @@ TABLES = {
     "thermal_incompressible_index": thermal_incompressible_index_table,
     "heated_corner": heated_corner_tables,
     "free_expansion_index": expansion_table,
+    "transient_convergence": transient_tables,
 }
