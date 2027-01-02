@@ -40,7 +40,7 @@ def named_rows(heads, rows, spec=""):
 
 def percentages(rows, error="relative_energy_error"):
     """Three digits each, also if the last ones are zero."""
-    return [f"{100 * row[error]:#.3g} %" for row in rows]
+    return [f"{100 * row[error]:#.3g}%" for row in rows]
 
 
 def order_column(rows, error):
@@ -102,7 +102,7 @@ def free_expansion_table():
     for case, elements in results.items():
         columns.append((f"P1, {case}", percentages(elements["P1"], "stress")))
         columns.append(order_column(elements["P1"], "stress"))
-    round_off = [f"{100 * row['stress']:.0e} %" for row in results["plane strain"]["P2"]]
+    round_off = [f"{100 * row['stress']:.0e}%" for row in results["plane strain"]["P2"]]
     columns.append(("P2, plane strain", round_off))
     return "\n".join([*table(columns), "", origin(record)])
 
@@ -178,7 +178,7 @@ def refined_beam_table():
     squares = [str(row["rectangles_over_depth"]) for row in results["P1"]]
     columns = [("Squares over the depth", squares)]
     for element, rows in results.items():
-        missing = [f"{100 * (1 - row['deflection']):.2g} %" for row in rows]
+        missing = [f"{100 * (1 - row['deflection']):.2g}%" for row in rows]
         columns += [
             (f"{element}, unknowns", [str(row["unknowns"]) for row in rows]),
             ("deflection too small by", missing),
@@ -394,7 +394,7 @@ def rate_lines(data, rates, error, name, goal):
     title = name[0].upper() + name[1:]
     lines = [
         "| Element | Refinement | Rate expected | Rate measured | Unknowns, last mesh "
-        f"| {title}, last mesh | Unknowns for an {name} of {100 * goal:.0f} % |",
+        f"| {title}, last mesh | Unknowns for an {name} of {100 * goal:.0f}% |",
         "|---|---|" + "---:|" * 5,
     ]
     for element in ("P1", "P2"):

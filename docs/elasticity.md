@@ -70,10 +70,10 @@ If the mesh is refined, both elements converge. This table is for $L / D = 8$ an
 
 | Squares over the depth | P1, unknowns | deflection too small by | energy error | order | P2, unknowns | deflection too small by | energy error | order |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 2 | 96 | 46 % | 67.9 % |  | 320 | 0.013 % | 1.60 % |  |
-| 4 | 320 | 18 % | 42.0 % | 0.694 | 1152 | 0.001 % | 0.423 % | 1.920 |
-| 8 | 1152 | 5.1 % | 22.5 % | 0.898 | 4352 | 7.3e-05 % | 0.109 % | 1.962 |
-| 16 | 4352 | 1.3 % | 11.5 % | 0.972 | 16896 | 5.2e-06 % | 0.0275 % | 1.982 |
+| 2 | 96 | 46% | 67.9% |  | 320 | 0.013% | 1.60% |  |
+| 4 | 320 | 18% | 42.0% | 0.694 | 1152 | 0.001% | 0.423% | 1.920 |
+| 8 | 1152 | 5.1% | 22.5% | 0.898 | 4352 | 7.3e-05% | 0.109% | 1.962 |
+| 16 | 4352 | 1.3% | 11.5% | 0.972 | 16896 | 5.2e-06% | 0.0275% | 1.982 |
 
 <!-- end refined_beam -->
 
@@ -87,11 +87,11 @@ In the mesh the hole is a polygon with its corners on the circle. Refinement put
 
 | Edges at the hole | P1, energy error | order | stress at the top | stress at the side | P2, energy error | order | stress at the top | stress at the side |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 4 | 16.0 % |  | 2.484 | -0.280 | 4.71 % |  | 3.063 | -0.735 |
-| 8 | 9.78 % | 0.708 | 2.852 | -0.542 | 1.49 % | 1.661 | 3.027 | -0.927 |
-| 16 | 5.37 % | 0.865 | 2.971 | -0.780 | 0.415 % | 1.843 | 3.008 | -0.983 |
-| 32 | 2.78 % | 0.951 | 2.996 | -0.907 | 0.109 % | 1.933 | 3.002 | -0.996 |
-| 64 | 1.40 % | 0.984 | 3.000 | -0.961 | 0.0278 % | 1.970 | 3.001 | -0.999 |
+| 4 | 16.0% |  | 2.484 | -0.280 | 4.71% |  | 3.063 | -0.735 |
+| 8 | 9.78% | 0.708 | 2.852 | -0.542 | 1.49% | 1.661 | 3.027 | -0.927 |
+| 16 | 5.37% | 0.865 | 2.971 | -0.780 | 0.415% | 1.843 | 3.008 | -0.983 |
+| 32 | 2.78% | 0.951 | 2.996 | -0.907 | 0.109% | 1.933 | 3.002 | -0.996 |
+| 64 | 1.40% | 0.984 | 3.000 | -0.961 | 0.0278% | 1.970 | 3.001 | -0.999 |
 
 No random numbers, Python 3.15.2, NumPy 2.6.0, SciPy 1.18.1, Apple M3.
 
@@ -105,10 +105,10 @@ The points have to be moved onto the circle. In the next table the polygon of th
 
 | Edges at the hole | P2, energy error | estimated error | stress at the top | stress at the side |
 |---:|---:|---:|---:|---:|
-| 8 | 1.49 % | 13.3 % | 3.027 | -0.927 |
-| 16 | 0.651 % | 5.37 % | 3.220 | -1.006 |
-| 32 | 0.648 % | 2.77 % | 3.488 | -1.082 |
-| 64 | 0.693 % | 1.48 % | 3.771 | -1.169 |
+| 8 | 1.49% | 13.3% | 3.027 | -0.927 |
+| 16 | 0.651% | 5.37% | 3.220 | -1.006 |
+| 32 | 0.648% | 2.77% | 3.488 | -1.082 |
+| 64 | 0.693% | 1.48% | 3.771 | -1.169 |
 
 <!-- end polygon -->
 
@@ -205,12 +205,12 @@ On uniform meshes this limits the error in the energy norm to the order $h^a$, w
 
 <!-- begin elastic_corner -->
 
-| Element | Refinement | Rate expected | Rate measured | Unknowns, last mesh | Energy error, last mesh | Unknowns for an energy error of 5 % |
+| Element | Refinement | Rate expected | Rate measured | Unknowns, last mesh | Energy error, last mesh | Unknowns for an energy error of 5% |
 |---|---|---:|---:|---:|---:|---:|
-| P1 | uniform | 0.272 | 0.268 | 97792 | 4.08 % | 97792 |
-| P1 | adaptive | 1/2 | 0.507 | 66206 | 0.912 % | 3642 |
-| P2 | uniform | 0.272 | 0.270 | 97792 | 2.99 % | 24320 |
-| P2 | adaptive | 1 | 0.945 | 47220 | 0.0649 % | 748 |
+| P1 | uniform | 0.272 | 0.268 | 97792 | 4.08% | 97792 |
+| P1 | adaptive | 1/2 | 0.507 | 66206 | 0.912% | 3642 |
+| P2 | uniform | 0.272 | 0.270 | 97792 | 2.99% | 24320 |
+| P2 | adaptive | 1 | 0.945 | 47220 | 0.0649% | 748 |
 
 No random numbers, Python 3.15.2, NumPy 2.6.0, SciPy 1.18.1, Apple M3.
 
@@ -238,10 +238,10 @@ After every bisection the new points on the edge of the hole are moved onto the 
 
 | Refinement | rate | unknowns | energy error | stress at the top | stress at the side |
 |---:|---:|---:|---:|---:|---:|
-| P1, uniform | 0.498 | 8320 | 1.40 % | 3.000 | -0.961 |
-| P1, adaptive | 0.499 | 8509 | 1.08 % | 2.959 | -0.981 |
-| P2, uniform | 0.984 | 8320 | 0.109 % | 3.002 | -0.996 |
-| P2, adaptive | 1.011 | 9634 | 0.0709 % | 2.998 | -0.998 |
+| P1, uniform | 0.498 | 8320 | 1.40% | 3.000 | -0.961 |
+| P1, adaptive | 0.499 | 8509 | 1.08% | 2.959 | -0.981 |
+| P2, uniform | 0.984 | 8320 | 0.109% | 3.002 | -0.996 |
+| P2, adaptive | 1.011 | 9634 | 0.0709% | 2.998 | -0.998 |
 
 <!-- end adaptive_hole -->
 
