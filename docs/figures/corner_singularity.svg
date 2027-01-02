@@ -641,20 +641,17 @@ z
     </g>
    </g>
    <g id="line2d_17">
-    <path d="M 159.489505 55.33115 
-L 187.84187 66.543397 
-L 216.194235 77.755644 
+    <path d="M 159.489505 51.681553 
+L 216.194235 74.106048 
 " clip-path="url(#pb4c3239606)" style="fill: none; stroke-dasharray: 5.55,2.4; stroke-dashoffset: 0; stroke: #666666; stroke-width: 1.5"/>
    </g>
    <g id="line2d_18">
     <path d="M 163.225676 105.043648 
-L 191.578042 121.862019 
 L 219.930407 138.68039 
 " clip-path="url(#pb4c3239606)" style="fill: none; stroke-dasharray: 5.55,2.4; stroke-dashoffset: 0; stroke: #666666; stroke-width: 1.5"/>
    </g>
    <g id="line2d_19">
     <path d="M 159.293138 160.588315 
-L 187.645503 194.225057 
 L 215.997869 227.861799 
 " clip-path="url(#pb4c3239606)" style="fill: none; stroke-dasharray: 5.55,2.4; stroke-dashoffset: 0; stroke: #666666; stroke-width: 1.5"/>
    </g>
@@ -992,7 +989,7 @@ z
    </g>
    <g id="text_14">
     <!-- $N^{-1/3}$ -->
-    <g style="fill: #666666" transform="translate(184.04187 61.042225) scale(0.1 -0.1)">
+    <g style="fill: #666666" transform="translate(224.194235 77.604876) scale(0.1 -0.1)">
      <defs>
       <path id="DejaVuSans-Oblique-31" d="M 1081 4666 
 L 1931 4666 
@@ -1024,7 +1021,7 @@ z
    </g>
    <g id="text_15">
     <!-- $N^{-1/2}$ -->
-    <g style="fill: #666666" transform="translate(169.778042 134.360847) scale(0.1 -0.1)">
+    <g style="fill: #666666" transform="translate(227.930407 142.179218) scale(0.1 -0.1)">
      <use xlink:href="#DejaVuSans-Oblique-31" transform="translate(0 0.746875)"/>
      <use xlink:href="#DejaVuSans-c9c" transform="translate(81.821458 42.046875) scale(0.7)"/>
      <use xlink:href="#DejaVuSans-14" transform="translate(140.473802 42.046875) scale(0.7)"/>
@@ -1034,7 +1031,7 @@ z
    </g>
    <g id="text_16">
     <!-- $N^{-1}$ -->
-    <g style="fill: #666666" transform="translate(169.245503 206.673885) scale(0.1 -0.1)">
+    <g style="fill: #666666" transform="translate(223.997869 231.310627) scale(0.1 -0.1)">
      <use xlink:href="#DejaVuSans-Oblique-31" transform="translate(0 0.665625)"/>
      <use xlink:href="#DejaVuSans-c9c" transform="translate(81.821458 41.965625) scale(0.7)"/>
      <use xlink:href="#DejaVuSans-14" transform="translate(140.473802 41.965625) scale(0.7)"/>
