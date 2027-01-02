@@ -8,7 +8,7 @@ This page compares computed displacements and stresses with exact solutions, amo
 
 The test problem is the unit square with the exact displacement $u = e^y (\sin(\pi x), \cos(\pi x))$ and the material $E = 1$, $\nu = 0.3$. The traction is prescribed on the side $y = 1$, and the displacement on the other three. The errors are measured in the $L^2$ norm of the displacement and in the energy norm, whose square is the integral of stress times strain.
 
-As for the [Poisson equation](poisson.md#convergence-for-a-smooth-solution), elements of degree $k$ should converge with the orders $k + 1$ and $k$. For the $L^2$ norm, the usual proof does not cover this problem. It needs smooth solutions of a second elastic problem with the same kinds of boundary conditions, and these are in general singular where a side with a given traction meets one with a given displacement at a right angle (equation (S59) of [this paper](https://arxiv.org/abs/2611.38257) gives the exponent). The measured orders show no loss.
+As for the [Poisson equation](poisson.md#convergence-for-a-smooth-solution), elements of degree $k$ should converge with the orders $k + 1$ and $k$. For the $L^2$ norm, the usual proof does not cover this problem. It needs smooth solutions of a second elastic problem with the same kinds of boundary conditions, and these are in general singular where a side with a given traction meets one with a given displacement at a right angle (the exponent was found by M. L. Williams and is printed in equation (S59) of [Dutta and Sarkar, 2026](https://arxiv.org/abs/2611.38257)). The measured orders show no loss.
 
 <!-- begin elasticity_convergence -->
 
@@ -37,7 +37,7 @@ Seed 0, Python 3.15.2, NumPy 2.6.0, SciPy 1.18.1, Apple M3.
 
 ## Cantilever beam and shear locking
 
-A thin beam of length $L$ and depth $D$ is held at $x = 0$ and bent by a force $P$ at $x = L$, with $E = 1$, $\nu = 0.3$ and plane stress. Beam theory gives the deflection $P L^3 / (3 E I)$ of the loaded end, where $I = D^3 / 12$. The exact solution for a plane elastic body is that of Timoshenko and Goodier, Theory of Elasticity, as printed in equations (40) and (41) of [this paper](https://arxiv.org/abs/1308.0802). Its deflection is larger by the factor $1 + (4 + 5 \nu) D^2 / (8 L^2)$, so beam theory holds for slender beams. The displacement of this solution is prescribed at $x = 0$. If it were zero there, this solution would not hold, and the stress would be unbounded at the two corners.
+A thin beam of length $L$ and depth $D$ is held at $x = 0$ and bent by a force $P$ at $x = L$, with $E = 1$, $\nu = 0.3$ and plane stress. Beam theory gives the deflection $P L^3 / (3 E I)$ of the loaded end, where $I = D^3 / 12$. The exact solution for a plane elastic body is that of Timoshenko and Goodier, Theory of Elasticity, as printed in equations (40) and (41) of [Nguyen et al., 2013](https://arxiv.org/abs/1308.0802). Its deflection is larger by the factor $1 + (4 + 5 \nu) D^2 / (8 L^2)$, so beam theory holds for slender beams. The displacement of this solution is prescribed at $x = 0$. If it were zero there, this solution would not hold, and the stress would be unbounded at the two corners.
 
 The table lists the deflection of the loaded end divided by the exact one. The meshes consist of rectangles that are cut into two triangles each. Their number stays the same while the beam gets longer.
 
