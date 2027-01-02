@@ -29,28 +29,14 @@ python -m pip install -e ".[test]"
 python -m pytest
 ```
 
-Two optional extras, `plot` (Matplotlib) and `validation` (scikit-fem), are never imported by the core. With them, the studies can be repeated:
+Two optional extras, `plot` (Matplotlib) and `validation` (scikit-fem), are never imported by the core. With them, the studies can be repeated and compared with the stored results:
 
 ```sh
 python -m pip install -e ".[test,plot,validation]"
-python validation/poisson_convergence.py
-python validation/corner_singularity.py
-python validation/estimator_limits.py
-python validation/elasticity_convergence.py
-python validation/cantilever.py
-python validation/plate_with_hole.py
-python validation/incompressible.py
-python validation/elastic_corner.py
-python validation/thermoelastic_convergence.py
-python validation/free_expansion.py
-python validation/hollow_cylinder.py
-python validation/thermal_incompressible.py
-python validation/heated_corner.py
-python validation/report.py
 python -m pytest validation
 ```
 
-All scripts but the last one repeat a study and store its numbers in [results/](results/). The last one writes the tables and the figures from these files. The tests repeat the studies and compare them with the stored files, check the measured orders and rates, and check that the tables and the figures belong to the stored files. They also run in CI.
+These tests also check the measured orders and rates, and that the tables and figures belong to the stored results. They run in CI as well. [validation/README.md](validation/README.md) lists the scripts that write the results, the tables and the figures.
 
 ## Layout
 

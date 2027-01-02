@@ -27,4 +27,21 @@ python -m pytest validation
 - `report.py`: writes the tables and figures of the main README and of the pages in `docs/` from the files in `results/`
 - `report_tables.py` and `report_figures.py`: make these tables and figures
 
-`test_scikit_fem.py` is a test. All other files are run as scripts, except `refinement.py`, `differences.py`, `records.py`, `report_tables.py` and `report_figures.py`. The tests repeat the studies, compare them with the stored results, and check that all tables and figures are up to date.
+The tests repeat the studies, compare them with the stored results, and check that all tables and figures are up to date. These commands repeat the studies, store their numbers in `results/`, and then write the tables and figures:
+
+```sh
+python validation/poisson_convergence.py
+python validation/corner_singularity.py
+python validation/estimator_limits.py
+python validation/elasticity_convergence.py
+python validation/cantilever.py
+python validation/plate_with_hole.py
+python validation/incompressible.py
+python validation/elastic_corner.py
+python validation/thermoelastic_convergence.py
+python validation/free_expansion.py
+python validation/hollow_cylinder.py
+python validation/thermal_incompressible.py
+python validation/heated_corner.py
+python validation/report.py
+```
