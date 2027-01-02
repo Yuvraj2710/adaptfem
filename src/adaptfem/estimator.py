@@ -12,7 +12,8 @@ Data, arXiv:1306.5100, equation (31) and proposition 2, for degree 1.
 
 import numpy as np
 
-from adaptfem.elasticity import component, stress
+from adaptfem import elasticity
+from adaptfem.elasticity import component
 from adaptfem.lagrange import edge_basis
 from adaptfem.mesh import EDGE_VERTICES
 from adaptfem.quadrature import interval_rule, triangle_rule
@@ -40,8 +41,13 @@ def estimate_elastic(
     The arguments are those of elasticity.solve. The unknown constant depends on the angles of the
     triangles and on the domain, but not on the material.
     """
+    stresses = elasticity.stress(space, u, material, VERTICES)
+    return stress_terms(space, stresses, u, material, force, displacement, traction, traction_edges)
+
+
+def stress_terms(space, stresses, u, material, force, displacement, traction, traction_edges):
+    """The indicators of a stress with the values (n_triangles, 3, 2, 2) at the vertices."""
     lam, mu = material
-    stresses = stress(space, u, material, VERTICES)
     indicators = np.zeros(len(space.mesh.triangles))
     for c in (0, 1):
         # Each row of the stress has its own equation and its own conditions on the boundary.
