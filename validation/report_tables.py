@@ -544,11 +544,52 @@ def value_summary():
     )
 
 
+def index_summary():
+    """The smallest and the largest effectivity index over all meshes of some studies."""
+    poisson = [*records.read("poisson_convergence")["data"].values()]
+    poisson += records.read("corner_singularity")["data"].values()
+    elastic, heated = (
+        [mesh for case in records.read(name)["data"].values() for mesh in case.values()]
+        for name in ("elasticity_convergence", "thermoelastic_convergence")
+    )
+    elastic += records.read("elastic_corner")["data"].values()
+    hole, corner = (records.read(name)["data"] for name in ("plate_with_hole", "heated_corner"))
+    elastic += [hole["circle"], hole["adaptive"]]
+    heated += [corner["uniform"], corner["adaptive"]]
+    cylinder = records.read("hollow_cylinder")["data"]["cases"].values()
+    locking = records.read("incompressible")["data"]["plane strain"]
+    ratio = list(locking["P1"])[-1]
+    stretched = records.read("estimator_limits")["data"]["stretched_triangles"]
+    studies = {
+        "Poisson equation": ("relative_h1_error", poisson),
+        "Elasticity": ("relative_energy_error", elastic),
+        "Thermo-elasticity, error of stress and temperature": ("relative_combined_error", heated),
+        "Thermo-elasticity, error of the stress alone": ("relative_energy_error", heated),
+        "Heated cylinder, error of the stress alone": ("relative_energy_error", cylinder),
+        f"Elasticity with $\\nu = {ratio}$": (
+            "relative_energy_error",
+            [{k: runs[ratio] for k, runs in locking.items()}],
+        ),
+        "Poisson equation, stretched triangles": (
+            "relative_h1_error",
+            [{name[:2]: rows} for name, rows in stretched.items()],
+        ),
+    }
+    spans = {}
+    for name, (error, results) in studies.items():
+        spans[name] = []
+        for k in ("P1", "P2"):
+            values = [index(row, error) for study in results for row in study.get(k, ())]
+            spans[name].append(f"{min(values):.2f} to {max(values):.2f}")
+    return "\n".join(named_rows(["Estimated error divided by the true one", "P1", "P2"], spans))
+
+
 # Each name stands on one of the pages, between a marker for its beginning and one for its end.
 TABLES = {
     "smooth_summary": smooth_summary,
     "corner_summary": corner_summary,
     "value_summary": value_summary,
+    "index_summary": index_summary,
     "poisson_convergence": poisson_tables,
     "effectivity_index": index_table,
     "boundary_values": boundary_table,

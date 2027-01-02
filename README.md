@@ -67,6 +67,28 @@ The values for the plate and the cylinder belong to the finest meshes. For the c
 
 That P1 comes so close at the top of the hole is [partly luck](docs/elasticity.md#plate-with-a-circular-hole). In the last two cases P1 locks. In plane strain it cannot follow a material that is nearly incompressible, and in bending it is too stiff if its triangles are long compared with the depth of the beam. P2 does not lock in bending. In nearly incompressible materials its stress [oscillates inside the triangles](docs/thermoelasticity.md#thermal-stress-of-nearly-incompressible-materials), which the value at the surface does not show.
 
+### Estimated and true error
+
+The estimate bounds the error up to a factor that is not known. The table lists the smallest and the largest ratio of the estimate to the true error over all meshes. The first four rows contain the smooth and the singular problems from above, and the plate with a hole. In thermo-elasticity the estimate also contains the error of the gradient of the temperature, on which the stress does not depend. It is therefore compared with both errors together and with that of the stress alone.
+
+<!-- begin index_summary -->
+
+| Estimated error divided by the true one | P1 | P2 |
+|---|---:|---:|
+| Poisson equation | 2.85 to 5.32 | 5.97 to 10.52 |
+| Elasticity | 2.51 to 7.38 | 5.87 to 14.13 |
+| Thermo-elasticity, error of stress and temperature | 2.23 to 5.93 | 4.29 to 11.49 |
+| Thermo-elasticity, error of the stress alone | 5.60 to 12.35 | 13.87 to 30.15 |
+| Heated cylinder, error of the stress alone | 7.69 to 9.12 | 49.36 to 183.30 |
+| Elasticity with $\nu = 0.49999$ | 6.76 to 78.86 | 150.68 to 401.36 |
+| Poisson equation, stretched triangles | 0.48 to 348.10 | 9.49 to 812.73 |
+
+<!-- end index_summary -->
+
+The last three rows show cases in which the estimate can be far too large: the stress of P2 [at a curved surface with a given temperature](docs/thermoelasticity.md#error-estimator-for-the-thermal-stress), [nearly incompressible materials](docs/elasticity.md#error-estimator-for-elasticity), and [stretched triangles](docs/poisson.md#where-the-estimator-is-unreliable). On stretched triangles, the estimate of P1 can also be smaller than the error.
+
+Two more cases do not show in the table. The estimator does not see the error that comes from replacing a [curved boundary](docs/elasticity.md#error-estimator-for-elasticity) by straight edges. And in [a part of the domain](docs/poisson.md#where-the-estimator-is-unreliable), the estimate can fall faster than the error there.
+
 ## Install and test
 
 Python 3.11 or later is required. The core depends only on NumPy and SciPy.
