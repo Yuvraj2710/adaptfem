@@ -23,7 +23,7 @@ def test_installed_package_imports(tmp_path):
 
 
 def test_core_imports_only_numpy_and_scipy():
-    # Reading the source also finds imports inside functions, which importing the package would miss.
+    # Reading the source also finds imports inside functions, which an import would miss.
     modules = list(Path(find_spec("adaptfem").origin).parent.rglob("*.py"))
     assert modules
     foreign = {
