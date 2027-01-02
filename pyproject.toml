@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "adaptfem"
-version = "0.1.0.dev0"
+version = "0.1.0"
 description = "Finite elements on triangles with adaptive mesh refinement, written from scratch in Python"
 readme = "README.md"
 license = "MIT"
