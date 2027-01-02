@@ -1,15 +1,36 @@
 """Quadrature rules computed from Gauss rules for any degree."""
 
+from functools import cache, wraps
+
 import numpy as np
 from scipy.special import roots_jacobi
 
 
+def computed_once(rule):
+    """A solution over time needs the same few rules thousands of times.
+
+    All callers get the same arrays, so nobody may change them.
+    """
+
+    @cache
+    @wraps(rule)
+    def shared(*degree):
+        arrays = rule(*degree)
+        for array in arrays:
+            array.setflags(write=False)
+        return arrays
+
+    return shared
+
+
+@computed_once
 def interval_rule(degree):
     """Points and weights on [0, 1] that integrate polynomials up to this degree exactly."""
     x, weights = np.polynomial.legendre.leggauss(degree // 2 + 1)
     return (1 + x) / 2, weights / 2
 
 
+@computed_once
 def triangle_rule(degree):
     """Points and weights on the triangle (0, 0), (1, 0), (0, 1), exact up to this total degree.
 
@@ -23,6 +44,7 @@ def triangle_rule(degree):
     return points, np.outer(weights_x, weights_t).ravel()
 
 
+@computed_once
 def corner_rule():
     """Points and weights on the same triangle for functions that are singular at (0, 0).
 

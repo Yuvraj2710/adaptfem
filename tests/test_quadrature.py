@@ -24,6 +24,14 @@ def test_triangle_rule_is_exact_up_to_its_degree(degree):
             assert weights @ (x**i * y**j) == pytest.approx(exact, rel=1e-12)
 
 
+@pytest.mark.parametrize("rule", [interval_rule, triangle_rule])
+def test_rules_are_shared_and_cannot_be_changed(rule):
+    points, weights = rule(4)
+    assert rule(4)[0] is points and rule(4)[1] is weights
+    assert len(rule(6)[0]) > len(points)
+    assert not points.flags.writeable and not weights.flags.writeable
+
+
 @pytest.mark.parametrize("degree", range(11))
 def test_triangle_rule_has_positive_weights_and_points_inside(degree):
     points, weights = triangle_rule(degree)
