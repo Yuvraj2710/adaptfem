@@ -22,7 +22,13 @@
               "displacement_l2_error": 0.2154692682632287,
               "displacement_energy_error": 2.7517825807112475,
               "temperature_l2_error": 0.14371475457657537,
-              "temperature_h1_error": 2.110329765839112
+              "temperature_h1_error": 2.110329765839112,
+              "first_temperature_l2_error": 0.07396253434491526,
+              "first_temperature_h1_error": 1.067283154064953,
+              "error": 5.810755378760716,
+              "estimate": 33.629634216143266,
+              "later_error": 5.703495016729758,
+              "later_estimate": 33.11126799266272
             },
             {
               "h": 0.1767766952966369,
@@ -30,7 +36,13 @@
               "displacement_l2_error": 0.057196217674762455,
               "displacement_energy_error": 1.3988619571225782,
               "temperature_l2_error": 0.03622958263467461,
-              "temperature_h1_error": 1.0669792440232224
+              "temperature_h1_error": 1.0669792440232224,
+              "first_temperature_l2_error": 0.019007484822659928,
+              "first_temperature_h1_error": 0.5346487863061247,
+              "error": 2.93442535691527,
+              "estimate": 16.997972497625867,
+              "later_error": 2.8804333977641083,
+              "later_estimate": 16.742520668812144
             },
             {
               "h": 0.08838834764831845,
@@ -38,7 +50,13 @@
               "displacement_l2_error": 0.014698763849558018,
               "displacement_energy_error": 0.7031260010258575,
               "temperature_l2_error": 0.009080150528999674,
-              "temperature_h1_error": 0.5350042571604021
+              "temperature_h1_error": 0.5350042571604021,
+              "first_temperature_l2_error": 0.004801030113961827,
+              "first_temperature_h1_error": 0.2674810189946893,
+              "error": 1.4713367031667484,
+              "estimate": 8.533429398004756,
+              "later_error": 1.4442764532633967,
+              "later_estimate": 8.40566561346247
             },
             {
               "h": 0.04419417382415922,
@@ -46,7 +64,13 @@
               "displacement_l2_error": 0.0037093404914855595,
               "displacement_energy_error": 0.35207829910406746,
               "temperature_l2_error": 0.0022717486944847987,
-              "temperature_h1_error": 0.26769288475105385
+              "temperature_h1_error": 0.26769288475105385,
+              "first_temperature_l2_error": 0.0012047916230517978,
+              "first_temperature_h1_error": 0.13382266973043627,
+              "error": 0.7362188886875297,
+              "estimate": 4.272696168486991,
+              "later_error": 0.7226745380415892,
+              "later_estimate": 4.208768235201177
             }
           ],
           "P2": [
@@ -56,7 +80,13 @@
               "displacement_l2_error": 0.010692293757694853,
               "displacement_energy_error": 0.2770606620777834,
               "temperature_l2_error": 0.007752281638799275,
-              "temperature_h1_error": 0.2172355531755413
+              "temperature_h1_error": 0.2172355531755413,
+              "first_temperature_l2_error": 0.004879827336422475,
+              "first_temperature_h1_error": 0.14770469085452848,
+              "error": 0.596436082821882,
+              "estimate": 6.839333397413469,
+              "later_error": 0.5827789762688692,
+              "later_estimate": 6.71466741775947
             },
             {
               "h": 0.1767766952966369,
@@ -64,7 +94,13 @@
               "displacement_l2_error": 0.0013572776234575617,
               "displacement_energy_error": 0.07077774049285221,
               "temperature_l2_error": 0.0009729386147054837,
-              "temperature_h1_error": 0.054751105733809535
+              "temperature_h1_error": 0.054751105733809535,
+              "first_temperature_l2_error": 0.0007483600674099572,
+              "first_temperature_h1_error": 0.04924733488911465,
+              "error": 0.15186072269226694,
+              "estimate": 1.7222814594728664,
+              "later_error": 0.14723659792503938,
+              "later_estimate": 1.688061419073335
             },
             {
               "h": 0.08838834764831845,
@@ -72,7 +108,13 @@
               "displacement_l2_error": 0.00017075989472412997,
               "displacement_energy_error": 0.01787869412438812,
               "temperature_l2_error": 0.0001217148519845622,
-              "temperature_h1_error": 0.013716507492068316
+              "temperature_h1_error": 0.013716507492068316,
+              "first_temperature_l2_error": 0.0001204975019561508,
+              "first_temperature_h1_error": 0.016705098216612653,
+              "error": 0.03866452588375305,
+              "estimate": 0.4329713012038058,
+              "later_error": 0.03695130266667131,
+              "later_estimate": 0.4227682811098305
             },
             {
               "h": 0.04419417382415922,
@@ -80,7 +122,13 @@
               "displacement_l2_error": 2.142305019502051e-05,
               "displacement_energy_error": 0.004492289252666339,
               "temperature_l2_error": 1.5217027001163473e-05,
-              "temperature_h1_error": 0.0034309598138671004
+              "temperature_h1_error": 0.0034309598138671004,
+              "first_temperature_l2_error": 2.007862384426233e-05,
+              "first_temperature_h1_error": 0.00575988640844862,
+              "error": 0.009947926667760969,
+              "estimate": 0.10918183794283406,
+              "later_error": 0.009252189797206887,
+              "later_estimate": 0.10577306490278449
             }
           ]
         },
@@ -92,7 +140,13 @@
               "displacement_l2_error": 0.23373930793427403,
               "displacement_energy_error": 2.8254175149031355,
               "temperature_l2_error": 0.13872604105932276,
-              "temperature_h1_error": 2.20135820824734
+              "temperature_h1_error": 2.20135820824734,
+              "first_temperature_l2_error": 0.07714332020121781,
+              "first_temperature_h1_error": 1.1285429584266853,
+              "error": 6.038464247253213,
+              "estimate": 35.024909402757295,
+              "later_error": 5.925144380621957,
+              "later_estimate": 34.463013118644184
             },
             {
               "h": 0.21327975302351748,
@@ -100,7 +154,13 @@
               "displacement_l2_error": 0.06463463868905989,
               "displacement_energy_error": 1.4429396347270715,
               "temperature_l2_error": 0.0355452917933602,
-              "temperature_h1_error": 1.114013950409405
+              "temperature_h1_error": 1.114013950409405,
+              "first_temperature_l2_error": 0.02033060161242163,
+              "first_temperature_h1_error": 0.5673791216422223,
+              "error": 3.0557203062500817,
+              "estimate": 17.821741823176577,
+              "later_error": 2.9986289142421905,
+              "later_estimate": 17.54772807351992
             },
             {
               "h": 0.10663987651175881,
@@ -108,7 +168,13 @@
               "displacement_l2_error": 0.016938761440004824,
               "displacement_energy_error": 0.7268520696222982,
               "temperature_l2_error": 0.008982618050765199,
-              "temperature_h1_error": 0.5591894977428059
+              "temperature_h1_error": 0.5591894977428059,
+              "first_temperature_l2_error": 0.005203910759306922,
+              "first_temperature_h1_error": 0.2831107197557932,
+              "error": 1.5342022673329354,
+              "estimate": 8.986533663732592,
+              "later_error": 1.505628279297133,
+              "later_estimate": 8.8499048748855
             },
             {
               "h": 0.053319938255879454,
@@ -116,7 +182,13 @@
               "displacement_l2_error": 0.0043076858454165045,
               "displacement_energy_error": 0.3642500681367021,
               "temperature_l2_error": 0.0022544735036167146,
-              "temperature_h1_error": 0.2799227636162363
+              "temperature_h1_error": 0.2799227636162363,
+              "first_temperature_l2_error": 0.001318721892762144,
+              "first_temperature_h1_error": 0.14124640829468615,
+              "error": 0.7680675895500696,
+              "estimate": 4.509108995923195,
+              "later_error": 0.7537883929587987,
+              "later_estimate": 4.44073599898734
             }
           ],
           "P2": [
@@ -126,7 +198,13 @@
               "displacement_l2_error": 0.012250499349636975,
               "displacement_energy_error": 0.29517118664265873,
               "temperature_l2_error": 0.008892885396184987,
-              "temperature_h1_error": 0.23048810708878045
+              "temperature_h1_error": 0.23048810708878045,
+              "first_temperature_l2_error": 0.006286503702756156,
+              "first_temperature_h1_error": 0.20945159731097496,
+              "error": 0.6386019968957926,
+              "estimate": 7.227059405183167,
+              "later_error": 0.6190042981371331,
+              "later_estimate": 6.943590590080835
             },
             {
               "h": 0.21327975302351748,
@@ -134,7 +212,13 @@
               "displacement_l2_error": 0.0015521877981711217,
               "displacement_energy_error": 0.07591814192674225,
               "temperature_l2_error": 0.001106657126751357,
-              "temperature_h1_error": 0.05854077581024035
+              "temperature_h1_error": 0.05854077581024035,
+              "first_temperature_l2_error": 0.0010804969378209073,
+              "first_temperature_h1_error": 0.08221911144895812,
+              "error": 0.16653065037319467,
+              "estimate": 1.9295737537935003,
+              "later_error": 0.15754860474690704,
+              "later_estimate": 1.7661387083449203
             },
             {
               "h": 0.10663987651175881,
@@ -142,7 +226,13 @@
               "displacement_l2_error": 0.00019355253667964503,
               "displacement_energy_error": 0.01931836575884299,
               "temperature_l2_error": 0.00013742739844452376,
-              "temperature_h1_error": 0.014766093033436949
+              "temperature_h1_error": 0.014766093033436949,
+              "first_temperature_l2_error": 0.00018156091520169683,
+              "first_temperature_h1_error": 0.029815940934373484,
+              "error": 0.043859185352378344,
+              "estimate": 0.5301013731245982,
+              "later_error": 0.0398137211209887,
+              "later_estimate": 0.4465177682308631
             },
             {
               "h": 0.053319938255879454,
@@ -150,7 +240,13 @@
               "displacement_l2_error": 2.406047987057186e-05,
               "displacement_energy_error": 0.004879182096111597,
               "temperature_l2_error": 1.7106908621041103e-05,
-              "temperature_h1_error": 0.0037093175456632066
+              "temperature_h1_error": 0.0037093175456632066,
+              "first_temperature_l2_error": 3.0289981132317718e-05,
+              "first_temperature_h1_error": 0.010260831780029895,
+              "error": 0.01174907269863972,
+              "estimate": 0.14857766463949407,
+              "later_error": 0.010013750663014766,
+              "later_estimate": 0.11242340502655562
             }
           ]
         }
@@ -164,7 +260,13 @@
               "displacement_l2_error": 0.2248557543762191,
               "displacement_energy_error": 2.537086671777153,
               "temperature_l2_error": 0.14219224760602978,
-              "temperature_h1_error": 2.110371367956913
+              "temperature_h1_error": 2.110371367956913,
+              "first_temperature_l2_error": 0.07388464899468071,
+              "first_temperature_h1_error": 1.0583214182029599,
+              "error": 5.719719611109939,
+              "estimate": 31.367436943791255,
+              "later_error": 5.611158959965707,
+              "later_estimate": 30.82743856792304
             },
             {
               "h": 0.1767766952966369,
@@ -172,7 +274,13 @@
               "displacement_l2_error": 0.059850168906468895,
               "displacement_energy_error": 1.2936766533076625,
               "temperature_l2_error": 0.0358138317378305,
-              "temperature_h1_error": 1.0669843635717156
+              "temperature_h1_error": 1.0669843635717156,
+              "first_temperature_l2_error": 0.0189552811500898,
+              "first_temperature_h1_error": 0.533394272773735,
+              "error": 2.886729303222564,
+              "estimate": 15.894590940209532,
+              "later_error": 2.8318555776013894,
+              "later_estimate": 15.62215110706235
             },
             {
               "h": 0.08838834764831845,
@@ -180,7 +288,13 @@
               "displacement_l2_error": 0.015363489175082849,
               "displacement_energy_error": 0.6507959056212007,
               "temperature_l2_error": 0.008972183334109951,
-              "temperature_h1_error": 0.5350048910146806
+              "temperature_h1_error": 0.5350048910146806,
+              "first_temperature_l2_error": 0.004786492896215868,
+              "first_temperature_h1_error": 0.2674036477737422,
+              "error": 1.4471887699721349,
+              "estimate": 7.984535556689984,
+              "later_error": 1.4196626533885088,
+              "later_estimate": 7.847902918062714
             },
             {
               "h": 0.04419417382415922,
@@ -188,7 +302,13 @@
               "displacement_l2_error": 0.0038749962739899344,
               "displacement_energy_error": 0.32594008841700706,
               "temperature_l2_error": 0.0022443659069596115,
-              "temperature_h1_error": 0.26769296384378133
+              "temperature_h1_error": 0.26769296384378133,
+              "first_temperature_l2_error": 0.001200708938596577,
+              "first_temperature_h1_error": 0.13382436471257944,
+              "error": 0.7241001596831713,
+              "estimate": 3.998531055317259,
+              "later_error": 0.7103229617736332,
+              "later_estimate": 3.930152712587989
             }
           ],
           "P2": [
@@ -198,7 +318,13 @@
               "displacement_l2_error": 0.010731270858723408,
               "displacement_energy_error": 0.25565161684024607,
               "temperature_l2_error": 0.007749954738856546,
-              "temperature_h1_error": 0.21723489612156774
+              "temperature_h1_error": 0.21723489612156774,
+              "first_temperature_l2_error": 0.004121042365351607,
+              "first_temperature_h1_error": 0.11722859724563064,
+              "error": 0.584861532225359,
+              "estimate": 6.428496226359892,
+              "later_error": 0.5731508037079123,
+              "later_estimate": 6.312482022027817
             },
             {
               "h": 0.1767766952966369,
@@ -206,7 +332,13 @@
               "displacement_l2_error": 0.0013584602231805837,
               "displacement_energy_error": 0.06542118639091275,
               "temperature_l2_error": 0.0009728451721208885,
-              "temperature_h1_error": 0.05475105396151273
+              "temperature_h1_error": 0.05475105396151273,
+              "first_temperature_l2_error": 0.0005526388780358894,
+              "first_temperature_h1_error": 0.033175326799632414,
+              "error": 0.14797599506899986,
+              "estimate": 1.6162849158914543,
+              "later_error": 0.14475287899559547,
+              "later_estimate": 1.586581826205635
             },
             {
               "h": 0.08838834764831845,
@@ -214,7 +346,13 @@
               "displacement_l2_error": 0.0001707755186405161,
               "displacement_energy_error": 0.016538923858699338,
               "temperature_l2_error": 0.00012171144480786272,
-              "temperature_h1_error": 0.013716503925490389
+              "temperature_h1_error": 0.013716503925490389,
+              "first_temperature_l2_error": 7.755936536150699e-05,
+              "first_temperature_h1_error": 0.009789829436145007,
+              "error": 0.037251817375841045,
+              "estimate": 0.40498106378953286,
+              "later_error": 0.036322925630285025,
+              "later_estimate": 0.3971811575111516
             },
             {
               "h": 0.04419417382415922,
@@ -222,7 +360,13 @@
               "displacement_l2_error": 2.1421748425464358e-05,
               "displacement_energy_error": 0.004157337243760953,
               "temperature_l2_error": 1.5216906962396137e-05,
-              "temperature_h1_error": 0.0034309595808802136
+              "temperature_h1_error": 0.0034309595808802136,
+              "first_temperature_l2_error": 1.1459440318036316e-05,
+              "first_temperature_h1_error": 0.0030466103721701566,
+              "error": 0.00938531796007496,
+              "estimate": 0.10148498419271246,
+              "later_error": 0.009094331570427066,
+              "later_estimate": 0.09934108010058736
             }
           ]
         },
@@ -234,7 +378,13 @@
               "displacement_l2_error": 0.2423202507141046,
               "displacement_energy_error": 2.606651631277121,
               "temperature_l2_error": 0.13731195584593692,
-              "temperature_h1_error": 2.201385683509916
+              "temperature_h1_error": 2.201385683509916,
+              "first_temperature_l2_error": 0.07651352073009669,
+              "first_temperature_h1_error": 1.110162777918135,
+              "error": 5.945302450102779,
+              "estimate": 32.721394028930476,
+              "later_error": 5.8312173685314255,
+              "later_estimate": 32.15131688866417
             },
             {
               "h": 0.21327975302351748,
@@ -242,7 +392,13 @@
               "displacement_l2_error": 0.06670694644136359,
               "displacement_energy_error": 1.335061086294314,
               "temperature_l2_error": 0.035158857232824504,
-              "temperature_h1_error": 1.1140171448093896
+              "temperature_h1_error": 1.1140171448093896,
+              "first_temperature_l2_error": 0.019777246703123707,
+              "first_temperature_h1_error": 0.5596349680649069,
+              "error": 3.006771063705984,
+              "estimate": 16.691696590964135,
+              "later_error": 2.949162839813293,
+              "later_estimate": 16.40273769997261
             },
             {
               "h": 0.10663987651175881,
@@ -250,7 +406,13 @@
               "displacement_l2_error": 0.01738072681849665,
               "displacement_energy_error": 0.6729824480516079,
               "temperature_l2_error": 0.008881068541699792,
-              "temperature_h1_error": 0.5591898882119966
+              "temperature_h1_error": 0.5591898882119966,
+              "first_temperature_l2_error": 0.005024004386036533,
+              "first_temperature_h1_error": 0.2804879146236333,
+              "error": 1.5093897777997278,
+              "estimate": 8.422759482571372,
+              "later_error": 1.4804917008201437,
+              "later_estimate": 8.27735424101949
             },
             {
               "h": 0.053319938255879454,
@@ -258,7 +420,13 @@
               "displacement_l2_error": 0.00440851441624282,
               "displacement_energy_error": 0.33730293833265235,
               "temperature_l2_error": 0.002228569913905066,
-              "temperature_h1_error": 0.27992281222247983
+              "temperature_h1_error": 0.27992281222247983,
+              "first_temperature_l2_error": 0.0012658272560110244,
+              "first_temperature_h1_error": 0.14028139670691983,
+              "error": 0.7556166263514703,
+              "estimate": 4.2271036078261,
+              "later_error": 0.7411571754005956,
+              "later_estimate": 4.154212224681706
             }
           ],
           "P2": [
@@ -268,7 +436,13 @@
               "displacement_l2_error": 0.012249366732991126,
               "displacement_energy_error": 0.2726627657978915,
               "temperature_l2_error": 0.00888893003215647,
-              "temperature_h1_error": 0.23048732309604442
+              "temperature_h1_error": 0.23048732309604442,
+              "first_temperature_l2_error": 0.004792436546585666,
+              "first_temperature_h1_error": 0.13986206906885068,
+              "error": 0.6224146429431177,
+              "estimate": 6.658720413613367,
+              "later_error": 0.6088885414300172,
+              "later_estimate": 6.5125032087385195
             },
             {
               "h": 0.21327975302351748,
@@ -276,7 +450,13 @@
               "displacement_l2_error": 0.0015465023836935122,
               "displacement_energy_error": 0.07022306469166689,
               "temperature_l2_error": 0.0011064934035191051,
-              "temperature_h1_error": 0.0585407137517933
+              "temperature_h1_error": 0.0585407137517933,
+              "first_temperature_l2_error": 0.0006805109600774694,
+              "first_temperature_h1_error": 0.04477259587004758,
+              "error": 0.15912859488475797,
+              "estimate": 1.7125398793792292,
+              "later_error": 0.15490278312313116,
+              "later_estimate": 1.656646447683622
             },
             {
               "h": 0.10663987651175881,
@@ -284,7 +464,13 @@
               "displacement_l2_error": 0.0001928265463395239,
               "displacement_energy_error": 0.017870830162940304,
               "temperature_l2_error": 0.00013742116688744945,
-              "temperature_h1_error": 0.014766088749754509
+              "temperature_h1_error": 0.014766088749754509,
+              "first_temperature_l2_error": 9.977137414593832e-05,
+              "first_temperature_h1_error": 0.014396517162598153,
+              "error": 0.040528369609866215,
+              "estimate": 0.4410100534125495,
+              "later_error": 0.03913292871701268,
+              "later_estimate": 0.4186053426766755
             },
             {
               "h": 0.053319938255879454,
@@ -292,7 +478,13 @@
               "displacement_l2_error": 2.4007116345079884e-05,
               "displacement_energy_error": 0.004512499166805872,
               "temperature_l2_error": 1.710668615108467e-05,
-              "temperature_h1_error": 0.0037093172648196603
+              "temperature_h1_error": 0.0037093172648196603,
+              "first_temperature_l2_error": 1.5253838637739992e-05,
+              "first_temperature_h1_error": 0.004687858838603836,
+              "error": 0.010335277133721265,
+              "estimate": 0.1142419145336183,
+              "later_error": 0.009840364441065796,
+              "later_estimate": 0.10533857240889787
             }
           ]
         }
@@ -305,35 +497,55 @@
           "step": 0.25,
           "energy_error": 0.02398638707355937,
           "conduction_error": 0.06985560404412777,
-          "error": 0.07385900203233575
+          "error": 0.07385900203233575,
+          "mesh_estimate": 0.13481125891821802,
+          "steps_estimate": 0.07560891907665565,
+          "estimate": 0.154566439355557,
+          "published_steps_estimate": 0.5150531533640225
         },
         {
           "steps": 8,
           "step": 0.125,
           "energy_error": 0.012999561824685694,
           "conduction_error": 0.03492426376722415,
-          "error": 0.03726516882178949
+          "error": 0.03726516882178949,
+          "mesh_estimate": 0.07134475228945127,
+          "steps_estimate": 0.040064228366733,
+          "estimate": 0.08182430002062283,
+          "published_steps_estimate": 0.25880208673709604
         },
         {
           "steps": 16,
           "step": 0.0625,
           "energy_error": 0.006796505264013204,
           "conduction_error": 0.017579484480130355,
-          "error": 0.018847566378471868
+          "error": 0.018847566378471868,
+          "mesh_estimate": 0.03677236543762416,
+          "steps_estimate": 0.020660982079638995,
+          "estimate": 0.04217917780580057,
+          "published_steps_estimate": 0.1296837814761077
         },
         {
           "steps": 32,
           "step": 0.03125,
           "energy_error": 0.003484359841601968,
           "conduction_error": 0.008836827231120241,
-          "error": 0.009498961996894015
+          "error": 0.009498961996894015,
+          "mesh_estimate": 0.018693783247282256,
+          "steps_estimate": 0.010503976543703704,
+          "estimate": 0.021442738988455938,
+          "published_steps_estimate": 0.06490963900731683
         },
         {
           "steps": 64,
           "step": 0.015625,
           "energy_error": 0.001766689481775731,
           "conduction_error": 0.004432781249174894,
-          "error": 0.004771869793702834
+          "error": 0.004771869793702834,
+          "mesh_estimate": 0.009431330080397366,
+          "steps_estimate": 0.005298505731970587,
+          "estimate": 0.010817770106502235,
+          "published_steps_estimate": 0.0324716064993346
         }
       ],
       "plane stress": [
@@ -342,35 +554,171 @@
           "step": 0.25,
           "energy_error": 0.02915810001305515,
           "conduction_error": 0.07628548886088847,
-          "error": 0.08166805132434632
+          "error": 0.08166805132434632,
+          "mesh_estimate": 0.15203412565027138,
+          "steps_estimate": 0.08395155977594972,
+          "estimate": 0.173672795080454,
+          "published_steps_estimate": 0.5145614258201977
         },
         {
           "steps": 8,
           "step": 0.125,
           "energy_error": 0.015677919402815238,
           "conduction_error": 0.03851067685869796,
-          "error": 0.04157967519012414
+          "error": 0.04157967519012414,
+          "mesh_estimate": 0.08040121843570476,
+          "steps_estimate": 0.04452383189369945,
+          "estimate": 0.091906079953637,
+          "published_steps_estimate": 0.2586642593297712
         },
         {
           "steps": 16,
           "step": 0.0625,
           "energy_error": 0.008144557690193116,
           "conduction_error": 0.01946160344467299,
-          "error": 0.02109710474464663
+          "error": 0.02109710474464663,
+          "mesh_estimate": 0.04142055696565494,
+          "steps_estimate": 0.0229726425667538,
+          "estimate": 0.04736459485570308,
+          "published_steps_estimate": 0.1296471346610772
         },
         {
           "steps": 32,
           "step": 0.03125,
           "energy_error": 0.004183256375525582,
           "conduction_error": 0.009799236100275242,
-          "error": 0.010654795260928902
+          "error": 0.010654795260928902,
+          "mesh_estimate": 0.021046870097347396,
+          "steps_estimate": 0.01168097339402859,
+          "estimate": 0.0240710589780886,
+          "published_steps_estimate": 0.06490019360459416
         },
         {
           "steps": 64,
           "step": 0.015625,
           "energy_error": 0.002120149896243171,
           "conduction_error": 0.0049191573027811755,
-          "error": 0.005356598188407014
+          "error": 0.005356598188407014,
+          "mesh_estimate": 0.010614206743908812,
+          "steps_estimate": 0.005892253944041064,
+          "estimate": 0.012140018177231317,
+          "published_steps_estimate": 0.03246921031458167
+        }
+      ]
+    },
+    "time_on_finer_meshes": {
+      "8 by 8 squares": [
+        {
+          "steps": 4,
+          "step": 0.25,
+          "energy_error": 0.02403757955523018,
+          "conduction_error": 0.06987486713263119,
+          "error": 0.07389385825409905,
+          "mesh_estimate": 0.06787431165950818,
+          "steps_estimate": 0.07565772943150434,
+          "estimate": 0.1016415968291662,
+          "published_steps_estimate": 0.5150496667547901
+        },
+        {
+          "steps": 8,
+          "step": 0.125,
+          "energy_error": 0.013025236406534121,
+          "conduction_error": 0.034935523475026715,
+          "error": 0.03728468296660499,
+          "mesh_estimate": 0.03595375780649021,
+          "steps_estimate": 0.04009076176587324,
+          "estimate": 0.05385110843219255,
+          "published_steps_estimate": 0.2588011500939476
+        },
+        {
+          "steps": 16,
+          "step": 0.0625,
+          "energy_error": 0.0068090685219626915,
+          "conduction_error": 0.017585561368530813,
+          "error": 0.018857767173850317,
+          "mesh_estimate": 0.0185338074896568,
+          "steps_estimate": 0.020674841458729186,
+          "estimate": 0.027766006003875417,
+          "published_steps_estimate": 0.12968354994656683
+        },
+        {
+          "steps": 32,
+          "step": 0.03125,
+          "energy_error": 0.0034905046943949024,
+          "conduction_error": 0.008839971335199424,
+          "error": 0.009504142056426784,
+          "mesh_estimate": 0.009420663886582213,
+          "steps_estimate": 0.010511033520279243,
+          "estimate": 0.014114911750641168,
+          "published_steps_estimate": 0.06490958316133813
+        },
+        {
+          "steps": 64,
+          "step": 0.015625,
+          "energy_error": 0.0017699141460059355,
+          "conduction_error": 0.004434377104864612,
+          "error": 0.00477454672114321,
+          "mesh_estimate": 0.004752076176187177,
+          "steps_estimate": 0.00530205844570082,
+          "estimate": 0.007119975543912573,
+          "published_steps_estimate": 0.032471592881708346
+        }
+      ],
+      "16 by 16 squares": [
+        {
+          "steps": 4,
+          "step": 0.25,
+          "energy_error": 0.024046221978714335,
+          "conduction_error": 0.06987284828439654,
+          "error": 0.0738947611053984,
+          "mesh_estimate": 0.034027292929815586,
+          "steps_estimate": 0.07566053829749626,
+          "estimate": 0.08296007304479894,
+          "published_steps_estimate": 0.5150493653204401
+        },
+        {
+          "steps": 8,
+          "step": 0.125,
+          "energy_error": 0.013029560053394281,
+          "conduction_error": 0.0349346084628314,
+          "error": 0.03728533630847842,
+          "mesh_estimate": 0.0180311256042638,
+          "steps_estimate": 0.04009241278309772,
+          "estimate": 0.04396047148663257,
+          "published_steps_estimate": 0.2588010693948005
+        },
+        {
+          "steps": 16,
+          "step": 0.0625,
+          "energy_error": 0.006811180147962577,
+          "conduction_error": 0.017585147166577643,
+          "error": 0.01885814348970209,
+          "mesh_estimate": 0.009295631200989562,
+          "steps_estimate": 0.020675743781472748,
+          "estimate": 0.02266925539893006,
+          "published_steps_estimate": 0.12968353182295514
+        },
+        {
+          "steps": 32,
+          "step": 0.03125,
+          "energy_error": 0.003491536240808063,
+          "conduction_error": 0.008839775640302765,
+          "error": 0.009504338940282289,
+          "mesh_estimate": 0.004724740736484889,
+          "steps_estimate": 0.010511500605710239,
+          "estimate": 0.011524531227379554,
+          "published_steps_estimate": 0.06490957943543485
+        },
+        {
+          "steps": 64,
+          "step": 0.015625,
+          "energy_error": 0.0017704567227971118,
+          "conduction_error": 0.004434281789857715,
+          "error": 0.004774659359489557,
+          "mesh_estimate": 0.0023831145882165913,
+          "steps_estimate": 0.005302294445893929,
+          "estimate": 0.005813222990005488,
+          "published_steps_estimate": 0.03247159213380827
         }
       ]
     }

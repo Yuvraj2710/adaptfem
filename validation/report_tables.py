@@ -111,6 +111,15 @@ def transient_tables():
                 rows[f"P{k}, {case}, {mesh} mesh"] = [f"{order:.3f}" for order in last]
     lines = ["Orders between the last two meshes, without an error from the steps:", ""]
     lines += [*named_rows(["", *errors.values()], rows), ""]
+    lines += ["The same for the temperature of the first state, in plane strain:", ""]
+    rows = {
+        f"P{k}, {mesh} mesh": [
+            orders(results[f"P{k}"], f"first_temperature_{norm}_error")[-1] for norm in ("l2", "h1")
+        ]
+        for k in (1, 2)
+        for mesh, results in record["data"]["space"]["plane strain"].items()
+    }
+    lines += [*named_rows(["", "L2", "H1"], rows, ".3f"), ""]
     lines += ["Error over the whole time, without an error from the mesh:", ""]
     cases = record["data"]["time"]
     columns = [("Steps", [str(row["steps"]) for row in cases["plane strain"]])]
@@ -118,6 +127,33 @@ def transient_tables():
         columns.append((case, [f"{row['error']:.3e}" for row in results]))
         columns.append(order_column(results, "error", "step"))
     return "\n".join([*lines, *table(columns), "", origin(record)])
+
+
+def transient_index_table():
+    """The estimate over time, divided by the error, and its two parts on three meshes."""
+    data = records.read("transient_convergence")["data"]
+    growing = {}
+    for start, name in {"": "", "later_": ", without the first step"}.items():
+        for case, meshes in data["space"].items():
+            growing[f"Growing solution, {case}{name}"] = [
+                meshes["perturbed"][f"P{k}"][i][f"{start}estimate"]
+                / meshes["perturbed"][f"P{k}"][i][f"{start}error"]
+                for k in (1, 2)
+                for i in (0, -1)
+            ]
+    coarse = data["time"]["plane strain"]
+    parts = {"steps": (coarse, "steps_estimate")}
+    for name, rows in ({"4 by 4 squares": coarse} | data["time_on_finer_meshes"]).items():
+        parts[f"mesh of {name}"] = rows, "mesh_estimate"
+    parts["steps, by Ern and Meunier"] = coarse, "published_steps_estimate"
+    decaying = {
+        f"Part of the {name}": [f"{row[part] / row['error']:.2f}" for row in rows]
+        for name, (rows, part) in parts.items()
+    }
+    lines = ["The whole estimate divided by the error, if the error comes from the mesh:", ""]
+    lines += [*named_rows(FIRST_AND_LAST, growing, ".2f"), ""]
+    lines += ["Each part divided by the error, if the error comes from the steps:", ""]
+    return "\n".join([*lines, *named_rows(["Steps", *(row["steps"] for row in coarse)], decaying)])
 
 
 def free_expansion_table():
@@ -328,14 +364,16 @@ def thermal_index_table():
     )
 
 
+FIRST_AND_LAST = ["", "P1, first mesh", "P1, last mesh", "P2, first mesh", "P2, last mesh"]
+
+
 def first_and_last_index(studies):
     """Each study comes with the name of the error to which its estimate belongs."""
-    heads = ["", "P1, first mesh", "P1, last mesh", "P2, first mesh", "P2, last mesh"]
     rows = {
         name: [index(study[element][i], error) for element in ("P1", "P2") for i in (0, -1)]
         for name, (study, error) in studies.items()
     }
-    return "\n".join(named_rows(heads, rows, ".2f"))
+    return "\n".join(named_rows(FIRST_AND_LAST, rows, ".2f"))
 
 
 def index(row, error):
@@ -684,5 +722,6 @@ TABLES = {
     "heated_corner": heated_corner_tables,
     "free_expansion_index": expansion_table,
     "transient_convergence": transient_tables,
+    "transient_index": transient_index_table,
     "sudden_load": load_tables,
 }

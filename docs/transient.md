@@ -74,6 +74,15 @@ Orders between the last two meshes, without an error from the steps:
 | P2, plane stress, structured mesh | 2.995 | 1.992 | 3.000 | 1.999 |
 | P2, plane stress, perturbed mesh | 3.006 | 1.986 | 3.006 | 1.993 |
 
+The same for the temperature of the first state, in plane strain:
+
+|  | L2 | H1 |
+|---|---:|---:|
+| P1, structured mesh | 1.995 | 0.999 |
+| P1, perturbed mesh | 1.980 | 1.003 |
+| P2, structured mesh | 2.585 | 1.536 |
+| P2, perturbed mesh | 2.584 | 1.539 |
+
 Error over the whole time, without an error from the mesh:
 
 | Steps | plane strain | order | plane stress | order |
@@ -89,6 +98,8 @@ Seed 0, Python 3.15.2, NumPy 2.6.0, SciPy 1.18.1, Apple M3.
 <!-- end transient_convergence -->
 
 The mesh gives the orders of the steady problems, for both fields and both elements. The steps give order 1.
+
+Only the first state is less accurate for P2. There the heat content is given, so the temperature takes over the error of the divergence of $u$, which converges one order more slowly than a temperature usually does. On these meshes this costs the temperature about half an order, in both norms. One step later the order is back. P1 does not show this.
 
 ## Sudden load between rigid plates
 
@@ -193,6 +204,35 @@ Here $\eta_{n, K}^2$ is the indicator for elasticity whose sum over all triangle
 The constant in the bound depends on the angles of the triangles and on the domain, but not on the material, on the strength of the coupling or on the length of the steps. Three things are left out. The first is how far loads, heat sources and given values are from being linear within a step. For smooth data this part of the error falls with the square of the length of the steps, and the others fall with its first power. The second is the error of the state before. The third is the $L^2$ norm of the difference between the given temperature and its interpolation at the nodes. Only the derivative along the edge counts, which is larger on a fine mesh.
 
 Ern and Meunier use $\tau_n / 3$ times the integral of $k / T_0 \vert \nabla (T^n - T^{n - 1}) \vert^2$ for the steps (equation (4.10) there). Without heat sources and fluxes, $\theta_n^2$ is never larger. Their bound also holds for the error of a temperature that is constant in every step. This error is larger, and it is not zero for a solution that changes linearly.
+
+The tables show the estimate for the two smooth problems, on the mesh with moved points and its refinements. The second table belongs to plane strain.
+
+<!-- begin transient_index -->
+
+The whole estimate divided by the error, if the error comes from the mesh:
+
+|  | P1, first mesh | P1, last mesh | P2, first mesh | P2, last mesh |
+|---|---:|---:|---:|---:|
+| Growing solution, plane strain | 5.80 | 5.87 | 11.32 | 12.65 |
+| Growing solution, plane stress | 5.50 | 5.59 | 10.70 | 11.05 |
+| Growing solution, plane strain, without the first step | 5.82 | 5.89 | 11.22 | 11.23 |
+| Growing solution, plane stress, without the first step | 5.51 | 5.61 | 10.70 | 10.70 |
+
+Each part divided by the error, if the error comes from the steps:
+
+| Steps | 4 | 8 | 16 | 32 | 64 |
+|---|---:|---:|---:|---:|---:|
+| Part of the steps | 1.02 | 1.08 | 1.10 | 1.11 | 1.11 |
+| Part of the mesh of 4 by 4 squares | 1.83 | 1.91 | 1.95 | 1.97 | 1.98 |
+| Part of the mesh of 8 by 8 squares | 0.92 | 0.96 | 0.98 | 0.99 | 1.00 |
+| Part of the mesh of 16 by 16 squares | 0.46 | 0.48 | 0.49 | 0.50 | 0.50 |
+| Part of the steps, by Ern and Meunier | 6.97 | 6.94 | 6.88 | 6.83 | 6.80 |
+
+<!-- end transient_index -->
+
+In the first problem, the ratios are about as large as those for the [steady problems](elasticity.md#error-estimator-for-elasticity). For P2 they rise slowly, because the less accurate temperature of the first state counts here. Without the first step they stay the same. In the second problem, the part of the steps is close to the true error. The part of the mesh is not zero, although the mesh causes no error there. Within a step the residual is not zero, and it is multiplied by the size of the triangles. The ratio falls with this size, but not with the length of the steps.
+
+The two parts exceed the errors that they stand for by very different factors. This matters when they are compared with each other to decide whether the mesh or the steps should be refined.
 
 ## Other checks
 
