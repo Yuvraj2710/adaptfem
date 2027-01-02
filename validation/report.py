@@ -1,6 +1,7 @@
-"""Write the tables and figures of the README from the files in results/."""
+"""Write the tables and figures of the README and of the docs from the files in results/."""
 
 import hashlib
+import re
 from fractions import Fraction
 
 import corner_singularity
@@ -13,8 +14,9 @@ from matplotlib.figure import Figure
 from poisson_convergence import orders
 from refinement import rate
 
-README = records.FOLDER.parent / "README.md"
-FIGURES = records.FOLDER.parent / "docs" / "figures"
+ROOT = records.FOLDER.parent
+PAGES = [ROOT / "README.md", *sorted((ROOT / "docs").glob("*.md"))]
+FIGURES = ROOT / "docs" / "figures"
 
 INK, MUTED, AXIS, GRID = "#191919", "#666666", "#c2c2c2", "#e7e7e7"
 COLORS = {1: "#257de0", 2: "#f47230"}
@@ -622,47 +624,47 @@ def fingerprint(name):
     return hashlib.sha256((records.FOLDER / f"{name}.json").read_bytes()).hexdigest()
 
 
+# Each name stands on one of the pages, between a marker for its beginning and one for its end.
+TABLES = {
+    "poisson_convergence": poisson_tables,
+    "effectivity_index": index_table,
+    "boundary_values": boundary_table,
+    "corner_singularity": corner_table,
+    "estimator_limits": limits_tables,
+    "elasticity_convergence": elasticity_tables,
+    "cantilever": cantilever_tables,
+    "refined_beam": refined_beam_table,
+    "incompressible": incompressible_table,
+    "plate_with_hole": hole_table,
+    "polygon": polygon_table,
+    "elastic_index": elastic_index_table,
+    "incompressible_index": incompressible_index_table,
+    "elastic_corner": elastic_corner_table,
+    "marking": marking_table,
+    "adaptive_hole": adaptive_hole_table,
+    "thermoelastic_convergence": thermoelastic_tables,
+    "free_expansion": free_expansion_table,
+    "hollow_cylinder": cylinder_table,
+    "cylinder_orders": cylinder_orders_table,
+    "disk": disk_table,
+    "thermal_incompressible": thermal_incompressible_table,
+    "thermal_index": thermal_index_table,
+    "cylinder_index": cylinder_index_table,
+    "thermal_incompressible_index": thermal_incompressible_index_table,
+    "heated_corner": heated_corner_table,
+    "free_expansion_index": expansion_table,
+}
+MARKED = re.compile(r"(<!-- begin (\w+) -->).*?(<!-- end \2 -->)", re.DOTALL)
+
+
 def fill_in(text):
     """Replace what stands between the markers of each table."""
-    tables_of = {
-        "poisson_convergence": poisson_tables,
-        "effectivity_index": index_table,
-        "boundary_values": boundary_table,
-        "corner_singularity": corner_table,
-        "estimator_limits": limits_tables,
-        "elasticity_convergence": elasticity_tables,
-        "cantilever": cantilever_tables,
-        "refined_beam": refined_beam_table,
-        "incompressible": incompressible_table,
-        "plate_with_hole": hole_table,
-        "polygon": polygon_table,
-        "elastic_index": elastic_index_table,
-        "incompressible_index": incompressible_index_table,
-        "elastic_corner": elastic_corner_table,
-        "marking": marking_table,
-        "adaptive_hole": adaptive_hole_table,
-        "thermoelastic_convergence": thermoelastic_tables,
-        "free_expansion": free_expansion_table,
-        "hollow_cylinder": cylinder_table,
-        "cylinder_orders": cylinder_orders_table,
-        "disk": disk_table,
-        "thermal_incompressible": thermal_incompressible_table,
-        "thermal_index": thermal_index_table,
-        "cylinder_index": cylinder_index_table,
-        "thermal_incompressible_index": thermal_incompressible_index_table,
-        "heated_corner": heated_corner_table,
-        "free_expansion_index": expansion_table,
-    }
-    for name, tables in tables_of.items():
-        begin, end = f"<!-- begin {name} -->", f"<!-- end {name} -->"
-        before, rest = text.split(begin)
-        _, after = rest.split(end)
-        text = f"{before}{begin}\n\n{tables()}\n\n{end}{after}"
-    return text
+    return MARKED.sub(lambda found: f"{found[1]}\n\n{TABLES[found[2]]()}\n\n{found[3]}", text)
 
 
 if __name__ == "__main__":
-    README.write_text(fill_in(README.read_text()))
+    for page in PAGES:
+        page.write_text(fill_in(page.read_text()))
     FIGURES.mkdir(exist_ok=True)
     for name in DRAWINGS:
         draw(name, FIGURES)
