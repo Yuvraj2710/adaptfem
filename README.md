@@ -89,9 +89,62 @@ The last three rows show cases in which the estimate can be far too large: the s
 
 Two more cases do not show in the table. The estimator does not see the error that comes from replacing a [curved boundary](docs/elasticity.md#error-estimator-for-elasticity) by straight edges. And in [a part of the domain](docs/poisson.md#where-the-estimator-is-unreliable), the estimate can fall faster than the error there.
 
+## Example
+
+This program solves the Poisson problem from above with P2 elements, and refines the mesh until the estimated error is small enough. The estimate is not the error itself. In this problem it is larger, by the ratio from the [last table](#estimated-and-true-error).
+
+```python
+import numpy as np
+
+from adaptfem.adaptivity import adapt
+from adaptfem.estimator import estimate
+from adaptfem.lagrange import Space
+from adaptfem.mesh import l_shape
+from adaptfem.poisson import solve
+
+
+def source(x, y):
+    return 0
+
+
+def boundary_value(x, y):
+    angle = np.arctan2(y, x) % (2 * np.pi)
+    return np.hypot(x, y) ** (2 / 3) * np.sin(2 / 3 * angle)
+
+
+def solve_and_estimate(space):
+    u = solve(space, source, boundary_value)
+    return u, estimate(space, u, source, boundary_value)
+
+
+for space, u, indicators in adapt(Space(l_shape(2), degree=2), solve_and_estimate):
+    estimated_error = np.sqrt(indicators.sum())
+    print(f"{len(space.mesh.triangles)} triangles, estimated error {estimated_error:.4f}")
+    if estimated_error < 0.1:
+        break
+```
+
+It prints:
+
+<!-- begin example -->
+
+```text
+24 triangles, estimated error 1.0116
+34 triangles, estimated error 0.5235
+78 triangles, estimated error 0.3413
+106 triangles, estimated error 0.2415
+134 triangles, estimated error 0.1882
+184 triangles, estimated error 0.1289
+258 triangles, estimated error 0.0870
+```
+
+<!-- end example -->
+
+The values of the solution at the points `space.nodes` are then in `u`. Elasticity and thermo-elasticity work in the same way, each with its own solver and estimator, as in [validation/elastic_corner.py](validation/elastic_corner.py) and [validation/heated_corner.py](validation/heated_corner.py).
+
 ## Install and test
 
-Python 3.11 or later is required. The core depends only on NumPy and SciPy.
+Python 3.11 or later is required.
 
 ```sh
 git clone https://github.com/Yuvraj2710/adaptfem.git

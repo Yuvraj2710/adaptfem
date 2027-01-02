@@ -584,12 +584,22 @@ def index_summary():
     return "\n".join(named_rows(["Estimated error divided by the true one", "P1", "P2"], spans))
 
 
+def example_output():
+    """What the example in the README prints. tests/test_readme.py runs it and compares the two."""
+    lines = []
+    for row in records.read("corner_singularity")["data"]["adaptive"]["P2"]:
+        lines.append(f"{row['triangles']} triangles, estimated error {row['estimate']:.4f}")
+        if row["estimate"] < 0.1:
+            return "\n".join(["```text", *lines, "```"])
+
+
 # Each name stands on one of the pages, between a marker for its beginning and one for its end.
 TABLES = {
     "smooth_summary": smooth_summary,
     "corner_summary": corner_summary,
     "value_summary": value_summary,
     "index_summary": index_summary,
+    "example": example_output,
     "poisson_convergence": poisson_tables,
     "effectivity_index": index_table,
     "boundary_values": boundary_table,
