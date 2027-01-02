@@ -141,14 +141,18 @@ def cylinder_table():
     return "\n".join([*table(columns), "", origin(record)])
 
 
-def cylinder_orders_table():
-    """The last orders of P2 in plane strain for three conditions at the surfaces."""
+def surface_studies():
+    """The results of P2 in plane strain for three conditions at the surfaces."""
     data = records.read("hollow_cylinder")["data"]
-    studies = {
+    return {
         "constant temperature, no traction": data["cases"]["plane strain"]["P2"],
         "exact temperature, no traction": data["surfaces"]["exact temperature"],
         "exact temperature and traction": data["surfaces"]["exact temperature and traction"],
     }
+
+
+def cylinder_orders_table():
+    """The orders between the last two meshes."""
     errors = {
         "temperature_l2": "temperature, L2",
         "temperature_h1": "temperature, H1",
@@ -156,7 +160,7 @@ def cylinder_orders_table():
         "energy": "stress, energy",
     }
     lines = ["| At both surfaces | " + " | ".join(errors.values()) + " |", "|---|" + "---:|" * 4]
-    for name, rows in studies.items():
+    for name, rows in surface_studies().items():
         last = [orders(rows, f"relative_{error}_error")[-1] for error in errors]
         lines.append(f"| {name.capitalize()} | " + " | ".join(f"{p:.3f}" for p in last) + " |")
     return "\n".join(lines)
@@ -336,8 +340,15 @@ def index(row, error):
 
 
 def incompressible_index_table():
-    """The same for each value of Poisson's ratio, in plane strain on the finest mesh."""
-    elements = records.read("incompressible")["data"]["plane strain"]
+    return ratio_index_table(records.read("incompressible")["data"]["plane strain"])
+
+
+def thermal_incompressible_index_table():
+    return ratio_index_table(records.read("thermal_incompressible")["data"])
+
+
+def ratio_index_table(elements):
+    """The effectivity index for each value of Poisson's ratio on the finest mesh."""
     ratios = list(elements["P1"])
     lines = ["| Poisson's ratio | " + " | ".join(ratios) + " |", "|---|" + "---:|" * len(ratios)]
     for element, studies in elements.items():
@@ -454,16 +465,22 @@ def adaptive_hole_table():
     return "\n".join(table(columns))
 
 
-def index_lines(studies):
-    """The effectivity index for each value of the parameter that comes first in every row."""
+def cylinder_index_table():
+    """The effectivity index for the stress of the heated cylinder on every mesh."""
+    results = records.read("hollow_cylinder")["data"]["cases"]["plane strain"]
+    studies = {"P1, constant temperature, no traction": results["P1"]}
+    studies |= {f"P2, {name}": rows for name, rows in surface_studies().items()}
+    return "\n".join(index_lines(studies, "edges_inside", "relative_energy_error"))
+
+
+def index_lines(studies, parameter=None, error="h1_error"):
+    """The effectivity index for each value of a parameter, which is the first one of a row."""
     first = next(iter(studies.values()))
-    parameter = next(iter(first[0]))
+    parameter = parameter or next(iter(first[0]))
     heads = [parameter.replace("_", " ").capitalize(), *(str(row[parameter]) for row in first)]
     lines = ["| " + " | ".join(heads) + " |", "|---|" + "---:|" * len(first)]
     for name, rows in studies.items():
-        lines.append(
-            f"| {name} | " + " | ".join(f"{index(row, 'h1_error'):.2f}" for row in rows) + " |"
-        )
+        lines.append(f"| {name} | " + " | ".join(f"{index(row, error):.2f}" for row in rows) + " |")
     return lines
 
 
@@ -631,6 +648,8 @@ def fill_in(text):
         "disk": disk_table,
         "thermal_incompressible": thermal_incompressible_table,
         "thermal_index": thermal_index_table,
+        "cylinder_index": cylinder_index_table,
+        "thermal_incompressible_index": thermal_incompressible_index_table,
         "heated_corner": heated_corner_table,
         "free_expansion_index": expansion_table,
     }
