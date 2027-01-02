@@ -550,13 +550,13 @@ Let $T_h$, $u_h$ and $\sigma_h$ be the computed temperature, displacement and st
 
 $$\sigma - \sigma_h = C \varepsilon(u - u_h) - \beta (T - \Pi T_h) I$$
 
-Three steps lead to a bound for its energy norm:
+Let $S$ be the energy norm of this error, $P$ that of its second term, and $R$ the estimate for elasticity with $\sigma_h$ as the stress. Three steps lead to a bound for $S$:
 
-1. In the discrete equations the temperature is multiplied by the divergence of the basis functions, which has the degree of the strain. So $T_h$ can be replaced by $\Pi T_h$ there, and $\sigma_h$ satisfies these equations exactly. The argument of the lecture notes for elasticity then applies to $\sigma_h$. It bounds the integral of $\sigma - \sigma_h$ times the strain of $u - u_h$ by the residuals of $\sigma_h$ and the error of the boundary values.
-2. The second term has the energy norm $\beta / \sqrt{\lambda + \mu}$ times the $L^2$ norm of $T - \Pi T_h$. This is at most the norm of $T_h - \Pi T_h$, which is known, plus the norm of $T - T_h$.
-3. By Friedrichs' inequality (section I.2.6 of the notes), the $L^2$ norm of $T - T_h$ is at most a constant times the size of the domain times the $H^1$ seminorm, if the boundary values are exact. Otherwise their error is added. The estimator for the seminorm contains both.
+1. In the discrete equations the temperature is multiplied by the divergence of the basis functions, which has the degree of the strain. So $T_h$ can be replaced by $\Pi T_h$ there, and $\sigma_h$ satisfies these equations exactly. The argument of the lecture notes for elasticity then applies to $\sigma_h$. It bounds the integral of $\sigma - \sigma_h$ times the strain of $u - u_h$ by $c R (S + P + R)$ with a constant $c$. The energy norm of $C \varepsilon(u - u_h)$ is at most $S + P$, and the second $R$ comes from the error of the boundary values.
+2. $S^2$ consists of this integral and a part for the second term, which is at most $S P$. So $S^2 \le c R (S + P + R) + S P$, and $S$ is at most a constant times $R + P$.
+3. $P$ is $\beta / \sqrt{\lambda + \mu}$ times the $L^2$ norm of $T - \Pi T_h$. This norm is at most that of $T_h - \Pi T_h$, which is known, plus that of $T - T_h$. By Friedrichs' inequality (section I.2.6 of the notes), the last one is at most a constant times the size of the domain times the $H^1$ seminorm, if the boundary values are exact. Otherwise their error is added. The estimator for the seminorm contains both.
 
-Let $S$ be the energy norm of $\sigma - \sigma_h$, $P$ that of the second term, and $R$ the estimate for elasticity with $\sigma_h$ as the stress. The energy norm of $C \varepsilon(u - u_h)$ is at most $S + P$. So the first step gives $S^2 \le c (R + P) (S + R + P)$ with a constant $c$, and $S$ is at most a constant times $R + P$. The squared indicator of a triangle is therefore the sum of
+The squared indicator of a triangle is therefore the sum of
 
 - the squared indicator for elasticity, with $\sigma_h$ as the stress,
 - $\beta^2 / (\lambda + \mu)$ times the squared $L^2$ norm of $T_h - \Pi T_h$ on the triangle,
