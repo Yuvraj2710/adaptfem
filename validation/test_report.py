@@ -2,6 +2,7 @@ import re
 
 import pytest
 import report
+from report_figures import fingerprint
 
 
 def test_tables_belong_to_the_stored_results():
@@ -35,4 +36,4 @@ def test_links_lead_to_files_and_headings_that_exist():
 def test_figure_belongs_to_the_stored_results(tmp_path, name):
     report.draw(name, tmp_path)
     for folder in (report.FIGURES, tmp_path):
-        assert report.fingerprint(name) in (folder / f"{name}.svg").read_text()
+        assert fingerprint(name) in (folder / f"{name}.svg").read_text()

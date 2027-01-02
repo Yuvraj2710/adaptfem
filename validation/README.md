@@ -25,5 +25,6 @@ python -m pytest validation
 - `differences.py`: derivatives by differences, with which the tests check exact solutions
 - `records.py`: reads and writes results files, and rejects a file without its seed, library versions or hardware
 - `report.py`: writes the tables and figures of the main README and of the pages in `docs/` from the files in `results/`
+- `report_tables.py` and `report_figures.py`: make these tables and figures
 
-`test_scikit_fem.py` is a test. All other files except `refinement.py`, `differences.py` and `records.py` are run as scripts. The tests repeat the studies, compare them with the stored results, and check that all tables and figures are up to date.
+`test_scikit_fem.py` is a test. All other files are run as scripts, except `refinement.py`, `differences.py`, `records.py`, `report_tables.py` and `report_figures.py`. The tests repeat the studies, compare them with the stored results, and check that all tables and figures are up to date.
