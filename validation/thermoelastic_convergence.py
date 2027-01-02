@@ -1,8 +1,8 @@
-"""Errors of P1 and P2 for a smooth displacement at a smooth temperature, which is computed first.
+"""True and estimated errors of P1 and P2 for a smooth displacement at a smooth temperature.
 
-The temperature is the solution of poisson_convergence.py, from the same heat source and flux. The
-displacement is that of elasticity_convergence.py, with the force and the traction that also balance
-the thermal stress.
+The temperature is that of poisson_convergence.py, from the same heat source and flux, and is
+computed first. The displacement is that of elasticity_convergence.py, with the force and the
+traction that also balance the thermal stress.
 """
 
 import elasticity_convergence as elastic
@@ -11,7 +11,8 @@ import poisson_convergence as heat
 import records
 
 from adaptfem import poisson
-from adaptfem.errors import energy_error, l2_error
+from adaptfem.errors import energy_error, h1_seminorm_error, l2_error
+from adaptfem.estimator import estimate, estimate_thermoelastic
 from adaptfem.lagrange import Space
 from adaptfem.thermoelasticity import plane_strain, plane_stress, solve
 
@@ -34,6 +35,15 @@ def exact_solution(material):
     return stress, force
 
 
+def combined_error(space, material, stress_error, slope_error):
+    """The errors of the stress and of the temperature, with the weights that the estimate has.
+
+    slope_error is the H1 seminorm of the error of the temperature.
+    """
+    lam, mu, beta = material
+    return np.hypot(stress_error, beta * np.sqrt(space.mesh.areas.sum() / (lam + mu)) * slope_error)
+
+
 def measure(mesh, degree, material):
     space = Space(mesh, degree)
     stress, force = exact_solution(material)
@@ -43,18 +53,25 @@ def measure(mesh, degree, material):
         return xy, yy
 
     right = mesh.boundary_edges_where(lambda x, y: x == 1)
-    temperature = poisson.solve(space, heat.source, heat.solution, heat.flux, right)
+    heating = heat.source, heat.solution, heat.flux, right
+    temperature = poisson.solve(space, *heating)
     top = mesh.boundary_edges_where(lambda x, y: y == 1)
     data = material, temperature, force, elastic.displacement, traction, (top, top)
     u = solve(space, *data)
     errors = [
         l2_error(space, u[:, c], lambda x, y, c=c: elastic.displacement(x, y)[c]) for c in (0, 1)
     ]
+    stress_error = energy_error(space, u, material, stress, temperature=temperature)
+    slope_error = h1_seminorm_error(space, temperature, heat.gradient)
+    others = estimate(space, temperature, *heating)
+    indicators = estimate_thermoelastic(space, u, *data, temperature_indicators=others)
     return {
         "h": mesh.edge_lengths.max(),
         "nodes": len(space.nodes),
         "l2_error": np.hypot(*errors),
-        "energy_error": energy_error(space, u, material, stress, temperature=temperature),
+        "energy_error": stress_error,
+        "combined_error": combined_error(space, material, stress_error, slope_error),
+        "estimate": np.sqrt(indicators.sum()),
     }
 
 

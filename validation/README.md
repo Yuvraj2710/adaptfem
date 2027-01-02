@@ -16,7 +16,7 @@ python -m pytest validation
 - `plate_with_hole.py`: the stress around a circular hole against the exact solution, with true and estimated errors on uniform and adaptive meshes
 - `incompressible.py`: true and estimated errors of the displacement, and errors of the stress, as Poisson's ratio approaches 1/2
 - `elastic_corner.py`: true and estimated errors on uniform and adaptive meshes of the L-shaped domain, where the stress is unbounded at the corner, for three marking fractions
-- `thermoelastic_convergence.py`: errors of P1 and P2 for a smooth displacement at a smooth temperature, which is computed first, in plane strain and plane stress on a sequence of meshes
+- `thermoelastic_convergence.py`: true and estimated errors of P1 and P2 for a smooth displacement at a smooth temperature, which is computed first, in plane strain and plane stress on a sequence of meshes
 - `free_expansion.py`: the false stress of P1 in a body that expands freely, and the stress of P2, which is zero
 - `hollow_cylinder.py`: temperature, displacement and stress of a hollow cylinder and of a thin disk that are warmer inside than outside, against the exact solution
 - `thermal_incompressible.py`: the stress of the heated cylinder as Poisson's ratio approaches 1/2, with the whole temperature and with the part of it that the code uses

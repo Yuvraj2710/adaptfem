@@ -12,7 +12,7 @@ Every data file in this directory is written by a script in `validation/`, never
 - `plate_with_hole.json`: true and estimated errors of a plate with a circular hole and the stresses at its edge, on uniform and adaptive meshes, written by `validation/plate_with_hole.py`
 - `hole_meshes.json`: two of the adapted meshes, written by the same script
 - `elastic_corner.json`: true and estimated errors of P1 and P2 for elasticity on uniform and adaptive meshes of the L-shaped domain, written by `validation/elastic_corner.py`
-- `thermoelastic_convergence.json`: errors of P1 and P2 for a smooth displacement at a smooth temperature in plane strain and plane stress, written by `validation/thermoelastic_convergence.py`
+- `thermoelastic_convergence.json`: true and estimated errors of P1 and P2 for a smooth displacement at a smooth temperature in plane strain and plane stress, written by `validation/thermoelastic_convergence.py`
 - `free_expansion.json`: the stress that P1 and P2 find in a body that expands freely, written by `validation/free_expansion.py`
 - `hollow_cylinder.json`: errors of temperature, displacement and stress of a hollow cylinder and of a thin disk that are warmer inside than outside, and the stresses at their surfaces, written by `validation/hollow_cylinder.py`
 - `thermal_incompressible.json`: errors of the stress of the heated cylinder in plane strain for values of Poisson's ratio up to 0.49999, written by `validation/thermal_incompressible.py`
