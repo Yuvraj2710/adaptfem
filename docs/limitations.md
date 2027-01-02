@@ -4,15 +4,19 @@ What the code does not do, and where its results are poor.
 
 ## Equations, materials and loads
 
-- All problems are in the plane. The Poisson equation has the coefficient 1, and an elastic body consists of a single isotropic material.
-- There are no Robin or periodic conditions, so heat transfer to a fluid at a surface cannot be described.
-- Thermo-elasticity is steady and coupled one way. The deformation does not change the temperature, nothing depends on time, and the constants of the material do not depend on the temperature.
+- All problems are in the plane. There are no three-dimensional or axisymmetric bodies, and no beams, shells or plates in bending.
+- Everything is linear and steady. There are no large deformations, no plasticity or creep, no contact, no vibrations, and nothing depends on time.
+- The Poisson equation has the coefficient 1. An elastic body consists of a single isotropic material, whose constants do not depend on the temperature.
+- Thermo-elasticity is coupled one way. The deformation does not change the temperature.
+- There are no Robin or periodic conditions, so neither heat transfer to a fluid at a surface nor an elastic support can be described.
+- A problem is rejected if its solution is not unique because too few values are given on the boundary, even if its sources or forces are in balance.
 - On every boundary edge the displacement or the traction is given, separately along x and along y. A support that slides along an inclined edge cannot be described, and a pressure on such an edge has to be given by its two components.
-- In plane strain the code does not return the stress normal to the plane. In a heated body this can be the largest stress.
+- Forces act on areas and along edges. A force at a single point can only be added to the load vector by hand, and the error estimator does not know it.
+- In plane strain the body cannot stretch normal to the plane, and the code does not return the stress that prevents this. In a heated body it can be the largest stress. A long body that is free to stretch evenly (generalized plane strain) cannot be computed.
 
 ## Elements
 
-- Elements are triangles with straight edges and degree 1 or 2. There are no elements with reduced integration or extra strains, and no mixed elements.
+- Elements are triangles with straight edges and degree 1 or 2. There are no quadrilaterals, no elements with reduced integration or extra strains, and no mixed elements.
 - P1 is far too stiff in bending unless the triangles are short compared with the depth of the body (shear locking). There are [measured values](elasticity.md#cantilever-beam-and-shear-locking) for a beam. P2 does not have this problem.
 - In plane strain with Poisson's ratio close to 1/2, P1 locks and its stress is not usable. P2 converges more slowly, and its stress is only usable at the centers of the triangles. There are measured values [without](elasticity.md#nearly-incompressible-materials) and [with a temperature](thermoelasticity.md#thermal-stress-of-nearly-incompressible-materials). Plane stress is not affected.
 - Where the temperature varies, P1 finds a false stress even in a body that is free to expand. There are [measured values](thermoelasticity.md#false-stress-of-p1-in-free-expansion) for a square. P2 finds none if the temperature is linear.
@@ -42,4 +46,5 @@ What the code does not do, and where its results are poor.
 - A mesh comes from arrays of points and triangles, or from the functions for grids of rectangles and for the L-shaped domain. There is no reader for mesh files.
 - A mesh with hanging nodes is not rejected, and its unmatched edges count as boundary.
 - Linear systems are solved by a sparse direct solver, whose time and memory limit the size of the problem.
+- The results are nodal values, and stresses at points of each triangle. There are no reaction forces, no smoothed or equivalent stresses, and no output files for other programs.
 - Errors against an exact solution are integrated by a rule for smooth functions. One singular point can be named, and has to be a vertex of the mesh. Near any other singularity the error is integrated less accurately.
