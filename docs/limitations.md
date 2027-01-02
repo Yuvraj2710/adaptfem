@@ -1,6 +1,6 @@
 # Limitations
 
-What the code does not do, and where its results are poor.
+What the code does not do, where its results are poor, and what has not been checked.
 
 ## Equations, materials and loads
 
@@ -48,3 +48,11 @@ What the code does not do, and where its results are poor.
 - Linear systems are solved by a sparse direct solver, whose time and memory limit the size of the problem.
 - The results are nodal values, and stresses at points of each triangle. There are no reaction forces, no smoothed or equivalent stresses, and no output files for other programs.
 - Errors against an exact solution are integrated by a rule for smooth functions. One singular point can be named, and has to be a vertex of the mesh. Near any other singularity the error is integrated less accurately.
+
+## What has not been checked
+
+- The only other code in the comparisons is scikit-fem. Matrices, load vectors, error indicators and a complete thermo-elastic problem agree on two given meshes. Nothing was compared with FEniCSx or with a commercial code.
+- The marking, the bisection and the rates of adaptive refinement are checked against theory, but no test compares them with another code.
+- The upper bound for the error of the thermal stress is [derived here](thermoelasticity.md#error-estimator-for-the-thermal-stress) and was not found in the literature. How far the estimate lies above the error is only measured.
+- All orders, rates and effectivity indices are measured for a few solutions and on a finite number of meshes. They agree with the theory, but do not prove it.
+- Running times and the use of memory have not been measured.
