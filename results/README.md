@@ -18,3 +18,4 @@ Every data file in this directory is written by a script in `validation/`, never
 - `thermal_incompressible.json`: true and estimated errors of the stress of the heated cylinder in plane strain for values of Poisson's ratio up to 0.49999, written by `validation/thermal_incompressible.py`
 - `heated_corner.json`: true and estimated errors of stress and temperature for P1 and P2 on uniform and adaptive meshes of a heated L-shaped body, written by `validation/heated_corner.py`
 - `transient_convergence.json`: errors of P1 and P2 for a smooth displacement and temperature that change over time, for meshes and steps of decreasing size, written by `validation/transient_convergence.py`
+- `sudden_load.json`: errors of the temperature and of the force for a block that is squeezed suddenly between rigid plates, and exact and computed temperatures over time and along the block, written by `validation/sudden_load.py`
