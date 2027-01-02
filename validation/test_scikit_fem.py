@@ -8,7 +8,7 @@ import pytest
 import skfem
 from scipy.spatial import KDTree
 from skfem.helpers import ddot, div, dot, eye, grad, sym_grad
-from skfem.models.elasticity import lame_parameters, linear_elasticity, linear_stress
+from skfem.models.elasticity import lame_parameters, linear_elasticity, linear_stress, plane_stress
 
 from adaptfem import elasticity, poisson, thermoelasticity
 from adaptfem.assembly import boundary_load, load, mass, pressure_load, stiffness
@@ -100,12 +100,21 @@ def test_loads_of_a_pressure_agree(spaces):
     assert relative_difference(pressure_load(ours, pressure[numbers]), expected[order]) < 1e-12
 
 
-def test_thermal_stresses_agree(spaces):
+# Our material, and the parameters and dimensions of Hooke's law in scikit-fem.
+LAWS = {
+    "plane strain": (thermoelasticity.plane_strain, lame_parameters, 3),
+    "plane stress": (thermoelasticity.plane_stress, plane_stress, 2),
+}
+
+
+@pytest.mark.parametrize("case", LAWS)
+def test_thermal_stresses_agree(spaces, case):
     """A temperature, the displacement at this temperature, and the stress that belongs to both.
 
-    scikit-fem solves both problems itself and uses Hooke's law in three dimensions. Its projection
-    gives the temperature the degree of the strain. The heat flux and the traction are given on the
-    side y = 1, the temperature and the displacement elsewhere.
+    scikit-fem solves both problems itself. Its thermal stress is that of the thermal strain in its
+    own law, which has three dimensions in plane strain. Its projection gives the temperature the
+    degree of the strain. The heat flux and the traction are given on the side y = 1, the
+    temperature and the displacement elsewhere.
     """
 
     def source(x, y):
@@ -127,6 +136,7 @@ def test_thermal_stresses_agree(spaces):
         return np.stack([x**2 * y, x * y - y**2])
 
     young, ratio, expansion = 200, 0.3, 0.1
+    our_law, their_law, dimensions = LAWS[case]
     ours, theirs, numbers = spaces
     top, points = side_where(theirs.mesh, 1), np.array([(0.2, 0.3), (0.6, 0.1), (0.1, 0.8)])
     others = np.setdiff1d(theirs.mesh.boundary_facets(), top)
@@ -150,12 +160,12 @@ def test_thermal_stresses_agree(spaces):
         wall(*theirs.doflocs),
     )
 
-    lame = lame_parameters(young, ratio)
+    lame = their_law(young, ratio)
     hooke = linear_stress(*lame)
 
     def load(v, w):
         # A body that is heated but cannot move has this stress with a minus sign.
-        pressure = hooke(eye(expansion * w["heat"], 3))[:2, :2]
+        pressure = hooke(eye(expansion * w["heat"], dimensions))[:2, :2]
         return dot(force(*w.x), v) + ddot(pressure, sym_grad(v))
 
     vectors = skfem.Basis(theirs.mesh, skfem.ElementVector(theirs.elem), intorder=8)
@@ -172,12 +182,12 @@ def test_thermal_stresses_agree(spaces):
     lower = {1: skfem.ElementTriP0(), 2: skfem.ElementDG(skfem.ElementTriP1())}[ours.degree]
     pieces = skfem.Basis(theirs.mesh, lower, intorder=8)
     lowered = pieces.project(theirs.interpolate(temperature))
-    strain = np.array(eye(-expansion * at_points(pieces, lowered), 3))
+    strain = np.array(eye(-expansion * at_points(pieces, lowered), dimensions))
     strain[:2, :2] += sym_grad(at_points(vectors, u))
     stress = np.moveaxis(hooke(strain)[:2, :2], (2, 3), (0, 1))
 
     edges = ours.mesh.boundary_edges_where(lambda x, y: y == 1)
-    material = thermoelasticity.plane_strain(young, ratio, expansion)
+    material = our_law(young, ratio, expansion)
     heat = poisson.solve(ours, source, wall, flux, edges)
     data = material, heat, force, displacement, traction, (edges, edges)
     our_u = thermoelasticity.solve(ours, *data)
