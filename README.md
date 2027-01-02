@@ -544,7 +544,7 @@ Apart from this, both elements behave as they do without a temperature. P1 locks
 
 ### Error estimator for the thermal stress
 
-The error of the thermal stress has two sources. The displacement is not exact for the temperature that it was computed with, and this temperature is not exact either. No published estimator was found for this problem, so the one used here is put together from the two estimators above.
+The error of the thermal stress has two sources. The displacement is not exact for the temperature that it was computed with, and this temperature is not exact either. A recovery estimator for thermal stresses was published by [Katragadda and Grosse (1996)](https://doi.org/10.1016/0045-7949%2895%2900303-7). No residual estimator was found for the steady problem, so the one used here is put together from the two estimators above, and its upper bound is derived below.
 
 Let $T_h$, $u_h$ and $\sigma_h$ be the computed temperature, displacement and stress, and $\Pi T_h$ the part of $T_h$ that enters $\sigma_h$. With the elastic stress $C \varepsilon$ of a strain $\varepsilon$, the error of the stress is
 
