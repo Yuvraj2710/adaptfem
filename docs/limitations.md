@@ -7,7 +7,7 @@ What the code does not do, and where its results are poor.
 - All problems are in the plane. The Poisson equation has the coefficient 1, and an elastic body consists of a single isotropic material.
 - There are no Robin or periodic conditions, so heat transfer to a fluid at a surface cannot be described.
 - Thermo-elasticity is steady and coupled one way. The deformation does not change the temperature, nothing depends on time, and the constants of the material do not depend on the temperature.
-- A displacement or traction can be prescribed along x and along y, but not normal to an inclined edge.
+- On every boundary edge the displacement or the traction is given, separately along x and along y. A support that slides along an inclined edge cannot be described, and a pressure on such an edge has to be given by its two components.
 - In plane strain the code does not return the stress normal to the plane. In a heated body this can be the largest stress.
 
 ## Elements
