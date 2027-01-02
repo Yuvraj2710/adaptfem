@@ -1,12 +1,12 @@
 # adaptfem
 
-A finite element code written from scratch in Python, with adaptive mesh refinement driven by an a posteriori error estimator. It uses P1 and P2 elements on triangles, and covers the Poisson equation, linear elasticity in plane strain and plane stress, and the thermal stress caused by a steady temperature. The mesh, the assembly, the error estimator and the refinement are its own. The core depends only on NumPy and SciPy.
+A finite element code written from scratch in Python, with adaptive mesh refinement driven by an a posteriori error estimator. It uses P1 and P2 elements on triangles, and covers the Poisson equation, linear elasticity in plane strain and plane stress, the thermal stress caused by a steady temperature, and temperature and deformation that act on each other over time. The mesh, the assembly, the error estimator and the refinement are its own. The core depends only on NumPy and SciPy.
 
 The results are compared with exact solutions, and the matrices and error indicators with [scikit-fem](https://github.com/kinnala/scikit-fem). All tables and figures are generated from the files in [results/](results/), and the tests repeat the studies behind them. [docs/limitations.md](docs/limitations.md) lists what the code does not do and where its results are poor.
 
 ## Results
 
-This is a summary. Three pages describe the test problems, name the sources of the exact solutions, and show all measurements: [Poisson equation](docs/poisson.md), [linear elasticity](docs/elasticity.md) and [thermo-elasticity](docs/thermoelasticity.md).
+This is a summary. Four pages describe the test problems, name the sources of the exact solutions, and show all measurements: [Poisson equation](docs/poisson.md), [linear elasticity](docs/elasticity.md), [thermo-elasticity](docs/thermoelasticity.md) and [temperature and deformation over time](docs/transient.md).
 
 ### Orders for smooth solutions
 
