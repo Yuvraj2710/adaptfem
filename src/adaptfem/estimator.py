@@ -9,7 +9,7 @@ The boundary values are zero in the notes. Source of the term for other values: 
 and D. Praetorius, Convergence and Quasi-Optimality of Adaptive FEM with Inhomogeneous Dirichlet
 Data, arXiv:1306.5100, equation (31) and proposition 2, for degree 1.
 
-No source was found for the thermal stress. The README derives its estimator from the other two.
+The estimator for the thermal stress has no source. The README derives it from the other two.
 """
 
 import numpy as np
