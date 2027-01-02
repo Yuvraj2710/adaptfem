@@ -1,0 +1,796 @@
+{
+  "seed": null,
+  "versions": {
+    "python": "3.15.2",
+    "numpy": "2.6.0",
+    "scipy": "1.18.1"
+  },
+  "hardware": {
+    "processor": "Apple M3",
+    "cores": 8,
+    "memory_gib": 16,
+    "system": "macOS-27.3.1-arm64-arm-64bit-Mach-O"
+  },
+  "data": {
+    "uniform": {
+      "P1": [
+        {
+          "triangles": 24,
+          "unknowns": 22,
+          "relative_energy_error": 0.4026956941163204,
+          "relative_temperature_error": 0.6879924869555987,
+          "relative_combined_error": 1.05032651565765,
+          "relative_estimate": 2.594336274728382
+        },
+        {
+          "triangles": 96,
+          "unknowns": 116,
+          "relative_energy_error": 0.2712445610290807,
+          "relative_temperature_error": 0.5240847238972451,
+          "relative_combined_error": 0.78716526336508,
+          "relative_estimate": 1.8830688143484535
+        },
+        {
+          "triangles": 384,
+          "unknowns": 520,
+          "relative_energy_error": 0.18560727677923022,
+          "relative_temperature_error": 0.40642721864322817,
+          "relative_combined_error": 0.6023684702011501,
+          "relative_estimate": 1.4148032885700141
+        },
+        {
+          "triangles": 1536,
+          "unknowns": 2192,
+          "relative_energy_error": 0.12731981397286513,
+          "relative_temperature_error": 0.31799160163014617,
+          "relative_combined_error": 0.46609314327447315,
+          "relative_estimate": 1.080343192463015
+        },
+        {
+          "triangles": 6144,
+          "unknowns": 8992,
+          "relative_energy_error": 0.08733987171763795,
+          "relative_temperature_error": 0.25012382480357515,
+          "relative_combined_error": 0.36332731557961834,
+          "relative_estimate": 0.8337123149003821
+        },
+        {
+          "triangles": 24576,
+          "unknowns": 36416,
+          "relative_energy_error": 0.05989295917554051,
+          "relative_temperature_error": 0.1973953529801588,
+          "relative_combined_error": 0.28469774171706047,
+          "relative_estimate": 0.648375480822776
+        },
+        {
+          "triangles": 98304,
+          "unknowns": 146560,
+          "relative_energy_error": 0.04105894194628149,
+          "relative_temperature_error": 0.1561097186438875,
+          "relative_combined_error": 0.22391068374798115,
+          "relative_estimate": 0.5071198097464091
+        }
+      ],
+      "P2": [
+        {
+          "triangles": 24,
+          "unknowns": 116,
+          "relative_energy_error": 0.20472231595572882,
+          "relative_temperature_error": 0.4438213210013822,
+          "relative_combined_error": 0.6584222046461432,
+          "relative_estimate": 3.300297961847745
+        },
+        {
+          "triangles": 96,
+          "unknowns": 520,
+          "relative_energy_error": 0.13860539367110394,
+          "relative_temperature_error": 0.3459707266113976,
+          "relative_combined_error": 0.5071263609047597,
+          "relative_estimate": 2.4912697259635173
+        },
+        {
+          "triangles": 384,
+          "unknowns": 2192,
+          "relative_energy_error": 0.09429511321586655,
+          "relative_temperature_error": 0.27153835900143675,
+          "relative_combined_error": 0.39430875416433064,
+          "relative_estimate": 1.9103209723833305
+        },
+        {
+          "triangles": 1536,
+          "unknowns": 8992,
+          "relative_energy_error": 0.0643357114857215,
+          "relative_temperature_error": 0.21402873245740778,
+          "relative_combined_error": 0.30856114902461934,
+          "relative_estimate": 1.48057757165337
+        },
+        {
+          "triangles": 6144,
+          "unknowns": 36416,
+          "relative_energy_error": 0.04396864633499833,
+          "relative_temperature_error": 0.16914130706226196,
+          "relative_combined_error": 0.24250772198726445,
+          "relative_estimate": 1.1558727229278745
+        },
+        {
+          "triangles": 24576,
+          "unknowns": 146560,
+          "relative_energy_error": 0.030079688463780896,
+          "relative_temperature_error": 0.1338846724043101,
+          "relative_combined_error": 0.19115820530708555,
+          "relative_estimate": 0.9068831575036673
+        }
+      ]
+    },
+    "adaptive": {
+      "P1": [
+        {
+          "triangles": 24,
+          "unknowns": 22,
+          "relative_energy_error": 0.4026956941163204,
+          "relative_temperature_error": 0.6879924869555987,
+          "relative_combined_error": 1.05032651565765,
+          "relative_estimate": 2.594336274728382
+        },
+        {
+          "triangles": 43,
+          "unknowns": 52,
+          "relative_energy_error": 0.328465584830094,
+          "relative_temperature_error": 0.5375186052709819,
+          "relative_combined_error": 0.826014641344542,
+          "relative_estimate": 1.8396139679718848
+        },
+        {
+          "triangles": 85,
+          "unknowns": 117,
+          "relative_energy_error": 0.24665524002995734,
+          "relative_temperature_error": 0.42423180920603776,
+          "relative_combined_error": 0.6470239549993442,
+          "relative_estimate": 1.4571634733919325
+        },
+        {
+          "triangles": 116,
+          "unknowns": 167,
+          "relative_energy_error": 0.2093366736515531,
+          "relative_temperature_error": 0.34589587130673366,
+          "relative_combined_error": 0.5307394782880651,
+          "relative_estimate": 1.275285733836322
+        },
+        {
+          "triangles": 171,
+          "unknowns": 253,
+          "relative_energy_error": 0.1702037326102294,
+          "relative_temperature_error": 0.2817906416854797,
+          "relative_combined_error": 0.43224445861003696,
+          "relative_estimate": 1.0773723083927516
+        },
+        {
+          "triangles": 258,
+          "unknowns": 378,
+          "relative_energy_error": 0.13964913068668933,
+          "relative_temperature_error": 0.23007962131806112,
+          "relative_combined_error": 0.35319188707383165,
+          "relative_estimate": 0.9037132978376177
+        },
+        {
+          "triangles": 405,
+          "unknowns": 601,
+          "relative_energy_error": 0.11031108068733973,
+          "relative_temperature_error": 0.1851192552043917,
+          "relative_combined_error": 0.2833700126536349,
+          "relative_estimate": 0.7393577777853269
+        },
+        {
+          "triangles": 627,
+          "unknowns": 934,
+          "relative_energy_error": 0.08871074170746548,
+          "relative_temperature_error": 0.15037213167288538,
+          "relative_combined_error": 0.22983424085044687,
+          "relative_estimate": 0.6120977234113291
+        },
+        {
+          "triangles": 999,
+          "unknowns": 1492,
+          "relative_energy_error": 0.07103825759525544,
+          "relative_temperature_error": 0.12064434112042315,
+          "relative_combined_error": 0.18434520426172257,
+          "relative_estimate": 0.4928149164468292
+        },
+        {
+          "triangles": 1613,
+          "unknowns": 2411,
+          "relative_energy_error": 0.05618442376547915,
+          "relative_temperature_error": 0.0964689943792046,
+          "relative_combined_error": 0.14716778894567906,
+          "relative_estimate": 0.39550531639309777
+        },
+        {
+          "triangles": 2599,
+          "unknowns": 3890,
+          "relative_energy_error": 0.04391184346772102,
+          "relative_temperature_error": 0.07715671440489046,
+          "relative_combined_error": 0.11731857250509481,
+          "relative_estimate": 0.3168471519736457
+        },
+        {
+          "triangles": 4141,
+          "unknowns": 6209,
+          "relative_energy_error": 0.03531900782677279,
+          "relative_temperature_error": 0.061759715987675316,
+          "relative_combined_error": 0.09397083708130294,
+          "relative_estimate": 0.2548701668833079
+        },
+        {
+          "triangles": 6522,
+          "unknowns": 9797,
+          "relative_energy_error": 0.028273652271693178,
+          "relative_temperature_error": 0.04940545478700661,
+          "relative_combined_error": 0.0751805761063248,
+          "relative_estimate": 0.2051870225676838
+        },
+        {
+          "triangles": 10115,
+          "unknowns": 15172,
+          "relative_energy_error": 0.022574892274565307,
+          "relative_temperature_error": 0.039617438904720234,
+          "relative_combined_error": 0.060249571104302097,
+          "relative_estimate": 0.1652821988023717
+        },
+        {
+          "triangles": 15572,
+          "unknowns": 23377,
+          "relative_energy_error": 0.018341196326003017,
+          "relative_temperature_error": 0.03181903064878036,
+          "relative_combined_error": 0.04846895529890087,
+          "relative_estimate": 0.13381659552855807
+        },
+        {
+          "triangles": 24081,
+          "unknowns": 36175,
+          "relative_energy_error": 0.014749959634587417,
+          "relative_temperature_error": 0.025499785728082872,
+          "relative_combined_error": 0.03886249073398316,
+          "relative_estimate": 0.10780940900179894
+        },
+        {
+          "triangles": 36632,
+          "unknowns": 54960,
+          "relative_energy_error": 0.011888698575371913,
+          "relative_temperature_error": 0.020497009908286977,
+          "relative_combined_error": 0.03125045641275324,
+          "relative_estimate": 0.08721538982737997
+        }
+      ],
+      "P2": [
+        {
+          "triangles": 24,
+          "unknowns": 116,
+          "relative_energy_error": 0.20472231595572882,
+          "relative_temperature_error": 0.4438213210013822,
+          "relative_combined_error": 0.6584222046461432,
+          "relative_estimate": 3.300297961847745
+        },
+        {
+          "triangles": 39,
+          "unknowns": 209,
+          "relative_energy_error": 0.15932210517715836,
+          "relative_temperature_error": 0.3470950828835787,
+          "relative_combined_error": 0.5146827318543309,
+          "relative_estimate": 2.2097883941552094
+        },
+        {
+          "triangles": 58,
+          "unknowns": 326,
+          "relative_energy_error": 0.13762913294950752,
+          "relative_temperature_error": 0.28508547117954425,
+          "relative_combined_error": 0.42487765289399243,
+          "relative_estimate": 1.9087871490271928
+        },
+        {
+          "triangles": 88,
+          "unknowns": 510,
+          "relative_energy_error": 0.09752983503856513,
+          "relative_temperature_error": 0.22524026418826532,
+          "relative_combined_error": 0.3322258875439126,
+          "relative_estimate": 1.5005322412428297
+        },
+        {
+          "triangles": 112,
+          "unknowns": 658,
+          "relative_energy_error": 0.07270016794721132,
+          "relative_temperature_error": 0.17898296201510336,
+          "relative_combined_error": 0.2626280369469611,
+          "relative_estimate": 1.212385261019783
+        },
+        {
+          "triangles": 152,
+          "unknowns": 902,
+          "relative_energy_error": 0.05355834141733308,
+          "relative_temperature_error": 0.14226598960013961,
+          "relative_combined_error": 0.2076213040577546,
+          "relative_estimate": 0.9666606814008822
+        },
+        {
+          "triangles": 180,
+          "unknowns": 1074,
+          "relative_energy_error": 0.044075717039479385,
+          "relative_temperature_error": 0.11397443002692827,
+          "relative_combined_error": 0.16663810753626826,
+          "relative_estimate": 0.8098439743119495
+        },
+        {
+          "triangles": 208,
+          "unknowns": 1246,
+          "relative_energy_error": 0.038847027911597894,
+          "relative_temperature_error": 0.09193527650830392,
+          "relative_combined_error": 0.1353240269223545,
+          "relative_estimate": 0.6980202012152202
+        },
+        {
+          "triangles": 268,
+          "unknowns": 1610,
+          "relative_energy_error": 0.03062429532443702,
+          "relative_temperature_error": 0.07340302883692636,
+          "relative_combined_error": 0.10793363575688819,
+          "relative_estimate": 0.5783040152190126
+        },
+        {
+          "triangles": 308,
+          "unknowns": 1854,
+          "relative_energy_error": 0.02407631092939601,
+          "relative_temperature_error": 0.05883337784838099,
+          "relative_combined_error": 0.08637804320749665,
+          "relative_estimate": 0.4768109100479741
+        },
+        {
+          "triangles": 349,
+          "unknowns": 2105,
+          "relative_energy_error": 0.020751176655705743,
+          "relative_temperature_error": 0.047602272634402046,
+          "relative_combined_error": 0.07025360898502722,
+          "relative_estimate": 0.4019093735864323
+        },
+        {
+          "triangles": 417,
+          "unknowns": 2519,
+          "relative_energy_error": 0.018203905872651277,
+          "relative_temperature_error": 0.038464702943080714,
+          "relative_combined_error": 0.057208594787631566,
+          "relative_estimate": 0.3329467552667983
+        },
+        {
+          "triangles": 502,
+          "unknowns": 3010,
+          "relative_energy_error": 0.014502695332545662,
+          "relative_temperature_error": 0.030986054427581494,
+          "relative_combined_error": 0.0460343486735958,
+          "relative_estimate": 0.2726916989527891
+        },
+        {
+          "triangles": 661,
+          "unknowns": 3975,
+          "relative_energy_error": 0.01079523143012819,
+          "relative_temperature_error": 0.024373293285744706,
+          "relative_combined_error": 0.03602186688582632,
+          "relative_estimate": 0.20956510943529777
+        },
+        {
+          "triangles": 823,
+          "unknowns": 4951,
+          "relative_energy_error": 0.008398151389039548,
+          "relative_temperature_error": 0.019509658586849978,
+          "relative_combined_error": 0.028761921248375632,
+          "relative_estimate": 0.16832595014605897
+        },
+        {
+          "triangles": 1045,
+          "unknowns": 6285,
+          "relative_energy_error": 0.006775434058376964,
+          "relative_temperature_error": 0.015481264878439817,
+          "relative_combined_error": 0.022855862679483148,
+          "relative_estimate": 0.13442724304047643
+        },
+        {
+          "triangles": 1343,
+          "unknowns": 8083,
+          "relative_energy_error": 0.005199717463465146,
+          "relative_temperature_error": 0.012265411810686227,
+          "relative_combined_error": 0.018058945896393445,
+          "relative_estimate": 0.10632139814355493
+        },
+        {
+          "triangles": 1655,
+          "unknowns": 9977,
+          "relative_energy_error": 0.004307173514595104,
+          "relative_temperature_error": 0.009786143477982562,
+          "relative_combined_error": 0.014455035978200127,
+          "relative_estimate": 0.08631011296083105
+        },
+        {
+          "triangles": 2136,
+          "unknowns": 12862,
+          "relative_energy_error": 0.0034374133288322764,
+          "relative_temperature_error": 0.007765176291945912,
+          "relative_combined_error": 0.011475774887945569,
+          "relative_estimate": 0.06856997134397691
+        },
+        {
+          "triangles": 2748,
+          "unknowns": 16550,
+          "relative_energy_error": 0.0026781565822280875,
+          "relative_temperature_error": 0.006172419662607353,
+          "relative_combined_error": 0.009105832354446211,
+          "relative_estimate": 0.05441910296345228
+        },
+        {
+          "triangles": 3425,
+          "unknowns": 20617,
+          "relative_energy_error": 0.002090736312032006,
+          "relative_temperature_error": 0.004906749531430379,
+          "relative_combined_error": 0.007227498994913698,
+          "relative_estimate": 0.04324485366109062
+        },
+        {
+          "triangles": 4361,
+          "unknowns": 26247,
+          "relative_energy_error": 0.00165168738216636,
+          "relative_temperature_error": 0.0038863918134819735,
+          "relative_combined_error": 0.005723305000487945,
+          "relative_estimate": 0.03426600219542756
+        },
+        {
+          "triangles": 5514,
+          "unknowns": 33188,
+          "relative_energy_error": 0.0013345940860905795,
+          "relative_temperature_error": 0.0030789392863445762,
+          "relative_combined_error": 0.004541799469414669,
+          "relative_estimate": 0.02725536640313645
+        },
+        {
+          "triangles": 7057,
+          "unknowns": 42475,
+          "relative_energy_error": 0.001041362381870299,
+          "relative_temperature_error": 0.002445756393383612,
+          "relative_combined_error": 0.0036023081879018397,
+          "relative_estimate": 0.021596166418473235
+        }
+      ]
+    },
+    "adaptive, stress only": {
+      "P1": [
+        {
+          "triangles": 24,
+          "unknowns": 22,
+          "relative_energy_error": 0.4026956941163204,
+          "relative_temperature_error": 0.6879924869555987,
+          "relative_combined_error": 1.05032651565765,
+          "relative_estimate": 1.0201747114171131
+        },
+        {
+          "triangles": 50,
+          "unknowns": 63,
+          "relative_energy_error": 0.30019620300528504,
+          "relative_temperature_error": 0.5713410933072764,
+          "relative_combined_error": 0.859703642697441,
+          "relative_estimate": 0.7296430742570805
+        },
+        {
+          "triangles": 83,
+          "unknowns": 115,
+          "relative_energy_error": 0.23157274361580554,
+          "relative_temperature_error": 0.45293145892698394,
+          "relative_combined_error": 0.6793201620781598,
+          "relative_estimate": 0.6148918553041498
+        },
+        {
+          "triangles": 148,
+          "unknowns": 212,
+          "relative_energy_error": 0.1791145161896281,
+          "relative_temperature_error": 0.35720522852745873,
+          "relative_combined_error": 0.5345588092538454,
+          "relative_estimate": 0.49509874594949266
+        },
+        {
+          "triangles": 280,
+          "unknowns": 410,
+          "relative_energy_error": 0.1344590419882741,
+          "relative_temperature_error": 0.2836280679282068,
+          "relative_combined_error": 0.4219130937280704,
+          "relative_estimate": 0.392208827769103
+        },
+        {
+          "triangles": 482,
+          "unknowns": 711,
+          "relative_energy_error": 0.10210114332560426,
+          "relative_temperature_error": 0.22607193408620402,
+          "relative_combined_error": 0.3347130534212039,
+          "relative_estimate": 0.30443145257164916
+        },
+        {
+          "triangles": 883,
+          "unknowns": 1310,
+          "relative_energy_error": 0.07718290468590737,
+          "relative_temperature_error": 0.1795845994510115,
+          "relative_combined_error": 0.2647154269448639,
+          "relative_estimate": 0.23093562986450408
+        },
+        {
+          "triangles": 1598,
+          "unknowns": 2375,
+          "relative_energy_error": 0.057904999890518935,
+          "relative_temperature_error": 0.14227393262804838,
+          "relative_combined_error": 0.20879557560948714,
+          "relative_estimate": 0.17408754824952358
+        },
+        {
+          "triangles": 2860,
+          "unknowns": 4272,
+          "relative_energy_error": 0.04331436243802828,
+          "relative_temperature_error": 0.1125539945425768,
+          "relative_combined_error": 0.1645053777559682,
+          "relative_estimate": 0.13145959243161898
+        },
+        {
+          "triangles": 5299,
+          "unknowns": 7927,
+          "relative_energy_error": 0.03200360932242469,
+          "relative_temperature_error": 0.0889797669378081,
+          "relative_combined_error": 0.1294786054267696,
+          "relative_estimate": 0.09772312511888047
+        },
+        {
+          "triangles": 9394,
+          "unknowns": 14053,
+          "relative_energy_error": 0.023774347816277554,
+          "relative_temperature_error": 0.07036775741685128,
+          "relative_combined_error": 0.10202682859262671,
+          "relative_estimate": 0.07270243891174316
+        },
+        {
+          "triangles": 17016,
+          "unknowns": 25521,
+          "relative_energy_error": 0.017678738512454564,
+          "relative_temperature_error": 0.05558589349437212,
+          "relative_combined_error": 0.08034495855906441,
+          "relative_estimate": 0.05424375968234301
+        },
+        {
+          "triangles": 29974,
+          "unknowns": 44895,
+          "relative_energy_error": 0.013229696082104928,
+          "relative_temperature_error": 0.04404598564419812,
+          "relative_combined_error": 0.06349811690667412,
+          "relative_estimate": 0.04061267934675439
+        }
+      ],
+      "P2": [
+        {
+          "triangles": 24,
+          "unknowns": 116,
+          "relative_energy_error": 0.20472231595572882,
+          "relative_temperature_error": 0.4438213210013822,
+          "relative_combined_error": 0.6584222046461432,
+          "relative_estimate": 1.186665665566173
+        },
+        {
+          "triangles": 38,
+          "unknowns": 204,
+          "relative_energy_error": 0.1586573299347237,
+          "relative_temperature_error": 0.403826238534721,
+          "relative_combined_error": 0.5910846368831144,
+          "relative_estimate": 1.0128224584718004
+        },
+        {
+          "triangles": 64,
+          "unknowns": 364,
+          "relative_energy_error": 0.10981818288951892,
+          "relative_temperature_error": 0.3162503238735054,
+          "relative_combined_error": 0.45923534511822117,
+          "relative_estimate": 0.7136264912759704
+        },
+        {
+          "triangles": 88,
+          "unknowns": 512,
+          "relative_energy_error": 0.08007531625538766,
+          "relative_temperature_error": 0.24943180789067837,
+          "relative_combined_error": 0.3606983924087459,
+          "relative_estimate": 0.5364400627616758
+        },
+        {
+          "triangles": 126,
+          "unknowns": 744,
+          "relative_energy_error": 0.058421620106730784,
+          "relative_temperature_error": 0.1972686457692144,
+          "relative_combined_error": 0.28421704833454864,
+          "relative_estimate": 0.39782939203263457
+        },
+        {
+          "triangles": 170,
+          "unknowns": 1012,
+          "relative_energy_error": 0.04245300555067948,
+          "relative_temperature_error": 0.1563036229362617,
+          "relative_combined_error": 0.22443898778366653,
+          "relative_estimate": 0.29719349276961454
+        },
+        {
+          "triangles": 222,
+          "unknowns": 1328,
+          "relative_energy_error": 0.029415434319031326,
+          "relative_temperature_error": 0.12371253822373939,
+          "relative_combined_error": 0.1768969380111136,
+          "relative_estimate": 0.21343940076726847
+        },
+        {
+          "triangles": 278,
+          "unknowns": 1662,
+          "relative_energy_error": 0.022829692108807684,
+          "relative_temperature_error": 0.0983487887858539,
+          "relative_combined_error": 0.14053802145135724,
+          "relative_estimate": 0.1686955202031207
+        },
+        {
+          "triangles": 396,
+          "unknowns": 2366,
+          "relative_energy_error": 0.01679221818409586,
+          "relative_temperature_error": 0.07810997301331643,
+          "relative_combined_error": 0.11140750164064968,
+          "relative_estimate": 0.12216596434381367
+        },
+        {
+          "triangles": 557,
+          "unknowns": 3331,
+          "relative_energy_error": 0.011982280953154333,
+          "relative_temperature_error": 0.061999197339569045,
+          "relative_combined_error": 0.08823595518498825,
+          "relative_estimate": 0.08800750991879447
+        },
+        {
+          "triangles": 794,
+          "unknowns": 4758,
+          "relative_energy_error": 0.00844856414337494,
+          "relative_temperature_error": 0.049130274479273275,
+          "relative_combined_error": 0.06978675147290413,
+          "relative_estimate": 0.0628559686700124
+        },
+        {
+          "triangles": 1188,
+          "unknowns": 7140,
+          "relative_energy_error": 0.005925931037413632,
+          "relative_temperature_error": 0.03891425386069141,
+          "relative_combined_error": 0.05518799645016144,
+          "relative_estimate": 0.044329238703549434
+        },
+        {
+          "triangles": 1789,
+          "unknowns": 10737,
+          "relative_energy_error": 0.004161329195689051,
+          "relative_temperature_error": 0.030854759145314704,
+          "relative_combined_error": 0.043703634407968664,
+          "relative_estimate": 0.031201971306623697
+        },
+        {
+          "triangles": 2617,
+          "unknowns": 15707,
+          "relative_energy_error": 0.002846507700115141,
+          "relative_temperature_error": 0.02443459465995993,
+          "relative_combined_error": 0.034570056649619325,
+          "relative_estimate": 0.02147089652573431
+        },
+        {
+          "triangles": 3804,
+          "unknowns": 22844,
+          "relative_energy_error": 0.0019610192070560616,
+          "relative_temperature_error": 0.019384891581483127,
+          "relative_combined_error": 0.027402865931883867,
+          "relative_estimate": 0.014806049169089312
+        },
+        {
+          "triangles": 5631,
+          "unknowns": 33839,
+          "relative_energy_error": 0.00135206359229443,
+          "relative_temperature_error": 0.015343075119368901,
+          "relative_combined_error": 0.021675874987077962,
+          "relative_estimate": 0.010259429803598162
+        },
+        {
+          "triangles": 8295,
+          "unknowns": 49781,
+          "relative_energy_error": 0.0009383962518707213,
+          "relative_temperature_error": 0.012170049416947224,
+          "relative_combined_error": 0.01718535319514705,
+          "relative_estimate": 0.00714130799819269
+        }
+      ]
+    },
+    "free expansion": {
+      "P1": [
+        {
+          "triangles": 24,
+          "energy_error": 0.3449574934075154,
+          "area of the domain": 6.944589808719087,
+          "squared longest edge": 2.97143601798591,
+          "zero": 0.9746039649558944
+        },
+        {
+          "triangles": 96,
+          "energy_error": 0.1872410878239996,
+          "area of the domain": 5.062888581961117,
+          "squared longest edge": 1.1427009861172372,
+          "zero": 0.4980628672910896
+        },
+        {
+          "triangles": 384,
+          "energy_error": 0.10394439469684812,
+          "area of the domain": 3.8342970529055136,
+          "squared longest edge": 0.46370362608351867,
+          "zero": 0.25005656587446573
+        },
+        {
+          "triangles": 1536,
+          "energy_error": 0.05920439909683377,
+          "area of the domain": 2.9572897842464165,
+          "squared longest edge": 0.19612915517866153,
+          "zero": 0.1254301112782754
+        },
+        {
+          "triangles": 6144,
+          "energy_error": 0.03454366572884289,
+          "area of the domain": 2.30531386795569,
+          "squared longest edge": 0.08614697290130548,
+          "zero": 0.06295981974021449
+        },
+        {
+          "triangles": 24576,
+          "energy_error": 0.02057922939595,
+          "area of the domain": 1.8090260167401033,
+          "squared longest edge": 0.03912428925160711,
+          "zero": 0.031594727244322586
+        }
+      ],
+      "P2": [
+        {
+          "triangles": 24,
+          "energy_error": 0.10359958054487392,
+          "area of the domain": 8.882001166502391,
+          "squared longest edge": 3.636199315016111,
+          "zero": 0.2972298872562946
+        },
+        {
+          "triangles": 96,
+          "energy_error": 0.05961576710250542,
+          "area of the domain": 6.796806671244448,
+          "squared longest edge": 1.391743757170577,
+          "zero": 0.11233403771700401
+        },
+        {
+          "triangles": 384,
+          "energy_error": 0.035920761644352595,
+          "area of the domain": 5.274632425988922,
+          "squared longest edge": 0.5400832243328488,
+          "zero": 0.043586832205172045
+        },
+        {
+          "triangles": 1536,
+          "energy_error": 0.02211704501428073,
+          "area of the domain": 4.128640924301741,
+          "squared longest edge": 0.21138127831156986,
+          "zero": 0.017118030536902647
+        },
+        {
+          "triangles": 6144,
+          "energy_error": 0.01376306720698683,
+          "area of the domain": 3.248650266196357,
+          "squared longest edge": 0.08316711826591487,
+          "zero": 0.006773655286142957
+        },
+        {
+          "triangles": 24576,
+          "energy_error": 0.008610932183946748,
+          "area of the domain": 2.5645309512278316,
+          "squared longest edge": 0.03282861784718216,
+          "zero": 0.0026969488037349673
+        }
+      ]
+    }
+  }
+}
