@@ -296,6 +296,19 @@ def elastic_index_table():
     return first_and_last_index(studies)
 
 
+def thermal_index_table():
+    """The same for the thermal stress, without and with the error of the temperature."""
+    smooth = records.read("thermoelastic_convergence")["data"]
+    errors = {"stress": "energy_error", "stress and temperature": "combined_error"}
+    return first_and_last_index(
+        {
+            f"{case.capitalize()}, {name}": (study["perturbed"], error)
+            for case, study in smooth.items()
+            for name, error in errors.items()
+        }
+    )
+
+
 def first_and_last_index(studies):
     """Each study comes with the name of the error to which its estimate belongs."""
     lines = ["| | P1, first mesh | P1, last mesh | P2, first mesh | P2, last mesh |"]
@@ -556,6 +569,7 @@ def fill_in(text):
         "cylinder_orders": cylinder_orders_table,
         "disk": disk_table,
         "thermal_incompressible": thermal_incompressible_table,
+        "thermal_index": thermal_index_table,
     }
     for name, tables in tables_of.items():
         begin, end = f"<!-- begin {name} -->", f"<!-- end {name} -->"
