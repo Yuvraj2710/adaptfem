@@ -10,7 +10,7 @@ This is a summary. Three pages describe the test problems, name the sources of t
 
 ### Orders for smooth solutions
 
-These are the orders between the last two meshes, which have randomly moved points. The elastic problems are in plane strain. In the table, L2 stands for the $L^2$ norm of the error and energy for its energy norm, which measures the error of the stress. For the Poisson equation the energy norm is the $H^1$ seminorm.
+These are the orders between the last two meshes. They come from a coarse mesh with randomly moved points, whose triangles are split into four again and again. The elastic problems are in plane strain. In the table, L2 stands for the $L^2$ norm of the error and energy for its energy norm, which measures the error of the stress. For the Poisson equation the energy norm is the $H^1$ seminorm.
 
 <!-- begin smooth_summary -->
 
