@@ -147,7 +147,7 @@ Elements made for this case, with the pressure or the stress as additional unkno
 
 ## Error estimator for elasticity
 
-The estimator for elasticity is the residual estimator from section II.3.3.3 of the same lecture notes. It has the same terms as the one for the [Poisson equation](poisson.md#error-estimator), with a row of the stress in place of the gradient and the sum over both rows. A recovery estimator, which compares the stress with a smoothed one, would be the other choice. The residual estimator was chosen for three reasons:
+The estimator for elasticity is the residual estimator from section II.3.3.3 of the same lecture notes. It has the same terms as the one for the [Poisson equation](poisson.md#error-estimator), once for each row of the stress. A recovery estimator, which compares the stress with a smoothed one, would be the other choice. The residual estimator was chosen for three reasons:
 
 - The notes write it out for elasticity, with conditions of both kinds. Averaging is derived in section II.2.3 for the Poisson equation with P1 and with given boundary values. For elasticity the notes only say that it can be extended.
 - It treats P1 and P2 in the same way.
@@ -155,7 +155,13 @@ The estimator for elasticity is the residual estimator from section II.3.3.3 of 
 
 The price is a factor between the estimate and the true error that is not known in advance. The tables below show it.
 
-The notes bound the $H^1$ norm of the error. Here the estimate is made for the energy norm. The residual terms are divided by $2 \mu$, because the energy norm of a displacement is at least $\sqrt{2 \mu}$ times the $L^2$ norm of its strain, whatever $\lambda$ is. With the argument of the notes, the upper bound then holds with a constant that does not depend on the material. The terms for the boundary values are multiplied by $2 (\lambda + \mu)$, because the squared energy norm is at most this number times the squared norm of the strain. For the same reason the estimate can exceed the error by a factor that grows like $\sqrt{(\lambda + \mu) / \mu}$.
+The notes bound the $H^1$ norm of the error. Here the estimate is made for the energy norm, and the squared indicator of a triangle $K$ is
+
+$$\eta_K^2 = \frac{1}{2 \mu} R_K^2 + 2 (\lambda + \mu) D_K^2$$
+
+Here $R_K^2$ is the sum of the first three terms of the formula for the Poisson equation, with a row of the stress in place of the gradient, and with the force and the traction in place of the source and the flux. The last term of that formula, for a component of the displacement, is $D_K^2$. Both are added up over the two directions, and each direction has its own edges with a given traction or displacement.
+
+The residual terms are divided by $2 \mu$, because the energy norm of a displacement is at least $\sqrt{2 \mu}$ times the $L^2$ norm of its strain, whatever $\lambda$ is. With the argument of the notes, the upper bound then holds with a constant that does not depend on the material. The terms for the boundary values are multiplied by $2 (\lambda + \mu)$, because the squared energy norm is at most this number times the squared norm of the strain. For the same reason the estimate can exceed the error by a factor that grows like $\sqrt{(\lambda + \mu) / \mu}$.
 
 For a given material, and as long as the angles of the triangles do not get too small, these bounds keep the effectivity index within a fixed range. The table shows it for uniform refinement and for the adaptive computations of the next two sections. It still rises slowly for the plate with a hole under uniform refinement, and for P2 on adapted meshes.
 
