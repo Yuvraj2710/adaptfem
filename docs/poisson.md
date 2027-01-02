@@ -94,16 +94,16 @@ In every round, the triangles with the largest indicators are marked until they 
 
 ![Relative errors and effectivity indices against the number of unknowns. The errors of P1 and P2 on uniform meshes follow lines of slope -1/3. On adaptive meshes P1 follows a line of slope -1/2 and P2 a line of slope -1. The effectivity indices stay almost constant, except for P2 on adaptive meshes, where the index still rises slowly on the finest meshes.](figures/corner_singularity.svg)
 
-The errors are relative to the $H^1$ seminorm of $u$. The measured rate is the slope of a straight line through all meshes with more than 1000 unknowns, on logarithmic scales. The last column belongs to the first mesh with an error below 2 %. Uniform refinement multiplies the number of unknowns by about four, so its values there are coarse.
+The errors are relative to the $H^1$ seminorm of $u$. The measured rate is the slope of a straight line through all meshes with more than 1000 unknowns, on logarithmic scales. The last column belongs to the first mesh with an error below 2%. Uniform refinement multiplies the number of unknowns by about four, so its values there are coarse.
 
 <!-- begin corner_singularity -->
 
-| Element | Refinement | Rate expected | Rate measured | Unknowns, last mesh | H1 error, last mesh | Unknowns for an H1 error of 2 % |
+| Element | Refinement | Rate expected | Rate measured | Unknowns, last mesh | H1 error, last mesh | Unknowns for an H1 error of 2% |
 |---|---|---:|---:|---:|---:|---:|
-| P1 | uniform | 1/3 | 0.326 | 48641 | 1.49 % | 48641 |
-| P1 | adaptive | 1/2 | 0.497 | 59255 | 0.279 % | 1547 |
-| P2 | uniform | 1/3 | 0.330 | 48641 | 0.987 % | 12033 |
-| P2 | adaptive | 1 | 0.998 | 48139 | 0.00790 % | 247 |
+| P1 | uniform | 1/3 | 0.326 | 48641 | 1.49% | 48641 |
+| P1 | adaptive | 1/2 | 0.497 | 59255 | 0.279% | 1547 |
+| P2 | uniform | 1/3 | 0.330 | 48641 | 0.987% | 12033 |
+| P2 | adaptive | 1 | 0.998 | 48139 | 0.00790% | 247 |
 
 No random numbers, Python 3.15.2, NumPy 2.6.0, SciPy 1.18.1, Apple M3.
 

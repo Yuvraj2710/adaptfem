@@ -55,11 +55,11 @@ The test is the unit square with the temperature $T = x$. The exact displacement
 
 | h | P1, plane strain | order | P1, plane stress | order | P2, plane strain |
 |---:|---:|---:|---:|---:|---:|
-| 0.4266 | 14.4 % |  | 10.5 % |  | 3e-13 % |
-| 0.2133 | 7.66 % | 0.911 | 5.52 % | 0.931 | 3e-12 % |
-| 0.1066 | 3.93 % | 0.963 | 2.81 % | 0.973 | 7e-12 % |
-| 0.0533 | 1.98 % | 0.988 | 1.42 % | 0.991 | 2e-11 % |
-| 0.0267 | 0.994 % | 0.996 | 0.709 % | 0.997 | 2e-10 % |
+| 0.4266 | 14.4% |  | 10.5% |  | 3e-13% |
+| 0.2133 | 7.66% | 0.911 | 5.52% | 0.931 | 3e-12% |
+| 0.1066 | 3.93% | 0.963 | 2.81% | 0.973 | 7e-12% |
+| 0.0533 | 1.98% | 0.988 | 1.42% | 0.991 | 2e-11% |
+| 0.0267 | 0.994% | 0.996 | 0.709% | 0.997 | 2e-10% |
 
 Seed 0, Python 3.15.2, NumPy 2.6.0, SciPy 1.18.1, Apple M3.
 
@@ -77,11 +77,11 @@ One quarter of the ring is computed, with conditions of symmetry on the lines $x
 
 | Edges at each surface | P1, energy error | order | hoop stress inside | hoop stress outside | P2, energy error | order | hoop stress inside | hoop stress outside |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 4 | 58.8 % |  | -0.4435 | 0.2906 | 10.6 % |  | -0.8164 | 0.6025 |
-| 8 | 31.1 % | 0.918 | -0.6529 | 0.4259 | 2.73 % | 1.955 | -0.8601 | 0.5658 |
-| 16 | 15.9 % | 0.967 | -0.7653 | 0.4915 | 0.695 % | 1.971 | -0.8708 | 0.5571 |
-| 32 | 8.02 % | 0.989 | -0.8215 | 0.5221 | 0.176 % | 1.984 | -0.8734 | 0.5550 |
-| 64 | 4.02 % | 0.996 | -0.8486 | 0.5379 | 0.0442 % | 1.992 | -0.8740 | 0.5545 |
+| 4 | 58.8% |  | -0.4435 | 0.2906 | 10.6% |  | -0.8164 | 0.6025 |
+| 8 | 31.1% | 0.918 | -0.6529 | 0.4259 | 2.73% | 1.955 | -0.8601 | 0.5658 |
+| 16 | 15.9% | 0.967 | -0.7653 | 0.4915 | 0.695% | 1.971 | -0.8708 | 0.5571 |
+| 32 | 8.02% | 0.989 | -0.8215 | 0.5221 | 0.176% | 1.984 | -0.8734 | 0.5550 |
+| 64 | 4.02% | 0.996 | -0.8486 | 0.5379 | 0.0442% | 1.992 | -0.8740 | 0.5545 |
 | exact |  |  | -0.8743 | 0.5543 |  |  | -0.8743 | 0.5543 |
 
 No random numbers, Python 3.15.2, NumPy 2.6.0, SciPy 1.18.1, Apple M3.
@@ -94,8 +94,8 @@ In the energy norm the orders approach 1 and 2, and the largest error of the hoo
 
 |  | energy error | order | hoop stress inside | hoop stress outside |
 |---:|---:|---:|---:|---:|
-| P1 | 3.74 % | 0.997 | -0.5930 | 0.3765 |
-| P2 | 0.0416 % | 1.994 | -0.6118 | 0.3881 |
+| P1 | 3.74% | 0.997 | -0.5930 | 0.3765 |
+| P2 | 0.0416% | 1.994 | -0.6118 | 0.3881 |
 | exact |  |  | -0.6120 | 0.3880 |
 
 <!-- end disk -->
@@ -239,12 +239,12 @@ Errors on the last mesh of every run:
 
 | Refinement | unknowns | error of the stress | error of the temperature |
 |---:|---:|---:|---:|
-| P1, uniform | 146560 | 4.11 % | 15.6 % |
-| P1, adaptive | 54960 | 1.19 % | 2.05 % |
-| P1, adaptive, stress only | 44895 | 1.32 % | 4.40 % |
-| P2, uniform | 146560 | 3.01 % | 13.4 % |
-| P2, adaptive | 42475 | 0.104 % | 0.245 % |
-| P2, adaptive, stress only | 49781 | 0.0938 % | 1.22 % |
+| P1, uniform | 146560 | 4.11% | 15.6% |
+| P1, adaptive | 54960 | 1.19% | 2.05% |
+| P1, adaptive, stress only | 44895 | 1.32% | 4.40% |
+| P2, uniform | 146560 | 3.01% | 13.4% |
+| P2, adaptive | 42475 | 0.104% | 0.245% |
+| P2, adaptive, stress only | 49781 | 0.0938% | 1.22% |
 
 No random numbers, Python 3.15.2, NumPy 2.6.0, SciPy 1.18.1, Apple M3.
 
