@@ -60,6 +60,14 @@ def solve(
     displacement(x, y). The functions force, displacement and traction return two components.
     An extra_load (n_nodes, 2) is added to the load vector of force and traction.
     """
+    right_side, fixed, values = conditions(
+        space, force, displacement, traction, traction_edges, extra_load
+    )
+    return solve_system(stiffness(space, material), right_side, fixed, values).reshape(-1, 2)
+
+
+def conditions(space, force, displacement, traction=None, traction_edges=((), ()), extra_load=0.0):
+    """The load vector, the numbers of the given unknowns, and their values."""
     fixed, values, right_side = [], [], np.zeros((len(space.nodes), 2)) + extra_load
     for c in (0, 1):
         edges = np.unique(np.asarray(traction_edges[c], dtype=int))
@@ -74,8 +82,7 @@ def solve(
     # Without any given displacement there is no matrix, which NumPy before 2.4.5 does not accept.
     if len(fixed) < 3 or np.linalg.matrix_rank(rigid_motions(space)[fixed]) < 3:
         raise ValueError("the body can still move, because too few displacements are given")
-    matrix = stiffness(space, material)
-    return solve_system(matrix, right_side.ravel(), fixed, np.concatenate(values)).reshape(-1, 2)
+    return right_side.ravel(), fixed, np.concatenate(values)
 
 
 def component(function, c):
