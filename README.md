@@ -166,7 +166,7 @@ These tests also check the measured orders and rates, and that the tables and fi
 
 ## Layout
 
-- `src/adaptfem/`: the core
+- `src/adaptfem/`: the core, with the error estimators in `estimator.py`, the marking and the adaptive loop in `adaptivity.py`, and the bisection in `mesh.py`
 - `tests/`: tests that need only the core
 - `validation/`: comparisons with exact solutions and with scikit-fem
 - `results/`: files written by the scripts in `validation/`
