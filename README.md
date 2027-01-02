@@ -48,6 +48,25 @@ These are two of the adapted meshes for the Poisson equation, with a similar num
 
 ![An adapted mesh for P1 and one for P2. Both have small triangles at the inner corner. Away from it, the triangles for P2 are much larger than those for P1.](docs/figures/corner_meshes.svg)
 
+### Stresses and deflections
+
+The values for the plate and the cylinder belong to the finest meshes. For the cylinder, it is the value on the surface that is farthest from the exact one. The material has $\nu = 0.3$ where nothing else is said.
+
+<!-- begin value_summary -->
+
+| Computed value divided by the exact one | P1 | P2 |
+|---|---:|---:|
+| Plate with a hole, stress at the top of the hole | 1.000 | 1.000 |
+| Plate with a hole, stress at the side of the hole | 0.9610 | 0.9992 |
+| Heated cylinder, hoop stress at the inner surface | 0.9707 | 0.9998 |
+| Heated cylinder, hoop stress at the outer surface | 0.9705 | 1.000 |
+| Heated cylinder with $\nu = 0.49999$, hoop stress at the inner surface | 8.580 | 1.002 |
+| Cantilever with $L / D = 64$, 16 by 2 rectangles, deflection | 0.05035 | 0.9993 |
+
+<!-- end value_summary -->
+
+That P1 comes so close at the top of the hole is [partly luck](docs/elasticity.md#plate-with-a-circular-hole). In the last two cases P1 locks. In plane strain it cannot follow a material that is nearly incompressible, and in bending it is too stiff if its triangles are long compared with the depth of the beam. P2 does not lock in bending. In nearly incompressible materials its stress [oscillates inside the triangles](docs/thermoelasticity.md#thermal-stress-of-nearly-incompressible-materials), which the value at the surface does not show.
+
 ## Install and test
 
 Python 3.11 or later is required. The core depends only on NumPy and SciPy.

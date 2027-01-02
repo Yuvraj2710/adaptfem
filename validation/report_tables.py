@@ -6,6 +6,7 @@ import corner_singularity
 import elastic_corner
 import heated_corner
 import records
+from plate_with_hole import exact_stress
 from poisson_convergence import orders
 from refinement import rate
 
@@ -515,10 +516,39 @@ def corner_summary():
     return "\n".join(named_rows(["", *(f"{k}, {name}" for k, name in runs)], rows))
 
 
+def value_summary():
+    """Computed values divided by the exact ones, on the finest meshes except for the beam."""
+    hole = records.read("plate_with_hole")["data"]["circle"]
+    cylinder = records.read("hollow_cylinder")["data"]["cases"]["plane strain"]
+    heated = records.read("thermal_incompressible")["data"]
+    lengths, beams = records.read("cantilever")["data"]["slender_beams"].values()
+    ratio, mesh = list(heated["P1"])[-1], "16 by 2 rectangles"
+    rows = {}
+    for point, exact in {"top": exact_stress(0, 1)[0], "side": exact_stress(1, 0)[1]}.items():
+        rows[f"Plate with a hole, stress at the {point} of the hole"] = [
+            hole[k][-1][f"stress_at_{point}"] / exact for k in ("P1", "P2")
+        ]
+    for surface, side in (("inner", "inside"), ("outer", "outside")):
+        key = f"hoop_stress_{side}"
+        rows[f"Heated cylinder, hoop stress at the {surface} surface"] = [
+            cylinder[k][-1][key] / cylinder["exact"][key] for k in ("P1", "P2")
+        ]
+    rows[f"Heated cylinder with $\\nu = {ratio}$, hoop stress at the inner surface"] = [
+        heated[k][ratio][-1]["hoop_stress"] for k in ("P1", "P2")
+    ]
+    rows[f"Cantilever with $L / D = {lengths[-1]}$, {mesh}, deflection"] = [
+        beams[f"{k}, {mesh}"][-1] for k in ("P1", "P2")
+    ]
+    return "\n".join(
+        named_rows(["Computed value divided by the exact one", "P1", "P2"], rows, "#.4g")
+    )
+
+
 # Each name stands on one of the pages, between a marker for its beginning and one for its end.
 TABLES = {
     "smooth_summary": smooth_summary,
     "corner_summary": corner_summary,
+    "value_summary": value_summary,
     "poisson_convergence": poisson_tables,
     "effectivity_index": index_table,
     "boundary_values": boundary_table,
