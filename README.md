@@ -168,7 +168,7 @@ These tests also check the measured orders and rates, and that the tables and fi
 
 - `src/adaptfem/`: the core
 - `tests/`: tests that need only the core
-- `validation/`: comparisons with exact solutions and with other codes
+- `validation/`: comparisons with exact solutions and with scikit-fem
 - `results/`: files written by the scripts in `validation/`
 - `docs/`: the studies with their tables and figures, and what the code does not do
 

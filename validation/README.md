@@ -1,6 +1,6 @@
 # Validation
 
-This directory compares adaptfem with exact solutions and with other codes. Scripts write their output to `results/`. They may use the packages of the `plot` and `validation` extras, which the core never imports.
+This directory compares adaptfem with exact solutions and with scikit-fem. Scripts write their output to `results/`. They may use the packages of the `plot` and `validation` extras, which the core never imports.
 
 ```sh
 python -m pip install -e ".[test,plot,validation]"
