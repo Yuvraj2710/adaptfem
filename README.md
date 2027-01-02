@@ -1,20 +1,27 @@
 # adaptfem
 
-A finite element code written from scratch in Python. The goal is adaptive mesh refinement driven by an a posteriori error estimator, checked on Poisson, linear elasticity and thermo-elastic problems.
+A finite element code written from scratch in Python, with adaptive mesh refinement driven by an a posteriori error estimator. It uses P1 and P2 elements on triangles, and covers the Poisson equation, linear elasticity in plane strain and plane stress, and the thermal stress caused by a steady temperature. The mesh, the assembly, the error estimator and the refinement are its own. The core depends only on NumPy and SciPy.
 
-So far it solves the Poisson equation and linear elasticity in the plane with P1 and P2 elements on triangles, with Dirichlet and Neumann conditions. A steady temperature, which is a solution of the first, can cause thermal strain in the second. In all three cases the code estimates the error of a solution from its residuals, marks the triangles with the largest estimates, and refines them by newest-vertex bisection. [docs/limitations.md](docs/limitations.md) lists what the code does not do.
+The results are compared with exact solutions, and the matrices and error indicators with [scikit-fem](https://github.com/kinnala/scikit-fem). All tables and figures are generated from the files in [results/](results/), and the tests repeat the studies behind them. [docs/limitations.md](docs/limitations.md) lists what the code does not do and where its results are poor.
 
-## Poisson equation
+## Results
 
-[docs/poisson.md](docs/poisson.md) shows the orders of convergence for a smooth solution, the error estimator, adaptive refinement for a singular solution, and where the estimator is unreliable.
+This is a summary. Three pages describe the test problems, name the sources of the exact solutions, and show all measurements: [Poisson equation](docs/poisson.md), [linear elasticity](docs/elasticity.md) and [thermo-elasticity](docs/thermoelasticity.md).
 
-## Linear elasticity
+### Orders for smooth solutions
 
-[docs/elasticity.md](docs/elasticity.md) shows the orders of convergence for a smooth displacement, a cantilever beam, a plate with a circular hole, nearly incompressible materials, the error estimator, and adaptive refinement for a singular stress and for the plate.
+These are the orders between the last two meshes, which have randomly moved points. The elastic problems are in plane strain. In the table, L2 stands for the $L^2$ norm of the error and energy for its energy norm, which measures the error of the stress. For the Poisson equation the energy norm is the $H^1$ seminorm.
 
-## Thermo-elasticity
+<!-- begin smooth_summary -->
 
-[docs/thermoelasticity.md](docs/thermoelasticity.md) shows the orders of convergence for a smooth temperature and displacement, a body that expands freely, a hollow cylinder with a warm inside, nearly incompressible materials, the derivation of the error estimator, and adaptive refinement for a heated body.
+|  | P1, L2 | P1, energy | P2, L2 | P2, energy |
+|---|---:|---:|---:|---:|
+| Expected | 2 | 1 | 3 | 2 |
+| Poisson equation | 2.000 | 1.000 | 3.002 | 1.998 |
+| Elasticity | 1.991 | 0.999 | 3.005 | 1.992 |
+| Thermo-elasticity | 1.992 | 0.999 | 3.005 | 1.993 |
+
+<!-- end smooth_summary -->
 
 ## Install and test
 

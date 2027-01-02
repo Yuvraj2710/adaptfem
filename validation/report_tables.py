@@ -477,8 +477,28 @@ def limits_tables():
     return "\n".join([*lines, origin(record)])
 
 
+def smooth_summary():
+    """The orders between the last two meshes with moved points, in plane strain."""
+    poisson, elastic, heated = (
+        records.read(f"{name}_convergence")["data"]
+        for name in ("poisson", "elasticity", "thermoelastic")
+    )
+    studies = {
+        "Poisson equation": (poisson, "h1_error"),
+        "Elasticity": (elastic["plane strain"], "energy_error"),
+        "Thermo-elasticity": (heated["plane strain"], "energy_error"),
+    }
+    rows = {"Expected": [str(order) for k in (1, 2) for order in (k + 1, k)]}
+    for name, (meshes, energy) in studies.items():
+        results = meshes["perturbed"]
+        last = [orders(results[k], e)[-1] for k in ("P1", "P2") for e in ("l2_error", energy)]
+        rows[name] = [f"{order:.3f}" for order in last]
+    return "\n".join(named_rows(["", "P1, L2", "P1, energy", "P2, L2", "P2, energy"], rows))
+
+
 # Each name stands on one of the pages, between a marker for its beginning and one for its end.
 TABLES = {
+    "smooth_summary": smooth_summary,
     "poisson_convergence": poisson_tables,
     "effectivity_index": index_table,
     "boundary_values": boundary_table,
