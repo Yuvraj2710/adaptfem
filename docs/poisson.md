@@ -60,7 +60,7 @@ Together, the terms bound the $H^1$ seminorm of the error from above and below, 
 
 <!-- begin effectivity_index -->
 
-| | P1, first mesh | P1, last mesh | P2, first mesh | P2, last mesh |
+|  | P1, first mesh | P1, last mesh | P2, first mesh | P2, last mesh |
 |---|---:|---:|---:|---:|
 | Smooth solution, moved points | 5.24 | 5.32 | 10.16 | 10.16 |
 | Smooth solution, structured mesh | 5.21 | 5.24 | 10.52 | 10.42 |

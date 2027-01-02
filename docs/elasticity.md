@@ -24,7 +24,7 @@ Plane strain, mesh with randomly moved interior points:
 
 The orders between the last two meshes, for all four combinations:
 
-| | P1, L2 | P1, energy | P2, L2 | P2, energy |
+|  | P1, L2 | P1, energy | P2, L2 | P2, energy |
 |---|---:|---:|---:|---:|
 | Plane strain, structured mesh | 1.995 | 0.999 | 2.997 | 1.996 |
 | Plane strain, perturbed mesh | 1.991 | 0.999 | 3.005 | 1.992 |
@@ -167,7 +167,7 @@ For a given material, and as long as the angles of the triangles do not get too 
 
 <!-- begin elastic_index -->
 
-| | P1, first mesh | P1, last mesh | P2, first mesh | P2, last mesh |
+|  | P1, first mesh | P1, last mesh | P2, first mesh | P2, last mesh |
 |---|---:|---:|---:|---:|
 | Smooth displacement, plane strain | 7.29 | 7.38 | 13.94 | 13.91 |
 | Smooth displacement, plane stress | 6.36 | 6.47 | 12.29 | 12.27 |

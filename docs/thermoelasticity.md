@@ -32,7 +32,7 @@ Plane strain, mesh with randomly moved interior points:
 
 The orders between the last two meshes, for all four combinations:
 
-| | P1, L2 | P1, energy | P2, L2 | P2, energy |
+|  | P1, L2 | P1, energy | P2, L2 | P2, energy |
 |---|---:|---:|---:|---:|
 | Plane strain, structured mesh | 1.996 | 1.000 | 2.997 | 1.997 |
 | Plane strain, perturbed mesh | 1.992 | 0.999 | 3.005 | 1.993 |
@@ -171,7 +171,7 @@ The table lists the estimate for the [smooth problem](#convergence-for-a-smooth-
 
 <!-- begin thermal_index -->
 
-| | P1, first mesh | P1, last mesh | P2, first mesh | P2, last mesh |
+|  | P1, first mesh | P1, last mesh | P2, first mesh | P2, last mesh |
 |---|---:|---:|---:|---:|
 | Smooth problem, plane strain, stress | 11.94 | 12.11 | 23.50 | 23.10 |
 | Smooth problem, plane strain, stress and temperature | 5.83 | 5.93 | 11.13 | 11.15 |

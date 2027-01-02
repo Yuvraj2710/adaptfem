@@ -29,6 +29,14 @@ def table(columns):
     return lines + ["| " + " | ".join(row) + " |" for row in zip(*cells, strict=True)]
 
 
+def named_rows(heads, rows, spec=""):
+    """The lines of a table whose rows have names, with the format of its numbers."""
+    lines = ["| " + " | ".join(map(str, heads)) + " |", "|---|" + "---:|" * (len(heads) - 1)]
+    for name, cells in rows.items():
+        lines.append("| " + " | ".join([name, *(format(cell, spec) for cell in cells)]) + " |")
+    return lines
+
+
 def percentages(rows, error="relative_energy_error"):
     """Three digits each, also if the last ones are zero."""
     return [f"{100 * row[error]:#.3g} %" for row in rows]
@@ -69,14 +77,15 @@ def elasticity_tables(name="elasticity_convergence"):
     lines = ["Plane strain, mesh with randomly moved interior points:", ""]
     lines += [*order_lines(record["data"]["plane strain"]["perturbed"], errors), ""]
     lines += ["The orders between the last two meshes, for all four combinations:", ""]
-    heads = [f"{element}, {name}" for element in ("P1", "P2") for name in errors.values()]
-    lines += ["| | " + " | ".join(heads) + " |", "|---|" + "---:|" * len(heads)]
-    for case, meshes in record["data"].items():
-        for mesh, results in meshes.items():
-            last = [orders(results[k], error)[-1] for k in ("P1", "P2") for error in errors]
-            cells = [f"{case.capitalize()}, {mesh} mesh", *(f"{order:.3f}" for order in last)]
-            lines.append("| " + " | ".join(cells) + " |")
-    return "\n".join([*lines, "", origin(record)])
+    heads = ["", *(f"{element}, {name}" for element in ("P1", "P2") for name in errors.values())]
+    last = {
+        f"{case.capitalize()}, {mesh} mesh": [
+            orders(results[k], error)[-1] for k in ("P1", "P2") for error in errors
+        ]
+        for case, meshes in record["data"].items()
+        for mesh, results in meshes.items()
+    }
+    return "\n".join([*lines, *named_rows(heads, last, ".3f"), "", origin(record)])
 
 
 def thermoelastic_tables():
@@ -134,11 +143,11 @@ def cylinder_orders_table():
         "displacement_l2": "displacement, L2",
         "energy": "stress, energy",
     }
-    lines = ["| At both surfaces | " + " | ".join(errors.values()) + " |", "|---|" + "---:|" * 4]
-    for name, rows in surface_studies().items():
-        last = [orders(rows, f"relative_{error}_error")[-1] for error in errors]
-        lines.append(f"| {name.capitalize()} | " + " | ".join(f"{p:.3f}" for p in last) + " |")
-    return "\n".join(lines)
+    last = {
+        name.capitalize(): [orders(rows, f"relative_{error}_error")[-1] for error in errors]
+        for name, rows in surface_studies().items()
+    }
+    return "\n".join(named_rows(["At both surfaces", *errors.values()], last, ".3f"))
 
 
 def disk_table():
@@ -158,9 +167,7 @@ def disk_table():
 def cantilever_tables():
     record = records.read("cantilever")
     lengths, deflections = record["data"]["slender_beams"].values()
-    lines = ["| L / D | " + " | ".join(map(str, lengths)) + " |", "|---|" + "---:|" * len(lengths)]
-    for name, values in deflections.items():
-        lines.append(f"| {name} | " + " | ".join(f"{value:.4f}" for value in values) + " |")
+    lines = named_rows(["L / D", *lengths], deflections, ".4f")
     return "\n".join([*lines, "", origin(record)])
 
 
@@ -224,8 +231,7 @@ def thermal_incompressible_table():
 
 def ratio_table(record, elements, more_rows=()):
     """One column for each value of Poisson's ratio. more_rows gives keys of the data by name."""
-    ratios = list(elements["P1"])
-    lines = ["| Poisson's ratio | " + " | ".join(ratios) + " |", "|---|" + "---:|" * len(ratios)]
+    all_rows = {}
     for element, studies in elements.items():
         last = [rows[-1] for rows in studies.values()]
         measured = [orders(rows, "relative_energy_error")[-1] for rows in studies.values()]
@@ -239,7 +245,8 @@ def ratio_table(record, elements, more_rows=()):
         }
         for name, key in dict(more_rows).items():
             rows[name] = [f"{row[key]:#.4g}" for row in last]
-        lines += [f"| {element}, {name} | " + " | ".join(rows[name]) + " |" for name in rows]
+        all_rows |= {f"{element}, {name}": cells for name, cells in rows.items()}
+    lines = named_rows(["Poisson's ratio", *elements["P1"]], all_rows)
     return "\n".join([*lines, "", origin(record)])
 
 
@@ -295,12 +302,12 @@ def thermal_index_table():
 
 def first_and_last_index(studies):
     """Each study comes with the name of the error to which its estimate belongs."""
-    lines = ["| | P1, first mesh | P1, last mesh | P2, first mesh | P2, last mesh |"]
-    lines += ["|---|" + "---:|" * 4]
-    for name, (study, error) in studies.items():
-        rows = [study[element][i] for element in ("P1", "P2") for i in (0, -1)]
-        lines.append(f"| {name} | " + " | ".join(f"{index(row, error):.2f}" for row in rows) + " |")
-    return "\n".join(lines)
+    heads = ["", "P1, first mesh", "P1, last mesh", "P2, first mesh", "P2, last mesh"]
+    rows = {
+        name: [index(study[element][i], error) for element in ("P1", "P2") for i in (0, -1)]
+        for name, (study, error) in studies.items()
+    }
+    return "\n".join(named_rows(heads, rows, ".2f"))
 
 
 def index(row, error):
@@ -320,12 +327,11 @@ def thermal_incompressible_index_table():
 
 def ratio_index_table(elements):
     """The effectivity index for each value of Poisson's ratio on the finest mesh."""
-    ratios = list(elements["P1"])
-    lines = ["| Poisson's ratio | " + " | ".join(ratios) + " |", "|---|" + "---:|" * len(ratios)]
-    for element, studies in elements.items():
-        last = [index(rows[-1], "relative_energy_error") for rows in studies.values()]
-        lines.append(f"| {element} | " + " | ".join(f"{value:.2f}" for value in last) + " |")
-    return "\n".join(lines)
+    last = {
+        element: [index(rows[-1], "relative_energy_error") for rows in studies.values()]
+        for element, studies in elements.items()
+    }
+    return "\n".join(named_rows(["Poisson's ratio", *elements["P1"]], last, ".2f"))
 
 
 def corner_table():
@@ -369,13 +375,13 @@ def heated_corner_tables():
 def expansion_table():
     """The estimate for the false stress in free expansion, divided by its error."""
     data = records.read("heated_corner")["data"]["free expansion"]
-    triangles = [str(row["triangles"]) for row in data["P1"]]
-    lines = ["| Triangles | " + " | ".join(triangles) + " |", "|---|" + "---:|" * len(triangles)]
-    for element, rows in data.items():
-        for name in heated_corner.FACTORS:
-            cells = [f"{row[name] / row['energy_error']:.2f}" for row in rows]
-            lines.append(f"| {element}, {name} | " + " | ".join(cells) + " |")
-    return "\n".join(lines)
+    indices = {
+        f"{element}, {name}": [row[name] / row["energy_error"] for row in rows]
+        for element, rows in data.items()
+        for name in heated_corner.FACTORS
+    }
+    heads = ["Triangles", *(row["triangles"] for row in data["P1"])]
+    return "\n".join(named_rows(heads, indices, ".2f"))
 
 
 def with_usual_marking(data):
@@ -410,13 +416,13 @@ def written(power):
 def marking_table():
     """The measured rates for the singular stress with each marking fraction."""
     data, fractions = records.read("elastic_corner")["data"], elastic_corner.FRACTIONS
-    lines = ["| Marking fraction | " + " | ".join(map(str, fractions)) + " |"]
-    lines += ["|---|" + "---:|" * len(fractions)]
+    rates = {}
     for element, least in (("P1", 1000), ("P2", 1000), ("P2", 10_000)):
         runs = [data[f"adaptive, {fraction}"][element] for fraction in fractions]
-        rates = [f"{rate(rows, 'relative_energy_error', least):.3f}" for rows in runs]
-        lines.append(f"| {element}, more than {least} unknowns | " + " | ".join(rates) + " |")
-    return "\n".join(lines)
+        rates[f"{element}, more than {least} unknowns"] = [
+            rate(rows, "relative_energy_error", least) for rows in runs
+        ]
+    return "\n".join(named_rows(["Marking fraction", *fractions], rates, ".3f"))
 
 
 def adaptive_hole_table():
@@ -450,11 +456,9 @@ def index_lines(studies, parameter=None, error="h1_error"):
     """The effectivity index for each value of a parameter, which is the first one of a row."""
     first = next(iter(studies.values()))
     parameter = parameter or next(iter(first[0]))
-    heads = [parameter.replace("_", " ").capitalize(), *(str(row[parameter]) for row in first)]
-    lines = ["| " + " | ".join(heads) + " |", "|---|" + "---:|" * len(first)]
-    for name, rows in studies.items():
-        lines.append(f"| {name} | " + " | ".join(f"{index(row, error):.2f}" for row in rows) + " |")
-    return lines
+    heads = [parameter.replace("_", " ").capitalize(), *(row[parameter] for row in first)]
+    indices = {name: [index(row, error) for row in rows] for name, rows in studies.items()}
+    return named_rows(heads, indices, ".2f")
 
 
 def boundary_table():
