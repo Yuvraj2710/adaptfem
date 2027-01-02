@@ -12,7 +12,12 @@ from skfem.models.elasticity import lame_parameters, linear_elasticity, linear_s
 
 from adaptfem import elasticity, poisson, thermoelasticity, transient
 from adaptfem.assembly import boundary_load, load, mass, pressure_load, stiffness
-from adaptfem.estimator import estimate, estimate_elastic, estimate_thermoelastic
+from adaptfem.estimator import (
+    estimate,
+    estimate_elastic,
+    estimate_thermoelastic,
+    estimate_transient,
+)
 from adaptfem.lagrange import Space
 from adaptfem.mesh import bisect, unit_square
 
@@ -295,10 +300,11 @@ def test_coupled_steps_agree(spaces, case):
         assert relative_difference(temperature[i], state[temperatures][numbers]) < 1e-12
 
 
-def their_terms(theirs, u, field, source, flux, gap, flux_sides):
+def their_terms(theirs, u, field, source, flux, gap, flux_sides, degree=1):
     """Both parts of the error indicators for the equation -div(field) = source.
 
-    The field is linear on every triangle, and is given at the quadrature points of theirs. u lists
+    The field has this degree on every triangle, and is given, like any stored source, at the
+    quadrature points of theirs. u lists
     the nodal values of the unknown functions, and gap(slopes, x, y) computes the error of the
     gradient that belongs to the boundary values from the list of their gradients. It is the second
     part, and counts along all sides except flux_sides, which have a given flux.
@@ -306,10 +312,10 @@ def their_terms(theirs, u, field, source, flux, gap, flux_sides):
     mesh, options = theirs.mesh, {"intorder": 8}
     lengths = np.linalg.norm(mesh.p[:, mesh.facets[0]] - mesh.p[:, mesh.facets[1]], axis=0)
 
-    # As a discontinuous linear function, the field has a divergence and a value on either side of
-    # an edge.
-    linear = skfem.ElementVector(skfem.ElementDG(skfem.ElementTriP1()))
-    fields = skfem.Basis(mesh, linear, **options)
+    # As a discontinuous function of this degree, the field has a divergence and a value on either
+    # side of an edge.
+    pieces = skfem.ElementVector(skfem.ElementDG(ELEMENTS[degree]))
+    fields = skfem.Basis(mesh, pieces, **options)
     field = fields.project(field)
     residual = skfem.Functional(lambda w: (source(*w.x) + div(w["field"])) ** 2)
     squares = residual.elemental(fields, field=fields.interpolate(field))
@@ -317,13 +323,13 @@ def their_terms(theirs, u, field, source, flux, gap, flux_sides):
 
     squares = np.zeros(len(lengths))
     first, second = (
-        skfem.InteriorFacetBasis(mesh, linear, side=side, **options) for side in (0, 1)
+        skfem.InteriorFacetBasis(mesh, pieces, side=side, **options) for side in (0, 1)
     )
     jump = np.subtract(first.interpolate(field), second.interpolate(field))
     form = skfem.Functional(lambda w: dot(w["jump"], w.n) ** 2)
     squares[first.find] = form.elemental(first, jump=jump) / 2
 
-    sides = skfem.FacetBasis(mesh, linear, facets=flux_sides, **options)
+    sides = skfem.FacetBasis(mesh, pieces, facets=flux_sides, **options)
     form = skfem.Functional(lambda w: (flux(*w.x) - dot(w["field"], w.n)) ** 2)
     squares[flux_sides] = form.elemental(sides, field=sides.interpolate(field))
     residuals = inside + (lengths * squares)[mesh.t2f].sum(axis=0)
@@ -419,3 +425,153 @@ def test_elastic_error_indicators_agree(spaces, heated):
         )
         expected = expected + residuals / (2 * mu) + 2 * (lam + mu) * gaps
     assert indicators == pytest.approx(expected, rel=1e-12)
+
+
+@pytest.mark.parametrize(("first_step", "cheaper"), [(1e-4, 0), (100, 1)])
+def test_indicators_over_time_agree(spaces, first_step, cheaper):
+    """Random states with loads, heat sources and given values that change over time.
+
+    Here the stress is not split into its elastic part and the pressure of the temperature. The
+    temperature of the walls jumps after the start. The estimator has two candidates for what it
+    adds to the temperature at the start, the jump at the walls alone and the whole change in the
+    first step. Each of them is the cheaper one in one of the cases. The traction normal to the
+    sides x = 1 and y = 1 is given, and the heat flux through the side y = 1.
+    """
+
+    def force(x, y, t):
+        return 30 * x * y * np.cos(t), x - 20 * y * np.sin(t)
+
+    def traction(x, y, t):
+        return 4 * x - y * np.cos(t), 7 * x * y * np.sin(t)
+
+    def displacement(x, y, t):
+        return x**3 * y * np.cos(t), x * y**2 - x * np.sin(t)
+
+    def strain(x, y, t):
+        return np.array(
+            [(3 * x**2 * y * np.cos(t), x**3 * np.cos(t)), (y**2 - np.sin(t), 2 * x * y)]
+        )
+
+    def source(x, y, t):
+        return 1 + 30 * x * y * np.cos(t)
+
+    def flux(x, y, t):
+        return 4 * x * np.cos(t) - y
+
+    def wall(x, y, t):
+        return x**3 * y * (5 + np.cos(t))
+
+    def wall_slopes(x, y, t):
+        return np.array([3 * x**2 * y, x**3]) * (5 + np.cos(t))
+
+    material = lam, mu, beta = thermoelasticity.plane_strain(200, 0.3, 0.1)
+    heat = capacity, conductivity, reference = 300, 2, 5
+    times = np.array([0.5, 0.5 + first_step, 0.8 + first_step])
+    ours, theirs, numbers = spaces
+    random = np.random.default_rng(0)
+    # The first of these states is the one before.
+    u, temperature = random.uniform(-1, 1, (4, 2, theirs.N)), random.uniform(0, 0.1, (4, theirs.N))
+    temperature[2:] += wall(*theirs.doflocs, times[1:, None])
+    right, top = (side_where(theirs.mesh, axis) for axis in (0, 1))
+    sides = [ours.mesh.boundary_edges_where(lambda x, y, c=c: (x, y)[c] == 1) for c in (0, 1)]
+    nodal = np.moveaxis(u, 1, 2)[:, numbers], temperature[:, numbers]
+    in_space, in_time = estimate_transient(
+        ours,
+        *(values[1:] for values in nodal),
+        material,
+        heat,
+        times,
+        (force, displacement, traction, sides),
+        (source, wall, flux, sides[1]),
+        [values[0] for values in nodal],
+    )
+
+    def slopes(values):
+        return np.array(grad(theirs.interpolate(values)))
+
+    def content(u, temperature):
+        dilation = slopes(u[0])[0] + slopes(u[1])[1]
+        return capacity * np.array(theirs.interpolate(temperature)) + reference * beta * dilation
+
+    def square(values):
+        return skfem.Functional(lambda w: w["values"] ** 2).elemental(theirs, values=values)
+
+    expected = square(content(u[1] - u[0], temperature[1] - temperature[0]))
+    expected /= capacity * reference
+
+    # The balance of forces, for the first state and then for all changes.
+    changes = []
+    for n, t in enumerate(times):
+        share = 0 if n == 0 else 1
+        du, heated = u[n + 1] - share * u[n], temperature[n + 1] - share * temperature[n]
+
+        def changed(function, c, t=t, earlier=times[n - 1], share=share):
+            return lambda x, y: function(x, y, t)[c] - share * function(x, y, earlier)[c]
+
+        gradient = np.array([slopes(values) for values in du])
+        stress = mu * (gradient + gradient.swapaxes(0, 1))
+        normal = lam * (gradient[0, 0] + gradient[1, 1])
+        stress[[0, 1], [0, 1]] += normal - beta * np.array(theirs.interpolate(heated))
+        squares = 0
+        for c, side in enumerate((right, top)):
+            given = changed(strain, c)
+            residuals, gaps = their_terms(
+                theirs,
+                du,
+                stress[c],
+                changed(force, c),
+                changed(traction, c),
+                lambda slopes, x, y, c=c, given=given: given(x, y) - slopes[c],
+                side,
+                degree=2,
+            )
+            squares = squares + residuals / (2 * mu) + 2 * (lam + mu) * gaps
+        changes.append(squares)
+    sizes = [np.sqrt(squares.sum()) for squares in changes]
+    expected += sum(sizes) * sum(s / size for s, size in zip(changes, sizes, strict=True))
+
+    # The steps.
+    storage = capacity * skfem.BilinearForm(lambda u, v, w: u * v).assemble(theirs)
+    conduction = conductivity * skfem.BilinearForm(lambda u, v, w: dot(grad(u), grad(v))).assemble(
+        theirs
+    )
+    along_top = skfem.FacetBasis(theirs.mesh, theirs.elem, facets=top, intorder=8)
+    walls = theirs.get_dofs(np.setdiff1d(theirs.mesh.boundary_facets(), top)).flatten()
+
+    def loads(t):
+        inside = skfem.LinearForm(lambda v, w: source(*w.x, t) * v).assemble(theirs)
+        return inside + skfem.LinearForm(lambda v, w: flux(*w.x, t) * v).assemble(along_top)
+
+    def indicator(n, start):
+        change = loads(times[n]) - loads(times[n + 1]) - conduction @ (start - temperature[n + 2])
+        system = storage / (times[-1] - times[0]) + conduction, change
+        step = times[n + 1] - times[n]
+        return step / 3 * change @ skfem.solve(*skfem.condense(*system, D=walls)) / reference
+
+    candidates = [theirs.zeros(), temperature[2] - temperature[1]]
+    costs = []
+    for lift in candidates:
+        lift[walls] = wall(*theirs.doflocs[:, walls], times[0]) - temperature[1, walls]
+        factor = 1 + reference * beta**2 / (capacity * (lam + mu))
+        cost = factor * lift @ storage @ lift + first_step / 3 * lift @ conduction @ lift
+        costs.append(cost / reference + indicator(0, temperature[1] + lift))
+    assert np.argmin(costs) == cheaper
+    assert in_time == pytest.approx([min(costs), indicator(1, temperature[2])], rel=1e-12)
+
+    # The heat equation at both ends of every step.
+    for n, step in enumerate(np.diff(times)):
+        rate = content(u[n + 2] - u[n + 1], temperature[n + 2] - temperature[n + 1]) / step
+        start = temperature[n + 1] + (candidates[cheaper] if n == 0 else 0)
+        for t, state in ((times[n], start), (times[n + 1], temperature[n + 2])):
+            residuals, gaps = their_terms(
+                theirs,
+                [state],
+                conductivity * slopes(state),
+                lambda x, y, t=t, rate=rate: source(x, y, t) - rate,
+                lambda x, y, t=t: flux(x, y, t),
+                lambda slopes, x, y, t=t: wall_slopes(x, y, t) - slopes[0],
+                top,
+            )
+            squares = residuals / (conductivity * reference) + conductivity / reference * gaps
+            expected += step / 2 * squares
+    assert in_space == pytest.approx(expected, rel=1e-12)
