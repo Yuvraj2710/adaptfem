@@ -58,9 +58,9 @@ def study(refinements=5):
     return results
 
 
-def orders(rows, error):
-    """Measured orders of convergence between consecutive rows."""
-    h, e = np.array([(row["h"], row[error]) for row in rows]).T
+def orders(rows, error, size="h"):
+    """Measured orders of convergence between consecutive rows, in the mesh size or another one."""
+    h, e = np.array([(row[size], row[error]) for row in rows]).T
     return np.log(e[:-1] / e[1:]) / np.log(h[:-1] / h[1:])
 
 

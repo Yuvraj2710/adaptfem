@@ -21,6 +21,7 @@ python -m pytest validation
 - `hollow_cylinder.py`: temperature, displacement and stress of a hollow cylinder and of a thin disk that are warmer inside than outside, against the exact solution, and the estimated error of the stress
 - `thermal_incompressible.py`: the stress of the heated cylinder and its estimated error as Poisson's ratio approaches 1/2, with the whole temperature and with the part of it that the code uses
 - `heated_corner.py`: true and estimated errors on uniform and adaptive meshes of a heated L-shaped body, where the stress and the gradient of the temperature are unbounded at the corner, and the same with other factors for the error of the temperature in the estimate
+- `transient_convergence.py`: errors of P1 and P2 for a smooth displacement and temperature that change over time, on a sequence of meshes and for shorter and shorter steps
 - `refinement.py`: runs with uniform or adaptive refinement, and the rate at which their errors fall
 - `space_time.py`: the error of a displacement and a temperature over the whole time
 - `differences.py`: derivatives by differences, with which the tests check exact solutions
@@ -44,5 +45,6 @@ python validation/free_expansion.py
 python validation/hollow_cylinder.py
 python validation/thermal_incompressible.py
 python validation/heated_corner.py
+python validation/transient_convergence.py
 python validation/report.py
 ```
