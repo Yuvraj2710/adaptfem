@@ -620,6 +620,35 @@ def example_output():
             return "\n".join(["```text", *lines, "```"])
 
 
+def load_tables():
+    """The errors for the second coupling number, and the largest temperatures for all of them."""
+    record = records.read("sudden_load")
+    data = record["data"]
+    _, middle, _ = numbers = list(data["exact"])
+    rows = {}
+    for element in ("P1", "P2"):
+        runs = data[element][middle]
+        columns = [[str(row["steps"]) for row in runs]]
+        for error in ("temperature_error", "force_error"):
+            columns += [percentages(runs, error), order_column(runs, error, "step")[1]]
+        for run, cells in zip(runs, zip(*columns, strict=True), strict=True):
+            rows[f"{element}, {run['squares']} by {run['squares']} squares"] = cells
+    heads = ["", "steps", "temperature at the center", "order", "force on the plate", "order"]
+    lines = [f"Largest errors after the start for the coupling number {middle}:", ""]
+    lines += [*named_rows(heads, rows), "", "Largest temperature at the center:", ""]
+    found = {"exact": data["exact"]}
+    found |= {k: {number: data[k][number][-1] for number in numbers} for k in ("P1", "P2")}
+    rows = {}
+    for name, key in {
+        "divided by $T_s$": "largest_temperature",
+        "at $c t$": "time_of_largest",
+    }.items():
+        for solution, peaks in found.items():
+            rows[f"{solution}, {name}"] = [f"{peaks[number][key]:.4f}" for number in numbers]
+    lines += named_rows(["Coupling number", *numbers], rows)
+    return "\n".join([*lines, "", origin(record)])
+
+
 # Each name stands on one of the pages, between a marker for its beginning and one for its end.
 TABLES = {
     "smooth_summary": smooth_summary,
@@ -655,4 +684,5 @@ TABLES = {
     "heated_corner": heated_corner_tables,
     "free_expansion_index": expansion_table,
     "transient_convergence": transient_tables,
+    "sudden_load": load_tables,
 }

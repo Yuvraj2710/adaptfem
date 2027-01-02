@@ -135,6 +135,30 @@ def mesh_figure(data):
     return figure
 
 
+def load_figure(data):
+    """The temperature at the center over time, and along the block at some of the times."""
+    figure = Figure(figsize=(8, 3.8), layout="constrained")
+    left, right = figure.subplots(1, 2)
+    left.set(title="At the center, for three coupling numbers", xlabel="time $c t$")
+    left.set_ylabel("temperature divided by $T_s$")
+    right.set(title="Along the block, at four times $c t$", xlabel="x")
+    marks = {"color": COLORS[2]} | MARKS | {"markersize": 6}
+    curves = [(left, number, data["history"]["time"], 4) for number in data["exact"]]
+    curves += [(right, time, data["profiles"]["x"], 2) for time in data["profiles"] if time != "x"]
+    for panel, name, x, every in curves:
+        values = data["history" if panel is left else "profiles"][name]
+        panel.plot(x, values["exact"], color=MUTED, linewidth=1.5)
+        panel.plot(x[::every], values["computed"][::every], "o", **marks)
+        # The lines of the left panel are named at their ends, and the others where they have most
+        # space between them.
+        place = -1 if panel is left else np.argmin(np.abs(np.subtract(values["exact"], 0.7)))
+        shift = (8, 0) if panel is left else (5, 9)
+        panel.annotate(name, (x[place], values["exact"][place]), shift, **BESIDE)
+    for panel in (left, right):
+        panel.grid(axis="y", linewidth=0.8)
+    return figure
+
+
 # Each figure is drawn from the results file of the same name.
 DRAWINGS = {
     "poisson_convergence": poisson_figure,
@@ -143,6 +167,7 @@ DRAWINGS = {
     "elastic_corner": elastic_corner_figure,
     "hole_meshes": mesh_figure,
     "heated_corner": heated_corner_figure,
+    "sudden_load": load_figure,
 }
 
 
