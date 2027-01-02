@@ -1,10 +1,16 @@
 import numpy as np
 import pytest
 
-from adaptfem.estimator import estimate, estimate_elastic, estimate_thermoelastic
+from adaptfem.estimator import (
+    estimate,
+    estimate_elastic,
+    estimate_thermoelastic,
+    estimate_transient,
+)
 from adaptfem.lagrange import Space
 from adaptfem.mesh import Mesh, unit_square
 from adaptfem.quadrature import interval_rule, triangle_rule
+from adaptfem.transient import solve
 
 
 def test_indicators_worked_out_by_hand():
@@ -206,3 +212,132 @@ def test_estimates_do_not_depend_on_the_unit_of_length(degree):
         )
 
     assert indicators(1000) == pytest.approx(indicators(1), rel=1e-10)
+
+
+# The Lamé parameters and beta, and the capacity, the conductivity and the reference temperature.
+MATERIAL, HEAT = (5.0, 2.0, 3.0), (11.0, 13.0, 17.0)
+TWO_TRIANGLES = Mesh([(0, 0), (1, 0), (1, 1), (0, 1)], [(0, 1, 2), (0, 2, 3)])
+
+
+def no_vector(x, y, t):
+    return 0, 0
+
+
+@pytest.mark.parametrize("degree", [1, 2])
+def test_growing_heat_source_worked_out_by_hand(degree):
+    """A body without heat flux that is held on all sides warms up evenly.
+
+    At the end of every step the heat equation holds. At the start the source is smaller by its
+    change q in this step, and this is the whole residual. For the indicator of the step, the
+    square of q is divided by capacity / duration, and for those of the triangles it is multiplied
+    by h^2 / conductivity.
+    """
+    space = Space(unit_square(3, jitter=0.25, seed=1), degree)
+    times, (capacity, conductivity, reference) = np.array([0, 0.5, 1.5, 2]), HEAT
+
+    def source(x, y, t):
+        return t**2 + 0 * x
+
+    def flux(x, y, t):
+        return 0 * x
+
+    loading, heating = (no_vector, no_vector), (source, None, flux, space.mesh.boundary_edges)
+    data = MATERIAL, HEAT, times, loading, heating
+    in_space, in_time = estimate_transient(space, *solve(space, *data), *data)
+    steps, changes = np.array([0.5, 1, 0.5]), np.array([0.25, 2, 1.75])
+    expected = steps / 3 * changes**2 * 2 / (capacity * reference)
+    assert in_time == pytest.approx(expected, rel=1e-10)
+    diameters = space.mesh.edge_lengths[space.mesh.triangle_edges].max(axis=1)
+    expected = diameters**2 * space.mesh.areas * np.sum(steps / 2 * changes**2)
+    assert in_space == pytest.approx(expected / (conductivity * reference), rel=1e-10)
+
+
+def test_sudden_temperature_of_the_boundary_worked_out_by_hand():
+    """All nodes are on the boundary, where the temperature x is given and no displacement.
+
+    The computed temperature is 0 at the start and x from the end of the first step on. The
+    estimate adds x at the start. Its squared gradient is 1, and the integral of x^2 is 1/4 on the
+    first and 1/12 on the second triangle. Both have h^2 = 2 and the area 1/2. The rate of the heat
+    content in the first step is capacity * x / step, and -beta is the thermal force along x.
+    """
+    (lam, mu, beta), (capacity, conductivity, reference) = MATERIAL, HEAT
+    space, step = Space(TWO_TRIANGLES, 1), 0.25
+
+    def no_source(x, y, t):
+        return 0 * x
+
+    def wall(x, y, t):
+        return x
+
+    data = MATERIAL, HEAT, [0, step, 1], (no_vector, no_vector), (no_source, wall)
+    u, temperature = solve(space, *data)
+    assert np.allclose(temperature, [[0, 0, 0, 0], [0, 1, 1, 0], [0, 1, 1, 0]], atol=1e-14)
+    in_space, in_time = estimate_transient(space, u, temperature, *data)
+    added = step / 3 * conductivity + (capacity + reference * beta**2 / (lam + mu)) / 3
+    assert in_time == pytest.approx([added / reference, 0], rel=1e-12, abs=1e-14)
+    squares = np.array([1 / 4, 1 / 12]) * (capacity / step) ** 2
+    expected = step * 2 * squares / (conductivity * reference) + beta**2 / (2 * mu)
+    assert in_space == pytest.approx(expected, rel=1e-12)
+
+
+def test_errors_of_the_stress_add_up():
+    """A force along x that changes by 1, -3 and 2, while no node can move.
+
+    The estimated errors of the changes are proportional to these numbers. Their sum is that of a
+    force of 6, for which every triangle gets h^2 = 2 times the area 1/2 times 6^2 / (2 mu).
+    """
+    forces = {0: 1, 1: -2, 3: 0}
+
+    def force(x, y, t):
+        return forces[t], 0
+
+    def nothing(x, y, t):
+        return 0 * x
+
+    space, (lam, mu, _) = Space(TWO_TRIANGLES, 1), MATERIAL
+    data = (lam, mu, 0), HEAT, list(forces), (force, no_vector), (nothing, nothing)
+    in_space, in_time = estimate_transient(space, *solve(space, *data), *data)
+    assert in_space == pytest.approx([6**2 / (2 * mu)] * 2, rel=1e-12)
+    assert np.all(in_time == 0)
+
+
+@pytest.mark.parametrize("degree", [1, 2])
+def test_estimate_over_time_does_not_depend_on_the_units(degree):
+    """The same numbers in other units of length, time, temperature and stress.
+
+    The estimate is an energy per thickness, which is a stress times a squared length.
+    """
+
+    def indicators(length, time, degrees, stress):
+        square, random = unit_square(3, jitter=0.25, seed=1), np.random.default_rng(0)
+        space = Space(Mesh(length * square.points, square.triangles), degree)
+        material = np.multiply(MATERIAL, (stress, stress, stress / degrees))
+        flow = stress * length**2 / time
+        heat = np.multiply(HEAT, (stress / degrees, flow / degrees, degrees))
+        times, n = np.array([0, 0.1, 0.5]), len(space.nodes)
+        u = length * random.uniform(-1, 1, (4, n, 2))
+        temperature = degrees * random.uniform(-1, 1, (4, n))
+
+        def converted(function, unit):
+            return lambda x, y, t: np.multiply(function(x / length, y / length, t / time), unit)
+
+        top = space.mesh.boundary_edges_where(lambda x, y: y == length)
+        loading = [
+            converted(lambda x, y, t: (30 * x * y * t, x - 20 * y), stress / length),
+            converted(lambda x, y, t: (x**3, x * y**2 * t), length),
+            converted(lambda x, y, t: (4 * x - y, 7 * x * y * t), stress),
+            (top, top),
+        ]
+        heating = [
+            converted(lambda x, y, t: 30 * x * y * t**2, stress / time),
+            converted(lambda x, y, t: x**3 * y + t, degrees),
+            converted(lambda x, y, t: 4 * x * t - y, flow / length),
+            top,
+        ]
+        states, before = (u[:3], temperature[:3]), (u[3], temperature[3])
+        in_space, in_time = estimate_transient(
+            space, *states, material, heat, time * times, loading, heating, before
+        )
+        return np.concatenate([in_space, in_time]) / (stress * length**2)
+
+    assert indicators(1e3, 60, 1.8, 1e6) == pytest.approx(indicators(1, 1, 1, 1), rel=1e-9)
