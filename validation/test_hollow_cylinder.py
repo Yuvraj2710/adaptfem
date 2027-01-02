@@ -100,6 +100,24 @@ def test_exact_values_at_the_surfaces_bring_the_orders_back(results, given, expe
     assert last_orders(results["surfaces"][given]) == pytest.approx(expected, abs=0.02)
 
 
+def index(rows):
+    return np.array([row["relative_estimate"] / row["relative_energy_error"] for row in rows])
+
+
+@pytest.mark.parametrize("case", CASES)
+def test_estimate_of_p2_grows_relative_to_the_error(results, case):
+    """The error falls with order 2, but the gradient of the temperature only with order 1.5."""
+    runs = results["cases"][case]
+    ratios = index(runs["P2"])
+    assert np.log2(ratios[-1] / ratios[-2]) == pytest.approx(0.5, abs=0.03)
+    assert index(runs["P1"]) == pytest.approx(index(runs["P1"])[-1], rel=0.12)
+
+
+def test_estimate_with_exact_values_at_the_surfaces(results):
+    for rows in results["surfaces"].values():
+        assert index(rows) == pytest.approx(index(rows)[-1], rel=0.1)
+
+
 def errors_of_the_hoop_stress(results, case, element):
     exact = results["cases"][case]["exact"]
     rows = results["cases"][case][element]

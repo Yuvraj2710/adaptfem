@@ -15,7 +15,7 @@ import records
 from adaptfem import poisson
 from adaptfem.elasticity import component
 from adaptfem.errors import energy_error, h1_seminorm_error, l2_error
-from adaptfem.estimator import VERTICES
+from adaptfem.estimator import VERTICES, estimate, estimate_thermoelastic
 from adaptfem.lagrange import Space
 from adaptfem.mesh import Mesh, grid
 from adaptfem.thermoelasticity import plane_strain, plane_stress, solve, stress
@@ -100,14 +100,19 @@ def traction_of(exact_stress, n):
 
 
 def solution(n, degree, material, wall=constant_temperature, traction=zero):
-    """The space, the displacement and the temperature."""
+    """The space, the displacement, the temperature, and the estimated error of the stress."""
     space = Space(quarter_ring(n), degree)
     given = space.mesh.boundary_edges_where
     # No heat flows across the lines of symmetry, and their points can only move along them.
     symmetry = given(lambda x, y: (x == 0) | (y == 0))
-    temperature = poisson.solve(space, lambda x, y: 0, wall, lambda x, y: 0, symmetry)
+    heating = (lambda x, y: 0), wall, (lambda x, y: 0), symmetry
+    temperature = poisson.solve(space, *heating)
+    others = estimate(space, temperature, *heating)
     edges = given(lambda x, y: x > 0), given(lambda x, y: y > 0)
-    return space, solve(space, material, temperature, zero, zero, traction, edges), temperature
+    data = material, temperature, zero, zero, traction, edges
+    u = solve(space, *data)
+    indicators = estimate_thermoelastic(space, u, *data, temperature_indicators=others)
+    return space, u, temperature, np.sqrt(indicators.sum())
 
 
 def hoop_stress(exact, space, u, temperature, radius, stress=stress):
@@ -127,7 +132,7 @@ def hoop_stress(exact, space, u, temperature, radius, stress=stress):
     return hoop[np.argmax(abs(hoop - exact_stress(radius, 0)[1]))]
 
 
-def measure(n, exact, space, u, temperature):
+def measure(n, exact, space, u, temperature, estimated):
     """Errors divided by the size of the exact solution, and the hoop stress at both surfaces."""
     material, exact_displacement, exact_stress = exact
 
@@ -144,6 +149,7 @@ def measure(n, exact, space, u, temperature):
     relative = {
         f"relative_{name}": error / size[name] for name, error in errors(u, temperature).items()
     }
+    relative["relative_estimate"] = estimated / size["energy_error"]
     hoop = {
         f"hoop_stress_{name}": hoop_stress(exact, space, u, temperature, radius)
         for name, radius in SURFACES.items()

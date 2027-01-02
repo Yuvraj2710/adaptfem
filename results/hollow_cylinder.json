@@ -26,6 +26,7 @@
             "relative_temperature_h1_error": 0.1522241759392681,
             "relative_displacement_l2_error": 0.07716956636541517,
             "relative_energy_error": 0.5875798633043218,
+            "relative_estimate": 4.803254631420358,
             "hoop_stress_inside": -0.44347139217822207,
             "hoop_stress_outside": 0.29057956095580273
           },
@@ -36,6 +37,7 @@
             "relative_temperature_h1_error": 0.0757256301621616,
             "relative_displacement_l2_error": 0.024418447259813344,
             "relative_energy_error": 0.3110494523034338,
+            "relative_estimate": 2.696114832159483,
             "hoop_stress_inside": -0.6528771836484599,
             "hoop_stress_outside": 0.42588272182331
           },
@@ -46,6 +48,7 @@
             "relative_temperature_h1_error": 0.03781507435898052,
             "relative_displacement_l2_error": 0.006537809207367381,
             "relative_energy_error": 0.15909820029016913,
+            "relative_estimate": 1.4186155492645016,
             "hoop_stress_inside": -0.7652664976523043,
             "hoop_stress_outside": 0.4915284785405463
           },
@@ -56,6 +59,7 @@
             "relative_temperature_h1_error": 0.018901587115322548,
             "relative_displacement_l2_error": 0.0016631138964147366,
             "relative_energy_error": 0.08017193071617892,
+            "relative_estimate": 0.7256243565633905,
             "hoop_stress_inside": -0.8214747300250721,
             "hoop_stress_outside": 0.5220589063988736
           },
@@ -66,6 +70,7 @@
             "relative_temperature_h1_error": 0.009450050346012972,
             "relative_displacement_l2_error": 0.00041770746674128344,
             "relative_energy_error": 0.040184604415918666,
+            "relative_estimate": 0.36658865329412355,
             "hoop_stress_inside": -0.8486250821698078,
             "hoop_stress_outside": 0.5379404127145012
           }
@@ -78,6 +83,7 @@
             "relative_temperature_h1_error": 0.07031575809146469,
             "relative_displacement_l2_error": 0.011030390560656697,
             "relative_energy_error": 0.10569999039940195,
+            "relative_estimate": 5.532640399752402,
             "hoop_stress_inside": -0.8163929093527859,
             "hoop_stress_outside": 0.6024904747676594
           },
@@ -88,6 +94,7 @@
             "relative_temperature_h1_error": 0.02440086495162583,
             "relative_displacement_l2_error": 0.0028375718063337017,
             "relative_energy_error": 0.027261631693272875,
+            "relative_estimate": 1.8995229198262145,
             "hoop_stress_inside": -0.8601365754601843,
             "hoop_stress_outside": 0.5658268007687518
           },
@@ -98,6 +105,7 @@
             "relative_temperature_h1_error": 0.008526925809453528,
             "relative_displacement_l2_error": 0.0007121536794301965,
             "relative_energy_error": 0.0069516728912903895,
+            "relative_estimate": 0.6590721560746342,
             "hoop_stress_inside": -0.870778920738554,
             "hoop_stress_outside": 0.5570977536917557
           },
@@ -108,6 +116,7 @@
             "relative_temperature_h1_error": 0.002995010995918478,
             "relative_displacement_l2_error": 0.00017776465284974086,
             "relative_energy_error": 0.0017574280255934253,
+            "relative_estimate": 0.23048273740936281,
             "hoop_stress_inside": -0.8733955356105744,
             "hoop_stress_outside": 0.554991347326071
           },
@@ -118,6 +127,7 @@
             "relative_temperature_h1_error": 0.00105521625374373,
             "relative_displacement_l2_error": 4.436813084290155e-05,
             "relative_energy_error": 0.000441948900783823,
+            "relative_estimate": 0.0810081368224059,
             "hoop_stress_inside": -0.8740478345409115,
             "hoop_stress_outside": 0.5544756473195955
           }
@@ -136,6 +146,7 @@
             "relative_temperature_h1_error": 0.1522241759392681,
             "relative_displacement_l2_error": 0.06643850220470707,
             "relative_energy_error": 0.559717506971488,
+            "relative_estimate": 4.302865800740397,
             "hoop_stress_inside": -0.3028220349242412,
             "hoop_stress_outside": 0.20132600220440555
           },
@@ -146,6 +157,7 @@
             "relative_temperature_h1_error": 0.0757256301621616,
             "relative_displacement_l2_error": 0.02073426577239538,
             "relative_energy_error": 0.2923102648873213,
+            "relative_estimate": 2.397541206419453,
             "hoop_stress_inside": -0.45224906159496286,
             "hoop_stress_outside": 0.29695211661855864
           },
@@ -156,6 +168,7 @@
             "relative_temperature_h1_error": 0.03781507435898052,
             "relative_displacement_l2_error": 0.005557888787641111,
             "relative_energy_error": 0.14863375826433903,
+            "relative_estimate": 1.2569258324802146,
             "hoop_stress_inside": -0.5327486338027472,
             "hoop_stress_outside": 0.34351515756264095
           },
@@ -166,6 +179,7 @@
             "relative_temperature_h1_error": 0.018901587115322548,
             "relative_displacement_l2_error": 0.0014161598287694037,
             "relative_energy_error": 0.07474374925664458,
+            "relative_estimate": 0.6421214342663212,
             "hoop_stress_inside": -0.5732001476938946,
             "hoop_stress_outside": 0.36526347602226705
           },
@@ -176,6 +190,7 @@
             "relative_temperature_h1_error": 0.009450050346012972,
             "relative_displacement_l2_error": 0.0003558796637131707,
             "relative_energy_error": 0.03743940005500273,
+            "relative_estimate": 0.3242939683669977,
             "hoop_stress_inside": -0.5929687875432341,
             "hoop_stress_outside": 0.3765065678779626
           }
@@ -188,6 +203,7 @@
             "relative_temperature_h1_error": 0.07031575809146469,
             "relative_displacement_l2_error": 0.010219053867838753,
             "relative_energy_error": 0.1011829999213336,
+            "relative_estimate": 4.9943682035679515,
             "hoop_stress_inside": -0.5709248422107527,
             "hoop_stress_outside": 0.4205011558361327
           },
@@ -198,6 +214,7 @@
             "relative_temperature_h1_error": 0.02440086495162583,
             "relative_displacement_l2_error": 0.0026254769286499407,
             "relative_energy_error": 0.025874220935321345,
+            "relative_estimate": 1.714727098724216,
             "hoop_stress_inside": -0.6019621122459224,
             "hoop_stress_outside": 0.3959302372971364
           },
@@ -208,6 +225,7 @@
             "relative_temperature_h1_error": 0.008526925809453528,
             "relative_displacement_l2_error": 0.0006581570594820633,
             "relative_energy_error": 0.0065642047375276645,
+            "relative_estimate": 0.5951484236321071,
             "hoop_stress_inside": -0.6095198802775506,
             "hoop_stress_outside": 0.38994860391722214
           },
@@ -218,6 +236,7 @@
             "relative_temperature_h1_error": 0.002995010995918478,
             "relative_displacement_l2_error": 0.0001641608300487131,
             "relative_energy_error": 0.001654935087903303,
+            "relative_estimate": 0.2081884743490882,
             "hoop_stress_inside": -0.6113725120861528,
             "hoop_stress_outside": 0.3884910453656897
           },
@@ -228,6 +247,7 @@
             "relative_temperature_h1_error": 0.00105521625374373,
             "relative_displacement_l2_error": 4.095627147553959e-05,
             "relative_energy_error": 0.0004155935974660121,
+            "relative_estimate": 0.07318576938992925,
             "hoop_stress_inside": -0.6118327087192785,
             "hoop_stress_outside": 0.3881324826546029
           }
@@ -243,6 +263,7 @@
           "relative_temperature_h1_error": 0.023257023928451432,
           "relative_displacement_l2_error": 0.035393805641416816,
           "relative_energy_error": 0.10740039323100546,
+          "relative_estimate": 2.3445258941056832,
           "hoop_stress_inside": -0.8145088662545832,
           "hoop_stress_outside": 0.6053502924029474
         },
@@ -253,6 +274,7 @@
           "relative_temperature_h1_error": 0.00578792908310672,
           "relative_displacement_l2_error": 0.008613113531191046,
           "relative_energy_error": 0.027523918348157598,
+          "relative_estimate": 0.5846795495454118,
           "hoop_stress_inside": -0.859718842530678,
           "hoop_stress_outside": 0.5664407530081985
         },
@@ -263,6 +285,7 @@
           "relative_temperature_h1_error": 0.0014464190595721142,
           "relative_displacement_l2_error": 0.0021368723943743675,
           "relative_energy_error": 0.006989027700708953,
+          "relative_estimate": 0.14891517773300186,
           "hoop_stress_inside": -0.8706594047412649,
           "hoop_stress_outside": 0.5572424188117533
         },
@@ -273,6 +296,7 @@
           "relative_temperature_h1_error": 0.0003616024264394693,
           "relative_displacement_l2_error": 0.0005331288212216969,
           "relative_energy_error": 0.0017624216011487498,
+          "relative_estimate": 0.03822975696881232,
           "hoop_stress_inside": -0.8733641380844506,
           "hoop_stress_outside": 0.5550257625709211
         },
@@ -283,6 +307,7 @@
           "relative_temperature_h1_error": 9.040147685005347e-05,
           "relative_displacement_l2_error": 0.00013321213472280416,
           "relative_energy_error": 0.0004425944672452384,
+          "relative_estimate": 0.00997097965768978,
           "hoop_stress_inside": -0.874039869926861,
           "hoop_stress_outside": 0.5544839748265301
         }
@@ -295,6 +320,7 @@
           "relative_temperature_h1_error": 0.023257023928451432,
           "relative_displacement_l2_error": 0.0033029360784273677,
           "relative_energy_error": 0.08599930640534884,
+          "relative_estimate": 2.340714266789098,
           "hoop_stress_inside": -0.9098569584117904,
           "hoop_stress_outside": 0.5864555011170175
         },
@@ -305,6 +331,7 @@
           "relative_temperature_h1_error": 0.00578792908310672,
           "relative_displacement_l2_error": 0.0003712620792963779,
           "relative_energy_error": 0.022396555088895785,
+          "relative_estimate": 0.5794978619567993,
           "hoop_stress_inside": -0.8829603784501183,
           "hoop_stress_outside": 0.5615658007354001
         },
@@ -315,6 +342,7 @@
           "relative_temperature_h1_error": 0.0014464190595721142,
           "relative_displacement_l2_error": 4.5226893991461124e-05,
           "relative_energy_error": 0.005738812933213574,
+          "relative_estimate": 0.14591756566858016,
           "hoop_stress_inside": -0.8764365314469276,
           "hoop_stress_outside": 0.5560140694492741
         },
@@ -325,6 +353,7 @@
           "relative_temperature_h1_error": 0.0003616024264394693,
           "relative_displacement_l2_error": 5.6038441181102335e-06,
           "relative_energy_error": 0.0014538925617848658,
+          "relative_estimate": 0.03668171803729012,
           "hoop_stress_inside": -0.8748111495387287,
           "hoop_stress_outside": 0.554717862986301
         },
@@ -335,6 +364,7 @@
           "relative_temperature_h1_error": 9.040147685005347e-05,
           "relative_displacement_l2_error": 6.987817265597957e-07,
           "relative_energy_error": 0.00036596396226513,
+          "relative_estimate": 0.009198958024525814,
           "hoop_stress_inside": -0.8744024297863642,
           "hoop_stress_outside": 0.5544069207896132
         }

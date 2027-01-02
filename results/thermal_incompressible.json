@@ -17,6 +17,7 @@
         {
           "h": 0.04908738521234052,
           "relative_energy_error": 0.08017193071617892,
+          "relative_estimate": 0.7256243565633905,
           "relative_stress_error": 0.08764789960812032,
           "relative_stress_error_at_centers": 0.06912250264101638,
           "hoop_stress": 0.9396170612242405,
@@ -25,6 +26,7 @@
         {
           "h": 0.02454369260617026,
           "relative_energy_error": 0.040184604415918666,
+          "relative_estimate": 0.36658865329412355,
           "relative_stress_error": 0.04401155338164562,
           "relative_stress_error_at_centers": 0.034760537950472965,
           "hoop_stress": 0.9706721054769849,
@@ -35,6 +37,7 @@
         {
           "h": 0.04908738521234052,
           "relative_energy_error": 0.2423686208828631,
+          "relative_estimate": 5.117593657397089,
           "relative_stress_error": 1.1085038035472174,
           "relative_stress_error_at_centers": 1.108667323202871,
           "hoop_stress": 1.2918479095792912,
@@ -43,6 +46,7 @@
         {
           "h": 0.02454369260617026,
           "relative_energy_error": 0.1268261932654464,
+          "relative_estimate": 2.7558458484968806,
           "relative_stress_error": 0.605879418008311,
           "relative_stress_error_at_centers": 0.6054789136238713,
           "hoop_stress": 1.1394830978558024,
@@ -53,6 +57,7 @@
         {
           "h": 0.04908738521234052,
           "relative_energy_error": 0.5468324017111489,
+          "relative_estimate": 25.724881180342177,
           "relative_stress_error": 6.130358085958991,
           "relative_stress_error_at_centers": 6.138273905384559,
           "hoop_stress": 2.6570010354030167,
@@ -61,6 +66,7 @@
         {
           "h": 0.02454369260617026,
           "relative_energy_error": 0.3466052378770565,
+          "relative_estimate": 19.730783020445347,
           "relative_stress_error": 4.8237395275617345,
           "relative_stress_error_at_centers": 4.825264348804426,
           "hoop_stress": 2.406909086421711,
@@ -71,6 +77,7 @@
         {
           "h": 0.04908738521234052,
           "relative_energy_error": 0.7509911112376441,
+          "relative_estimate": 54.47501660259355,
           "relative_stress_error": 12.122547560086067,
           "relative_stress_error_at_centers": 12.13854230424889,
           "hoop_stress": 4.325771159636333,
@@ -79,6 +86,7 @@
         {
           "h": 0.02454369260617026,
           "relative_energy_error": 0.6551774974285546,
+          "relative_estimate": 73.70699610363714,
           "relative_stress_error": 18.132341408760297,
           "relative_stress_error_at_centers": 18.13833415533742,
           "hoop_stress": 6.488347583725571,
@@ -89,6 +97,7 @@
         {
           "h": 0.04908738521234052,
           "relative_energy_error": 0.7894324407169565,
+          "relative_estimate": 95.81373053128314,
           "relative_stress_error": 13.56400107246099,
           "relative_stress_error_at_centers": 13.581923671725182,
           "hoop_stress": 4.662151161175954,
@@ -97,6 +106,7 @@
         {
           "h": 0.02454369260617026,
           "relative_energy_error": 0.7737129360157271,
+          "relative_estimate": 111.76869127250906,
           "relative_stress_error": 26.064135782070732,
           "relative_stress_error_at_centers": 26.072764392905814,
           "hoop_stress": 8.579775324352877,
@@ -109,6 +119,7 @@
         {
           "h": 0.04908738521234052,
           "relative_energy_error": 0.0017574280255934253,
+          "relative_estimate": 0.23048273740936281,
           "relative_stress_error": 0.0018327744656630104,
           "relative_stress_error_at_centers": 0.0009960836547754034,
           "hoop_stress": 0.9990049802648613,
@@ -117,6 +128,7 @@
         {
           "h": 0.02454369260617026,
           "relative_energy_error": 0.000441948900783823,
+          "relative_estimate": 0.0810081368224059,
           "relative_stress_error": 0.0004627118428187445,
           "relative_stress_error_at_centers": 0.00024867748403051965,
           "hoop_stress": 0.9997510911086415,
@@ -127,6 +139,7 @@
         {
           "h": 0.04908738521234052,
           "relative_energy_error": 0.0046033298664400315,
+          "relative_estimate": 0.8963198893564445,
           "relative_stress_error": 0.020426133558798028,
           "relative_stress_error_at_centers": 0.001271411310315554,
           "hoop_stress": 0.9987333218026928,
@@ -135,6 +148,7 @@
         {
           "h": 0.02454369260617026,
           "relative_energy_error": 0.0012164452375869378,
+          "relative_estimate": 0.3127064196666594,
           "relative_stress_error": 0.005625182721932166,
           "relative_stress_error_at_centers": 0.000285927983016866,
           "hoop_stress": 0.9996670467898856,
@@ -145,6 +159,7 @@
         {
           "h": 0.04908738521234052,
           "relative_energy_error": 0.010549053540157534,
+          "relative_estimate": 2.970373161739642,
           "relative_stress_error": 0.12716632134253958,
           "relative_stress_error_at_centers": 0.003965424638290539,
           "hoop_stress": 1.0021899711001414,
@@ -153,6 +168,7 @@
         {
           "h": 0.02454369260617026,
           "relative_energy_error": 0.0032193171177615303,
+          "relative_estimate": 1.0464970993061178,
           "relative_stress_error": 0.04515430128050185,
           "relative_stress_error_at_centers": 0.0008394539795623779,
           "hoop_stress": 1.0006259498504733,
@@ -163,6 +179,7 @@
         {
           "h": 0.04908738521234052,
           "relative_energy_error": 0.015836325646862014,
+          "relative_estimate": 9.096213068947208,
           "relative_stress_error": 0.30740572632447916,
           "relative_stress_error_at_centers": 0.00861209928830251,
           "hoop_stress": 1.0040905130251943,
@@ -171,6 +188,7 @@
         {
           "h": 0.02454369260617026,
           "relative_energy_error": 0.006566256889095578,
+          "relative_estimate": 3.558712491318134,
           "relative_stress_error": 0.20721875190925332,
           "relative_stress_error_at_centers": 0.0029871859750197267,
           "hoop_stress": 1.0014831288834358,
@@ -181,6 +199,7 @@
         {
           "h": 0.04908738521234052,
           "relative_energy_error": 0.017050302561566262,
+          "relative_estimate": 27.641227238933258,
           "relative_stress_error": 0.36062450558276893,
           "relative_stress_error_at_centers": 0.009990901758803586,
           "hoop_stress": 1.0045590173718577,
@@ -189,6 +208,7 @@
         {
           "h": 0.02454369260617026,
           "relative_energy_error": 0.008274613371963533,
+          "relative_estimate": 10.114035108920126,
           "relative_stress_error": 0.3407345321823555,
           "relative_stress_error_at_centers": 0.004718735889638868,
           "hoop_stress": 1.001929554433008,

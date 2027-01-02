@@ -25,11 +25,11 @@ def stress_with_whole_temperature(space, u, material, temperature, points, trian
     return elastic - pressure[:, :, None, None] * np.eye(2)
 
 
-def measure_stress(n, exact, space, u, temperature):
+def measure_stress(n, exact, space, u, temperature, estimated):
     """Errors relative to the size of the exact stress, and the hoop stress relative to its own."""
     material, _, exact_stress = exact
     _, exact_hoop, _ = exact_stress(1, 0)
-    row = measure(n, exact, space, u, temperature)
+    row = measure(n, exact, space, u, temperature, estimated)
     error, size = (
         stress_error(space, factor * u, material, exact_stress, None, factor * temperature)
         for factor in (1, 0)
@@ -39,6 +39,7 @@ def measure_stress(n, exact, space, u, temperature):
     return {
         "h": row["h"],
         "relative_energy_error": row["relative_energy_error"],
+        "relative_estimate": row["relative_estimate"],
         "relative_stress_error": error / size,
         "relative_stress_error_at_centers": error_at_centers(space.mesh, at_centers, exact_stress),
         "hoop_stress": row["hoop_stress_inside"] / exact_hoop,
