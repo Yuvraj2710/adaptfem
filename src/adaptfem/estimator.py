@@ -1,4 +1,4 @@
-"""Residual a posteriori error estimators for the Poisson equation and for linear elasticity.
+"""Residual a posteriori error estimators for the Poisson equation, elasticity and thermal stress.
 
 Source: R. Verfürth, Adaptive Finite Element Methods, lecture notes, Ruhr-Universität Bochum,
 winter term 2018/19, section II.1.9 for degree 1, II.3.1.3 for higher degrees and II.3.3.3 for
@@ -8,13 +8,15 @@ edge, and add the difference to the bound. Here both are integrated as given.
 The boundary values are zero in the notes. Source of the term for other values: M. Feischl, M. Page
 and D. Praetorius, Convergence and Quasi-Optimality of Adaptive FEM with Inhomogeneous Dirichlet
 Data, arXiv:1306.5100, equation (31) and proposition 2, for degree 1.
+
+No source was found for the thermal stress. The README derives its estimator from the other two.
 """
 
 import numpy as np
 
-from adaptfem import elasticity
+from adaptfem import elasticity, thermoelasticity
 from adaptfem.elasticity import component
-from adaptfem.lagrange import edge_basis
+from adaptfem.lagrange import basis, edge_basis
 from adaptfem.mesh import EDGE_VERTICES
 from adaptfem.quadrature import interval_rule, triangle_rule
 
@@ -43,6 +45,41 @@ def estimate_elastic(
     """
     stresses = elasticity.stress(space, u, material, VERTICES)
     return stress_terms(space, stresses, u, material, force, displacement, traction, traction_edges)
+
+
+def estimate_thermoelastic(
+    space,
+    u,
+    material,
+    temperature,
+    force,
+    displacement,
+    traction=None,
+    traction_edges=((), ()),
+    *,
+    temperature_indicators,
+):
+    """The same for the energy norm of the error of the thermal stress.
+
+    temperature_indicators is what estimate returns for the temperature, and the other arguments are
+    those of thermoelasticity.solve. The estimate also bounds the error of the gradient of the
+    temperature, so it can be far larger than the error of the stress alone.
+    """
+    lam, mu, beta = material
+    areas = space.mesh.areas
+    stresses = thermoelasticity.stress(space, u, material, temperature, VERTICES)
+    indicators = stress_terms(
+        space, stresses, u, (lam, mu), force, displacement, traction, traction_edges
+    )
+    points, weights = triangle_rule(2 * space.degree)
+    values, _ = basis(space.degree, points)
+    left_out = values - thermoelasticity.lowered_basis(space.degree, points)
+    squares = 2 * areas * ((temperature[space.triangle_nodes] @ left_out) ** 2 @ weights)
+    # The error of the temperature is needed in the L2 norm. Up to a constant, this is at most the
+    # H1 seminorm times the size of the domain, and the area stands for the square of that size.
+    squares += areas.sum() * temperature_indicators
+    # The energy of a stress beta T in both directions is beta^2 T^2 / (lam + mu).
+    return indicators + beta**2 / (lam + mu) * squares
 
 
 def stress_terms(space, stresses, u, material, force, displacement, traction, traction_edges):
