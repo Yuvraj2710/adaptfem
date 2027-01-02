@@ -43,6 +43,15 @@ def test_temperature_adds_a_little_to_the_error_of_the_stress(results, case, ele
         assert 1.02 < last / smaller < 1.12
 
 
+@pytest.mark.parametrize("case", MATERIALS)
+@pytest.mark.parametrize("mesh", JITTER)
+@pytest.mark.parametrize("element", ["P1", "P2"])
+@pytest.mark.parametrize("error", ["energy_error", "combined_error"])
+def test_effectivity_index_stays_the_same(results, case, mesh, element, error):
+    index = [row["estimate"] / row[error] for row in results[case][mesh][element]]
+    assert index == pytest.approx([index[-1]] * len(index), rel=0.03)
+
+
 def test_stored_results_are_reproduced(results):
     stored = records.read("thermoelastic_convergence")
     assert stored["seed"] == SEED
