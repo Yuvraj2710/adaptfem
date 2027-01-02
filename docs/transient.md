@@ -148,11 +148,58 @@ No random numbers, Python 3.15.2, NumPy 2.6.0, SciPy 1.18.1, Apple M3.
 
 The state right after the sudden load is exact up to round-off. From then on, the error at the center falls almost in proportion to the length of the steps. P2 is not more accurate than P1 here, because its error comes almost only from the steps. On a mesh with half the mesh size it stays nearly the same. The error of the force is largest in the first step, in which the sides cool suddenly, and only falls with the square root of the length of the steps.
 
+## Error estimator for the mesh and the steps
+
+The error comes from the mesh and from the steps. The estimator gives an indicator to every triangle and to every step, so that each part can be made smaller where it arises. Together, they bound the error over the whole time up to a constant, in the norm of the [smooth problems](#orders-for-a-smooth-solution).
+
+The approach is that of [Ern and Meunier (2009)](https://www.numdam.org/item/10.1051/m2an:2008048.pdf), theorem 4.1. Two things are different. The error of the steps is measured by an auxiliary problem, which is an idea from section II.4.8 of R. Verfürth's lecture notes [Adaptive Finite Element Methods](https://www.ruhr-uni-bochum.de/num1/files/lectures/AdaptiveFEM.pdf). And the temperature of a wall may jump at the start. This combination was not found in the literature, so the bound is derived here.
+
+The computed fields, the loads, the heat sources and the given values are taken as linear between the times $t_0, \ldots, t_N$. Let $e_u$ and $e_T$ be the errors of the displacement and of the temperature. The computed fields do not satisfy the two equations exactly. Let $R_u(v)$ be what is missing in the balance of forces, multiplied by a displacement $v$ and integrated over the body. Let $R_T(q)$ be the same for the heat equation with a temperature $q$, divided by $T_0$.
+
+1. *Energy.* The errors satisfy the two equations with the residuals as loads and heat sources. The first one is multiplied by the rate of $e_u$ and the second one by $e_T$. In the sum the coupling cancels, as in the energy balance [above](#steps-in-time):
+
+$$E(e_u, e_T) \Big\vert_0^t + \int_0^t \int \frac{k}{T_0} \vert \nabla e_T \vert^2 = \int_0^t \left( R_u(\partial_t e_u) + R_T(e_T) \right)$$
+
+2. *Stress.* The energy does not bound the rate of $e_u$, so the term with $R_u$ is integrated by parts over time. $R_u$ is linear in every step. What remains is at most the largest energy norm of $e_u$ times twice the sum $S$ of the sizes $s_n$, where $s_0$ belongs to $R_u$ at the first time and $s_n$ to its change in step $n$. Each of them is bounded by the estimator for [elasticity](elasticity.md#error-estimator-for-elasticity) with the changes of the fields and of the loads. The stress contains the whole temperature here, and not only a part of it as in the steady problem. Its divergence therefore contains $-\beta \nabla T$.
+
+3. *Heat, part of the mesh.* At the end of every step, $R_T(q)$ is zero for all functions $q$ of the finite element space that are zero on the walls, which are the sides with a given temperature. The error $e_T$ is split into such a function $q_h$ and a rest. For the rest, $R_T$ leads to the usual terms in the triangles and along their edges, as for the [Poisson equation](poisson.md#error-estimator). They are needed at both ends of the step, because $R_T$ changes linearly in between.
+
+4. *Heat, part of the steps.* For $q_h$, the residual falls linearly from a value $G_n(q_h)$ at the start of the step to zero at its end. Without a given flux it starts from
+
+$$G_n(q) = \frac{1}{T_0} \int \left( (Q^{n - 1} - Q^n) q - k \nabla (T^{n - 1} - T^n) \cdot \nabla q \right)$$
+
+After the first step, this is how much the rate of the heat content changes from one step to the next. It is zero for a solution that is linear in time. The size $\Vert G_n \Vert$ is the largest value of $G_n(q)$ for functions $q$ of this kind with
+
+$$\int \frac{C}{(t_N - t_0) T_0} q^2 + \int \frac{k}{T_0} \vert \nabla q \vert^2 = 1$$
+
+It follows from one linear system for every step, always with the same matrix. If $q$ is $e_T$, the integral of the left side over time is at most the square of the norm of the error, with the largest energy at any time and not only at the times $t_n$. The bound holds for this norm too.
+
+5. *Walls.* If the temperature of a wall jumps at the start, the computed temperature is wrong there during the first step. In this step, $T^0$ is then replaced by $T^0 + W$, where $W$ has the missing values at the walls. This changes the error, and adds to the bound
+
+$$\left( 1 + \frac{T_0 \beta^2}{C (\lambda + \mu)} \right) \int \frac{C}{T_0} W^2 + \frac{\tau_1}{3} \int \frac{k}{T_0} \vert \nabla W \vert^2$$
+
+with the length $\tau_1$ of the first step. The code tries two functions. One is zero at all nodes away from the walls, and the other one is the whole change $T^1 - T^0$ in this step. The one with the smaller estimate counts.
+
+6. *Start.* The error of the first state is bounded by $s_0$ and by the heat content $D$ that this state has gained from the state before. It should be zero, but it is only zero on average, which means after a multiplication by any function of the space and an integration.
+
+The squared indicators of a triangle $K$ and of a step $n$ with the length $\tau_n$ are
+
+$$\eta_K^2 = S \sum_{n = 0}^N \frac{\eta_{n, K}^2}{s_n} + \sum_{n = 1}^N \frac{\tau_n}{2} \left( \rho_{n, K}^2(t_{n - 1}) + \rho_{n, K}^2(t_n) \right) + \frac{1}{C T_0} \Vert D \Vert_K^2$$
+
+$$\theta_n^2 = \frac{\tau_n}{3} \Vert G_n \Vert^2$$
+
+Here $\eta_{n, K}^2$ is the indicator for elasticity whose sum over all triangles is $s_n^2$. The indicator of the heat equation is $\rho_{n, K}^2$. It consists of the first three terms for the Poisson equation, divided by $k T_0$, and of the last one, multiplied by $k / T_0$. The expression with $W$ is added to $\theta_1^2$.
+
+The constant in the bound depends on the angles of the triangles and on the domain, but not on the material, on the strength of the coupling or on the length of the steps. Three things are left out. The first is how far loads, heat sources and given values are from being linear within a step. For smooth data this part of the error falls with the square of the length of the steps, and the others fall with its first power. The second is the error of the state before. The third is the $L^2$ norm of the difference between the given temperature and its interpolation at the nodes. Only the derivative along the edge counts, which is larger on a fine mesh.
+
+Ern and Meunier use $\tau_n / 3$ times the integral of $k / T_0 \vert \nabla (T^n - T^{n - 1}) \vert^2$ for the steps (equation (4.10) there). Without heat sources and fluxes, $\theta_n^2$ is never larger. Their bound also holds for the error of a temperature that is constant in every step. This error is larger, and it is not zero for a solution that changes linearly.
+
 ## Other checks
 
 - Patch test: on a mesh with moved points and with steps of different length, P1 reproduces a linear displacement and temperature, and P2 quadratic ones, up to round-off. Both change linearly in time. Forces, tractions, heat sources and fluxes are not zero, in plane strain and in plane stress ([tests/test_transient.py](../tests/test_transient.py)).
 - Sudden load: the first state after a sudden pull agrees with Hooke's law and with the balance of the heat content in three dimensions. In plane stress this is Kelvin's formula.
 - Comparison: displacement and temperature agree with [scikit-fem](https://github.com/kinnala/scikit-fem) on the same mesh up to round-off, after steps of different length under loads, heat sources and given values that change over time. scikit-fem uses the laws in three dimensions and also solves for the strain normal to the plane, which confirms the change of the capacity in plane stress ([validation/test_scikit_fem.py](../validation/test_scikit_fem.py)).
+- Estimator: it is zero up to round-off for the solutions of the patch test. Three small cases are worked out by hand: a heat source that grows, a wall whose temperature jumps, and a force that changes back and forth. Both parts do not depend on the units ([tests/test_estimator.py](../tests/test_estimator.py)).
 - Energy: the balance above holds up to round-off, for steps from 0.001 to 50.
 - Steady state: after a very long step under constant loads, temperature and displacement are those of the [one-way coupling](thermoelasticity.md).
 - Units: the results are the same in scaled units and in SI units, in which the entries of the matrix differ by many orders of magnitude.

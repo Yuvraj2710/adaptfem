@@ -3,6 +3,7 @@ import pytest
 
 from adaptfem import elasticity, poisson, thermoelasticity, transient
 from adaptfem.assembly import factorize, mass, stiffness
+from adaptfem.estimator import estimate_transient
 from adaptfem.lagrange import Space
 from adaptfem.mesh import Mesh, unit_square
 from adaptfem.transient import plane_strain, plane_stress, solve
@@ -74,6 +75,11 @@ def test_patch(degree, case):
     computed = solve(space, material, heat, times, loading, heating, before)
     assert np.allclose(computed[0], displacements, rtol=0, atol=1e-11)
     assert np.allclose(computed[1], temperatures, rtol=0, atol=1e-11)
+
+    estimated = estimate_transient(
+        space, *computed, material, heat, times, loading, heating, before
+    )
+    assert np.sqrt(sum(part.sum() for part in estimated)) < 1e-9
 
 
 @pytest.mark.parametrize("case", CASES)
