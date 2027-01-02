@@ -2,7 +2,7 @@
 
 A finite element code written from scratch in Python. The goal is adaptive mesh refinement driven by an a posteriori error estimator, checked on Poisson, linear elasticity and thermo-elastic problems.
 
-So far it solves the Poisson equation and linear elasticity in the plane with P1 and P2 elements on triangles, with Dirichlet and Neumann conditions. A steady temperature, which is a solution of the first, can cause thermal strain in the second. For each of the two problems on its own, the code estimates the error of a solution from its residuals, marks the triangles with the largest estimates, and refines them by newest-vertex bisection. [docs/limitations.md](docs/limitations.md) lists what the code does not do.
+So far it solves the Poisson equation and linear elasticity in the plane with P1 and P2 elements on triangles, with Dirichlet and Neumann conditions. A steady temperature, which is a solution of the first, can cause thermal strain in the second. In all three cases the code estimates the error of a solution from its residuals, marks the triangles with the largest estimates, and refines them by newest-vertex bisection. [docs/limitations.md](docs/limitations.md) lists what the code does not do.
 
 ## Poisson equation
 
@@ -542,12 +542,50 @@ The rows "whole temperature" show the hoop stress if the temperature itself ente
 
 Apart from this, both elements behave as they do without a temperature. P1 locks, and its stress is not usable. The stress of P2 oscillates inside the triangles, but it is accurate at their centers. It is also accurate at the surface, where the value at a point is the mean over the triangles around it.
 
+### Error estimator for the thermal stress
+
+The error of the thermal stress has two sources. The displacement is not exact for the temperature that it was computed with, and this temperature is not exact either. No published estimator was found for this problem, so the one used here is put together from the two estimators above.
+
+Let $T_h$, $u_h$ and $\sigma_h$ be the computed temperature, displacement and stress, and $\Pi T_h$ the part of $T_h$ that enters $\sigma_h$. With the elastic stress $C \varepsilon$ of a strain $\varepsilon$, the error of the stress is
+
+$$\sigma - \sigma_h = C \varepsilon(u - u_h) - \beta (T - \Pi T_h) I$$
+
+Three steps lead to a bound for its energy norm:
+
+1. In the discrete equations the temperature is multiplied by the divergence of the basis functions, which has the degree of the strain. So $T_h$ can be replaced by $\Pi T_h$ there, and $\sigma_h$ satisfies these equations exactly. The argument of the lecture notes for elasticity then applies to $\sigma_h$. It bounds the integral of $\sigma - \sigma_h$ times the strain of $u - u_h$ by the residuals of $\sigma_h$ and the error of the boundary values.
+2. The second term has the energy norm $\beta / \sqrt{\lambda + \mu}$ times the $L^2$ norm of $T - \Pi T_h$. This is at most the norm of $T_h - \Pi T_h$, which is known, plus the norm of $T - T_h$.
+3. By Friedrichs' inequality (section I.2.6 of the notes), the $L^2$ norm of $T - T_h$ is at most a constant times the size of the domain times the $H^1$ seminorm, if the boundary values are exact. Otherwise their error is added. The estimator for the seminorm contains both.
+
+Let $S$ be the energy norm of $\sigma - \sigma_h$, $P$ that of the second term, and $R$ the estimate for elasticity with $\sigma_h$ as the stress. The energy norm of $C \varepsilon(u - u_h)$ is at most $S + P$. So the first step gives $S^2 \le c (R + P) (S + R + P)$ with a constant $c$, and $S$ is at most a constant times $R + P$. The squared indicator of a triangle is therefore the sum of
+
+- the squared indicator for elasticity, with $\sigma_h$ as the stress,
+- $\beta^2 / (\lambda + \mu)$ times the squared $L^2$ norm of $T_h - \Pi T_h$ on the triangle,
+- $\beta^2 / (\lambda + \mu)$ times the area of the domain, times the squared indicator of the temperature.
+
+The constant in this upper bound depends on the angles of the triangles, on the domain and on the sides with given values, but not on the material. There is no lower bound by the error of the stress alone. The stress depends on the temperature itself, but the estimate also contains the error of its gradient, which can be much larger.
+
+The table lists the estimate for the [smooth problem](#convergence-for-a-smooth-temperature-and-displacement) on the meshes with moved points, divided by two errors. The first is $S$, the error of the stress. The second is the square root of $S^2$ plus the squared $H^1$ seminorm of $T - T_h$, with the same weight as in the estimate.
+
+<!-- begin thermal_index -->
+
+| | P1, first mesh | P1, last mesh | P2, first mesh | P2, last mesh |
+|---|---:|---:|---:|---:|
+| Plane strain, stress | 11.94 | 12.11 | 23.50 | 23.10 |
+| Plane strain, stress and temperature | 5.83 | 5.93 | 11.13 | 11.15 |
+| Plane stress, stress | 9.53 | 9.64 | 18.64 | 18.32 |
+| Plane stress, stress and temperature | 5.69 | 5.79 | 10.92 | 10.94 |
+
+<!-- end thermal_index -->
+
+For a smooth solution all errors fall with the same order, so both ratios stay the same.
+
 ### Other checks
 
 - Material: in both cases, the stress agrees with Hooke's law with thermal strain in three dimensions ([tests/test_thermoelasticity.py](tests/test_thermoelasticity.py)).
 - Patch test: on a mesh with moved points, P1 reproduces a linear displacement at a linear temperature, and P2 a quadratic one at a quadratic temperature, up to round-off. In every triangle, the stress is then the best approximation of the exact one by polynomials with the degree of the strain.
 - Free expansion: a body whose supports do not hinder its expansion stays free of stress, for P1 at a constant temperature and for P2 at a linear one.
 - Comparison with scikit-fem: it assembles and solves a complete problem by itself, with a heat source, a heat flux, a force and a traction, in plane strain and in plane stress. Its thermal stress is that of the thermal strain in its own version of Hooke's law, which has three dimensions in plane strain. It also makes its own projection of the temperature. Temperature, displacement and stress agree up to round-off, on the same two meshes as for the Poisson equation ([validation/test_scikit_fem.py](validation/test_scikit_fem.py)).
+- Estimator: the error indicators of the thermal stress agree with scikit-fem up to round-off as well. They do not change with the unit of length, as they would with a wrong power of the size of a triangle or of the domain ([tests/test_estimator.py](tests/test_estimator.py)).
 
 ## Install and test
 
