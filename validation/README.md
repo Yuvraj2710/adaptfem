@@ -22,6 +22,7 @@ python -m pytest validation
 - `thermal_incompressible.py`: the stress of the heated cylinder and its estimated error as Poisson's ratio approaches 1/2, with the whole temperature and with the part of it that the code uses
 - `heated_corner.py`: true and estimated errors on uniform and adaptive meshes of a heated L-shaped body, where the stress and the gradient of the temperature are unbounded at the corner, and the same with other factors for the error of the temperature in the estimate
 - `refinement.py`: runs with uniform or adaptive refinement, and the rate at which their errors fall
+- `space_time.py`: the error of a displacement and a temperature over the whole time
 - `differences.py`: derivatives by differences, with which the tests check exact solutions
 - `records.py`: reads and writes results files, and rejects a file without its seed, library versions or hardware
 - `report.py`: writes the tables and figures of the main README and of the pages in `docs/` from the files in `results/`
