@@ -10,7 +10,7 @@ from scipy.spatial import KDTree
 from skfem.helpers import ddot, div, dot, eye, grad, sym_grad
 from skfem.models.elasticity import lame_parameters, linear_elasticity, linear_stress, plane_stress
 
-from adaptfem import elasticity, poisson, thermoelasticity
+from adaptfem import elasticity, poisson, thermoelasticity, transient
 from adaptfem.assembly import boundary_load, load, mass, pressure_load, stiffness
 from adaptfem.estimator import estimate, estimate_elastic, estimate_thermoelastic
 from adaptfem.lagrange import Space
@@ -196,6 +196,103 @@ def test_thermal_stresses_agree(spaces, case):
     assert relative_difference(heat, temperature[numbers]) < 1e-12
     assert relative_difference(our_u, u[order]) < 1e-12
     assert relative_difference(our_stress, stress) < 1e-12
+
+
+@pytest.mark.parametrize("case", LAWS)
+def test_coupled_steps_agree(spaces, case):
+    """Steps of different length with loads, heat sources and given values that change over time.
+
+    scikit-fem also solves for the strain normal to the plane, which is held at zero in plane strain
+    and free in plane stress. So it only needs the laws in three dimensions for the stress and for
+    the heat content. The traction and the heat flux are given on the side y = 1, the displacement
+    and the temperature elsewhere.
+    """
+
+    def force(x, y, t):
+        return np.stack([30 * x * y * t, x - 20 * y * (1 + t)])
+
+    def traction(x, y, t):
+        return np.stack([4 * x - y * t, 7 * x * y])
+
+    def displacement(x, y, t):
+        return np.stack([x**2 * y * t, x * y - y**2])
+
+    def source(x, y, t):
+        return 1 + 30 * x * y * t
+
+    def flux(x, y, t):
+        return 4 * x * t - y
+
+    def wall(x, y, t):
+        return x**2 - 2 * y * t
+
+    young, ratio, expansion, capacity, conductivity, reference = 200, 0.3, 0.1, 3, 2, 5
+    times = [0.5, 0.6, 0.9, 1.9]
+    ours, theirs, numbers = spaces
+    mesh, options = theirs.mesh, {"intorder": 8}
+    element = skfem.ElementVector(theirs.elem) * theirs.elem * skfem.ElementDG(theirs.elem)
+    mixed = skfem.Basis(mesh, element, **options)
+    top = side_where(mesh, 1)
+    sides = skfem.FacetBasis(mesh, element, facets=top, **options)
+    walls = theirs.get_dofs(np.setdiff1d(mesh.boundary_facets(), top)).flatten()
+    directions, temperatures, normals = mixed.split_indices()
+    directions = directions.reshape(-1, 2)
+    hooke = linear_stress(*lame_parameters(young, ratio))
+
+    def strain(u, normal):
+        whole = np.zeros((3, 3, *normal.shape))
+        whole[:2, :2], whole[2, 2] = sym_grad(u), normal
+        return whole
+
+    def balance(u, heat, normal, v, q, other, w):
+        return ddot(hooke(strain(u, normal) - eye(expansion * heat, 3)), strain(v, other))
+
+    def content(u, heat, normal, v, q, other, w):
+        pressure = hooke(eye(expansion * np.ones_like(heat), 3))
+        return (capacity * heat + reference * ddot(pressure, strain(u, normal))) * q
+
+    def conduction(u, heat, normal, v, q, other, w):
+        return conductivity * dot(grad(heat), grad(q))
+
+    balance, content, conduction = (
+        skfem.BilinearForm(form).assemble(mixed) for form in (balance, content, conduction)
+    )
+
+    def integrals(inside, on_top):
+        forms = (mixed, inside), (sides, on_top)
+        return sum(skfem.LinearForm(form).assemble(basis) for basis, form in forms)
+
+    def right_side(state, t, step):
+        loads = integrals(
+            lambda v, q, other, w: dot(force(*w.x, t), v),
+            lambda v, q, other, w: dot(traction(*w.x, t), v),
+        )
+        heats = integrals(
+            lambda v, q, other, w: source(*w.x, t) * q, lambda v, q, other, w: flux(*w.x, t) * q
+        )
+        return loads + content @ state + step * heats
+
+    edges = ours.mesh.boundary_edges_where(lambda x, y: y == 1)
+    data = young, ratio, expansion, capacity, conductivity, reference
+    our_law = {"plane strain": transient.plane_strain, "plane stress": transient.plane_stress}[case]
+    loading = force, displacement, traction, (edges, edges)
+    u, temperature = transient.solve(
+        ours, *our_law(*data), times, loading, (source, wall, flux, edges)
+    )
+    state = mixed.zeros()
+    for i, (t, step) in enumerate(zip(times, np.diff(times, prepend=times[0]), strict=True)):
+        given = mixed.zeros()
+        given[directions] = displacement(*theirs.doflocs, t).T
+        given[temperatures] = wall(*theirs.doflocs, t)
+        # The first state follows the sudden loads, in a step of length zero with free temperatures.
+        fixed = [directions[walls].ravel(), temperatures[walls] if i > 0 else []]
+        fixed.append(normals if case == "plane strain" else [])
+        matrix = balance + content + step * conduction
+        system = matrix, right_side(state, t, step)
+        fixed = np.concatenate(fixed).astype(int)
+        state = skfem.solve(*skfem.condense(*system, x=given, D=fixed))
+        assert relative_difference(u[i], state[directions][numbers]) < 1e-12
+        assert relative_difference(temperature[i], state[temperatures][numbers]) < 1e-12
 
 
 def their_terms(theirs, u, field, source, flux, gap, flux_sides):
