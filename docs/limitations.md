@@ -5,9 +5,10 @@ What the code does not do, where its results are poor, and what has not been che
 ## Equations, materials and loads
 
 - All problems are in the plane. There are no three-dimensional or axisymmetric bodies, and no beams, shells or plates in bending.
-- Everything is linear and steady. There are no large deformations, no plasticity or creep, no contact, no vibrations, and nothing depends on time.
+- Everything is linear. There are no large deformations, no plasticity or creep, and no contact.
+- Only the temperature and the deformation of a heated body can change over time. Inertia is neglected, so there are no waves and no vibrations.
 - The Poisson equation has the coefficient 1. An elastic body consists of a single isotropic material, whose constants do not depend on the temperature.
-- Thermo-elasticity is coupled one way. The deformation does not change the temperature.
+- In steady problems the deformation does not change the temperature. Over time it does, but only in the [linear theory](transient.md), which holds for small changes of the temperature.
 - There are no Robin or periodic conditions, so neither heat transfer to a fluid at a surface nor an elastic support can be described.
 - A problem is rejected if its solution is not unique because too few values are given on the boundary, even if its sources or forces are in balance.
 - On every boundary edge the displacement or the traction is given, separately along x and along y. A support that slides along an inclined edge cannot be described, and a pressure on such an edge has to be given by its two components.

@@ -6,7 +6,7 @@ $$\sigma = \lambda (\nabla \cdot u) I + \mu (\nabla u + \nabla u^T) - \beta T I$
 
 Here $\beta$ is $E \alpha / (1 - 2 \nu)$ in plane strain and $E \alpha / (1 - \nu)$ in plane stress. Both follow from Hooke's law with thermal strain in three dimensions, as in equation (1) of T. A. Jaeger's [lecture note M-11](https://ocw.mit.edu/courses/22-314j-structural-mechanics-in-nuclear-power-technology-fall-2006/ffb92ffc873b4b062dc382590d6fb7d3_m11.pdf) for the MIT course 22.314J.
 
-The coupling goes one way. The temperature is computed first, and the displacement has no effect on it. Both use elements of the same degree, 1 (P1) or 2 (P2), on the same mesh.
+The coupling goes one way. The temperature is computed first, and the displacement has no effect on it. If both change over time, they [act on each other](transient.md). Both use elements of the same degree, 1 (P1) or 2 (P2), on the same mesh.
 
 In every triangle the strain therefore has one degree less than the temperature. The displacement can only respond to the part of the temperature that has this lower degree too, which is its mean for P1 and its best linear approximation for P2. Only this part enters the stress. The rest would appear as a false stress, which in plane strain grows without bound as $\nu$ approaches 1/2. The manuals of [COMSOL](https://doc.comsol.com/6.4/doc/com.comsol.help.sme/sme_ug_modeling.05.027.html) and [Abaqus](https://ceae-server.colorado.edu/v2016/books/usb/pt07ch34s06aus130.html) also describe thermal strains of this lower degree.
 
