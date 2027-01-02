@@ -37,14 +37,14 @@
           "rectangles_over_depth": 4,
           "unknowns": 320,
           "deflection": 0.8249548138339549,
-          "relative_energy_error": 0.41962598262982514
+          "relative_energy_error": 0.4196259826298253
         },
         {
           "h": 0.1767766952966369,
           "rectangles_over_depth": 8,
           "unknowns": 1152,
           "deflection": 0.9494360817515068,
-          "relative_energy_error": 0.22525880804994974
+          "relative_energy_error": 0.22525880804994972
         },
         {
           "h": 0.08838834764831845,
@@ -74,14 +74,14 @@
           "rectangles_over_depth": 8,
           "unknowns": 4352,
           "deflection": 0.9999992670999701,
-          "relative_energy_error": 0.0010860392980489794
+          "relative_energy_error": 0.0010860392980489796
         },
         {
           "h": 0.08838834764831845,
           "rectangles_over_depth": 16,
           "unknowns": 16896,
           "deflection": 0.9999999476153796,
-          "relative_energy_error": 0.00027494889811483864
+          "relative_energy_error": 0.0002749488981148386
         }
       ]
     }
