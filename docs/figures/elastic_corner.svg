@@ -643,20 +643,17 @@ z
     </g>
    </g>
    <g id="line2d_15">
-    <path d="M 162.245104 51.852609 
-L 193.559981 63.054241 
-L 224.874858 74.255872 
+    <path d="M 162.245104 47.388269 
+L 224.874858 69.791532 
 " clip-path="url(#p8c1186e467)" style="fill: none; stroke-dasharray: 5.55,2.4; stroke-dashoffset: 0; stroke: #666666; stroke-width: 1.5"/>
    </g>
    <g id="line2d_16">
     <path d="M 154.090138 102.892281 
-L 185.405015 123.465221 
 L 216.719892 144.038162 
 " clip-path="url(#p8c1186e467)" style="fill: none; stroke-dasharray: 5.55,2.4; stroke-dashoffset: 0; stroke: #666666; stroke-width: 1.5"/>
    </g>
    <g id="line2d_17">
     <path d="M 147.024771 145.484959 
-L 178.339648 186.63084 
 L 209.654525 227.776721 
 " clip-path="url(#p8c1186e467)" style="fill: none; stroke-dasharray: 5.55,2.4; stroke-dashoffset: 0; stroke: #666666; stroke-width: 1.5"/>
    </g>
@@ -994,7 +991,7 @@ z
    </g>
    <g id="text_13">
     <!-- $N^{-0.272}$ -->
-    <g style="fill: #666666" transform="translate(185.359981 57.553069) scale(0.1 -0.1)">
+    <g style="fill: #666666" transform="translate(232.874858 73.29036) scale(0.1 -0.1)">
      <defs>
       <path id="DejaVuSans-Oblique-31" d="M 1081 4666 
 L 1931 4666 
@@ -1038,7 +1035,7 @@ z
    </g>
    <g id="text_14">
     <!-- $N^{-1/2}$ -->
-    <g style="fill: #666666" transform="translate(163.605015 135.96405) scale(0.1 -0.1)">
+    <g style="fill: #666666" transform="translate(224.719892 147.53699) scale(0.1 -0.1)">
      <defs>
       <path id="DejaVuSans-12" d="M 1625 4666 
 L 2156 4666 
@@ -1057,7 +1054,7 @@ z
    </g>
    <g id="text_15">
     <!-- $N^{-1}$ -->
-    <g style="fill: #666666" transform="translate(159.939648 199.079668) scale(0.1 -0.1)">
+    <g style="fill: #666666" transform="translate(217.654525 231.225549) scale(0.1 -0.1)">
      <use xlink:href="#DejaVuSans-Oblique-31" transform="translate(0 0.665625)"/>
      <use xlink:href="#DejaVuSans-c9c" transform="translate(81.821458 41.965625) scale(0.7)"/>
      <use xlink:href="#DejaVuSans-14" transform="translate(140.473802 41.965625) scale(0.7)"/>

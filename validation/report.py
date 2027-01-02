@@ -474,40 +474,47 @@ def elastic_corner_figure(data):
 
 
 def rate_figure(data, rates, error, title):
+    """The errors, and next to them the effectivity indices."""
     figure = Figure(figsize=(8, 3.8), layout="constrained")
     left, right = figure.subplots(1, 2, sharex=True)
-    left.set(title=title, yscale="log")
+    left.set_title(title)
+    draw_errors(left, data, rates, error, {})
     right.set(title="Effectivity index", ylim=(0, 10))
-    for panel in (left, right):
-        panel.set(xscale="log", xlabel="unknowns N")
-        panel.minorticks_off()
-        panel.grid(axis="y", linewidth=0.8)
+    # The two lines for P1 almost coincide.
+    shifts = {f"P{k}, {name}": 5 if name == "adaptive" else -5 for k in (1, 2) for name in rates}
+    draw_runs(right, data, lambda row: index(row, error), shifts)
+    return figure
+
+
+def draw_runs(panel, data, value, shifts):
+    """One line for each run, with the value of every row against its number of unknowns.
+
+    shifts moves the names of lines up or down that end too close to each other.
+    """
+    panel.set(xscale="log", xlabel="unknowns N")
+    panel.minorticks_off()
+    panel.grid(axis="y", linewidth=0.8)
     for refinement, filled in {"uniform": False, "adaptive": True}.items():
         for k, color in COLORS.items():
             rows, name = data[refinement][f"P{k}"], f"P{k}, {refinement}"
-            n, errors = np.array([(row["unknowns"], row[error]) for row in rows]).T
-            ratios = [index(row, error) for row in rows]
+            n, values = [row["unknowns"] for row in rows], [value(row) for row in rows]
             inside, edge = (color, "white") if filled else ("white", color)
             marks = MARKS | {"markersize": 6, "markerfacecolor": inside, "markeredgecolor": edge}
-            left.plot(n, errors, "o-", color=color, **marks)
-            left.annotate(name, (n[-1], errors[-1]), (8, 0), **BESIDE)
-            right.plot(n, ratios, "o-", color=color, **marks)
-            # The two lines for P1 almost coincide, so their labels move apart.
-            right.annotate(name, (n[-1], ratios[-1]), (8, 5 if filled else -5), **BESIDE)
+            panel.plot(n, values, "o-", color=color, **marks)
+            panel.annotate(name, (n[-1], values[-1]), (8, shifts.get(name, 0)), **BESIDE)
 
+
+def draw_errors(panel, data, rates, error, shifts):
+    panel.set_yscale("log")
+    draw_runs(panel, data, lambda row: row[error], shifts)
     # Lines with the expected slopes, next to the errors on the finest meshes.
-    for refinement, k, gap, shift in (
-        ("uniform", 1, 1.7, 9),
-        ("adaptive", 1, 0.6, -9),
-        ("adaptive", 2, 0.4, -9),
-    ):
+    for refinement, k, gap in (("uniform", 1, 2), ("adaptive", 1, 0.6), ("adaptive", 2, 0.4)):
         row, power = data[refinement][f"P{k}"][-1], rates[refinement][f"P{k}"]
-        n = row["unknowns"] * np.array([1 / 20, 20**-0.5, 1])
+        n = row["unknowns"] * np.array([1 / 20, 1])
         line = gap * row[error] * (n / n[-1]) ** -power
-        left.plot(n, line, "--", color=MUTED, linewidth=1.5)
+        panel.plot(n, line, "--", color=MUTED, linewidth=1.5)
         label = f"$N^{{-{written(power)}}}$"
-        left.annotate(label, (n[1], line[1]), (shift, shift), color=MUTED, ha="center", **BESIDE)
-    return figure
+        panel.annotate(label, (n[-1], line[-1]), (8, 0), color=MUTED, **BESIDE)
 
 
 def mesh_figure(data):
