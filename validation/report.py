@@ -5,6 +5,7 @@ from fractions import Fraction
 
 import corner_singularity
 import elastic_corner
+import heated_corner
 import matplotlib
 import numpy as np
 import records
@@ -19,6 +20,8 @@ INK, MUTED, AXIS, GRID = "#191919", "#666666", "#c2c2c2", "#e7e7e7"
 COLORS = {1: "#257de0", 2: "#f47230"}
 MARKS = {"linewidth": 2, "markersize": 9, "markeredgecolor": "white"}
 BESIDE = {"textcoords": "offset points", "va": "center"}
+# The errors of the heated body by the names that they have in its results file.
+FIELDS = {"relative_energy_error": "stress", "relative_temperature_error": "temperature"}
 STYLE = {
     "font.size": 10,
     "text.color": INK,
@@ -299,11 +302,17 @@ def elastic_index_table():
 def thermal_index_table():
     """The same for the thermal stress, without and with the error of the temperature."""
     smooth = records.read("thermoelastic_convergence")["data"]
-    errors = {"stress": "energy_error", "stress and temperature": "combined_error"}
+    corner = records.read("heated_corner")["data"]
+    studies = {f"Smooth problem, {case}": study["perturbed"] for case, study in smooth.items()}
+    studies |= {f"Heated corner, {name} meshes": corner[name] for name in ("uniform", "adaptive")}
+    errors = {
+        "stress": "relative_energy_error",
+        "stress and temperature": "relative_combined_error",
+    }
     return first_and_last_index(
         {
-            f"{case.capitalize()}, {name}": (study["perturbed"], error)
-            for case, study in smooth.items()
+            f"{study}, {name}": (elements, error)
+            for study, elements in studies.items()
             for name, error in errors.items()
         }
     )
@@ -349,6 +358,40 @@ def elastic_corner_table():
     data, rates = with_usual_marking(record["data"]), elastic_corner.RATES
     lines = rate_lines(data, rates, "relative_energy_error", "energy error", 0.05)
     return "\n".join([*lines, "", origin(record)])
+
+
+def heated_corner_table():
+    """The measured rates of both errors, and their size on the last mesh."""
+    record = records.read("heated_corner")
+    runs = {
+        f"{element}, {name}": (name, element, record["data"][name][element])
+        for element in ("P1", "P2")
+        for name in heated_corner.RUNS
+    }
+    columns = [("Refinement", list(runs))]
+    for error, rates in heated_corner.RATES.items():
+        expected = [
+            written(rates[name][k]) if name in rates else "" for name, k, _ in runs.values()
+        ]
+        columns.append((f"rate of the {FIELDS[error]}, expected", expected))
+        columns.append(("measured", [f"{rate(rows, error):.3f}" for *_, rows in runs.values()]))
+    last = [rows[-1] for *_, rows in runs.values()]
+    columns.append(("unknowns, last mesh", [str(row["unknowns"]) for row in last]))
+    for error, field in FIELDS.items():
+        columns.append((f"error of the {field}", [f"{100 * row[error]:.3g} %" for row in last]))
+    return "\n".join([*table(columns), "", origin(record)])
+
+
+def expansion_table():
+    """The estimate for the false stress in free expansion, divided by its error."""
+    data = records.read("heated_corner")["data"]["free expansion"]
+    triangles = [str(row["triangles"]) for row in data["P1"]]
+    lines = ["| Triangles | " + " | ".join(triangles) + " |", "|---|" + "---:|" * len(triangles)]
+    for element, rows in data.items():
+        for name in heated_corner.FACTORS:
+            cells = [f"{row[name] / row['energy_error']:.2f}" for row in rows]
+            lines.append(f"| {element}, {name} | " + " | ".join(cells) + " |")
+    return "\n".join(lines)
 
 
 def with_usual_marking(data):
@@ -473,6 +516,16 @@ def elastic_corner_figure(data):
     return rate_figure(data, elastic_corner.RATES, "relative_energy_error", title)
 
 
+def heated_corner_figure(data):
+    """The errors of the stress and of the temperature, each with its own expected slopes."""
+    figure = Figure(figsize=(8, 3.8), layout="constrained")
+    panels = figure.subplots(1, 2, sharex=True, sharey=True)
+    for panel, (error, rates) in zip(panels, heated_corner.RATES.items(), strict=True):
+        panel.set_title(f"Relative error of the {FIELDS[error]}")
+        draw_errors(panel, data, rates, error, {"P1, uniform": 5, "P2, uniform": -5})
+    return figure
+
+
 def rate_figure(data, rates, error, title):
     """The errors, and next to them the effectivity indices."""
     figure = Figure(figsize=(8, 3.8), layout="constrained")
@@ -536,6 +589,7 @@ DRAWINGS = {
     "corner_meshes": mesh_figure,
     "elastic_corner": elastic_corner_figure,
     "hole_meshes": mesh_figure,
+    "heated_corner": heated_corner_figure,
 }
 
 
@@ -577,6 +631,8 @@ def fill_in(text):
         "disk": disk_table,
         "thermal_incompressible": thermal_incompressible_table,
         "thermal_index": thermal_index_table,
+        "heated_corner": heated_corner_table,
+        "free_expansion_index": expansion_table,
     }
     for name, tables in tables_of.items():
         begin, end = f"<!-- begin {name} -->", f"<!-- end {name} -->"
