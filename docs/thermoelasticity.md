@@ -159,11 +159,11 @@ Let $S$ be the energy norm of this error, $P$ that of its second term, and $R$ t
 2. $S^2$ consists of this integral and a part for the second term, which is at most $S P$. So $S^2 \le c R (S + P + R) + S P$, and $S$ is at most a constant times $R + P$.
 3. $P$ is $\beta / \sqrt{\lambda + \mu}$ times the $L^2$ norm of $T - \Pi T_h$. This norm is at most that of $T_h - \Pi T_h$, which is known, plus that of $T - T_h$. By Friedrichs' inequality (section I.2.6 of R. Verfürth's lecture notes [Adaptive Finite Element Methods](https://www.ruhr-uni-bochum.de/num1/files/lectures/AdaptiveFEM.pdf)), the last one is at most a constant times the size of the domain times the $H^1$ seminorm, if the boundary values are exact. Otherwise their error is added. The estimator for the seminorm contains both.
 
-The squared indicator of a triangle is therefore the sum of
+The squared indicator of a triangle $K$ is therefore
 
-- the squared indicator for elasticity, with $\sigma_h$ as the stress,
-- $\beta^2 / (\lambda + \mu)$ times the squared $L^2$ norm of $T_h - \Pi T_h$ on the triangle,
-- $\beta^2 / (\lambda + \mu)$ times the area of the domain, times the squared indicator of the temperature.
+$$\eta_K^2 = \eta_{\sigma, K}^2 + \frac{\beta^2}{\lambda + \mu} \left( \Vert T_h - \Pi T_h \Vert_K^2 + A \eta_{T, K}^2 \right)$$
+
+Here $\eta_{\sigma, K}$ is the indicator for elasticity with $\sigma_h$ as the stress, $\eta_{T, K}$ that of the Poisson equation for the temperature, and $A$ the area of the domain.
 
 The constant in this upper bound depends on the angles of the triangles, on the domain and on the sides with given values, but not on the material. There is no lower bound by the error of the stress alone. The stress depends on the temperature itself, but the estimate also contains the error of its gradient, which can be much larger.
 
