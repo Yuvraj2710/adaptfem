@@ -23,6 +23,31 @@ These are the orders between the last two meshes, which have randomly moved poin
 
 <!-- end smooth_summary -->
 
+### Rates for singular solutions
+
+In the next problems, the gradient of the solution or the stress is unbounded at the inner corner of an L-shaped domain. Uniform refinement then converges at a reduced rate, whatever the degree of the elements. Adaptive refinement, which only uses the estimated error, recovers the rate for smooth solutions. The figure shows this for the Poisson equation.
+
+![Relative errors and effectivity indices against the number of unknowns. The errors of P1 and P2 on uniform meshes follow lines of slope -1/3. On adaptive meshes P1 follows a line of slope -1/2 and P2 a line of slope -1. The effectivity indices stay almost constant, except for P2 on adaptive meshes, where the index still rises slowly on the finest meshes.](docs/figures/corner_singularity.svg)
+
+The table lists the measured rates in the number of unknowns for all three problems, with the expected ones in parentheses. The errors are measured in the energy norm, and that of the temperature in the $H^1$ seminorm.
+
+<!-- begin corner_summary -->
+
+|  | P1, uniform | P1, adaptive | P2, uniform | P2, adaptive |
+|---|---:|---:|---:|---:|
+| Poisson equation | 0.326 (1/3) | 0.497 (1/2) | 0.330 (1/3) | 0.998 (1) |
+| Elasticity | 0.268 (0.272) | 0.507 (1/2) | 0.270 (0.272) | 0.945 (1) |
+| Thermo-elasticity, stress | 0.269 (0.272) | 0.494 (1/2) | 0.272 (0.272) | 1.021 (1) |
+| Thermo-elasticity, temperature | 0.169 (1/6) | 0.492 (1/2) | 0.168 (1/6) | 1.027 (1) |
+
+<!-- end corner_summary -->
+
+For P2 in elasticity, the rate is still below 1 with the marking fraction used here. [With a smaller fraction](docs/elasticity.md#adaptive-refinement-for-a-singular-stress) it reaches 1.
+
+These are two of the adapted meshes for the Poisson equation, with a similar number of unknowns:
+
+![An adapted mesh for P1 and one for P2. Both have small triangles at the inner corner. Away from it, the triangles for P2 are much larger than those for P1.](docs/figures/corner_meshes.svg)
+
 ## Install and test
 
 Python 3.11 or later is required. The core depends only on NumPy and SciPy.
