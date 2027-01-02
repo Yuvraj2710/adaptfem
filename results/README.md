@@ -16,3 +16,4 @@ Every data file in this directory is written by a script in `validation/`, never
 - `free_expansion.json`: the stress that P1 and P2 find in a body that expands freely, written by `validation/free_expansion.py`
 - `hollow_cylinder.json`: errors of temperature, displacement and stress of a hollow cylinder and of a thin disk that are warmer inside than outside, and the stresses at their surfaces, written by `validation/hollow_cylinder.py`
 - `thermal_incompressible.json`: errors of the stress of the heated cylinder in plane strain for values of Poisson's ratio up to 0.49999, written by `validation/thermal_incompressible.py`
+- `heated_corner.json`: true and estimated errors of stress and temperature for P1 and P2 on uniform and adaptive meshes of a heated L-shaped body, written by `validation/heated_corner.py`
